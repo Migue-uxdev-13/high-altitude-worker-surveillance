@@ -31,4 +31,8 @@ servidor.
 
 - Ejecuta las 5 consultas definidas en [research.md](../research.md) R9, `runs` veces cada una,
   e imprime una tabla `| query | runs | median s | max s | status |`.
+- Opción `--via-proxy <url>`: repite `Patient/{id}` contra el proxy (por ejemplo
+  `http://localhost:5173/api/fhir`, con `npm run dev` activo) y agrega la fila
+  `| proxy overhead | runs | median Δ s | max Δ s |`, para verificar el objetivo de plan.md
+  (< 100 ms).
 - Solo lectura; no crea datos.

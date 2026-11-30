@@ -21,6 +21,8 @@ Interfaz HTTP que expone la app (Vercel en producción y preview; plugin de Vite
 - Toda ocurrencia de la URL base real en el cuerpo JSON y en `Location`/`Content-Location` se
   reemplaza por `/api/fhir`. Ejemplo: `link[relation=next].url` →
   `/api/fhir?_getpages=…&_getpagesoffset=20…`.
+- Toda ocurrencia restante del origen del host del servidor (`http(s)://{host}`) se elimina,
+  dejando la ruta relativa (p. ej. `implementation.url` del CapabilityStatement → `/fhir`).
 - Cabeceras devueltas: `Content-Type`, `ETag`, `Last-Modified`, `Location`, `Content-Location`.
 
 ## Errores propios del proxy

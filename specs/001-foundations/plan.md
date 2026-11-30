@@ -38,7 +38,8 @@ dobles en memoria, sin servidor real ni librerías de mocking de red.
 **Project Type**: aplicación web (SPA + una función serverless en el mismo repositorio)
 
 **Performance Goals**: la página de verificación muestra el resultado en cuanto responde el
-servidor; el proxy agrega menos de 100 ms sobre el tiempo del servidor.
+servidor; el proxy agrega menos de 100 ms sobre el tiempo del servidor (medido con
+`npm run spike:latency -- --via-proxy`).
 
 **Constraints**:
 - El token nunca sale del servidor (principio III); el build de Vercel falla si aparece en

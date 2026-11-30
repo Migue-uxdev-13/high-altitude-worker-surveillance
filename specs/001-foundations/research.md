@@ -41,8 +41,10 @@ Decisiones técnicas de la Fase 0. Cada una: **Decisión**, **Razón**, **Altern
 - **Decisión:** si la respuesta es JSON (`application/fhir+json` o `application/json`), el proxy
   reemplaza como texto toda ocurrencia de `FHIR_BASE_URL` (con y sin barra final, y su variante
   `http://`, que HAPI declara en `implementation.url`) por `/api/fhir`. Las cabeceras `Location`
-  y `Content-Location` reciben el mismo tratamiento. Las respuestas sin cuerpo se reenvían tal
-  cual.
+  y `Content-Location` reciben el mismo tratamiento. Después se elimina toda ocurrencia restante
+  del origen del host (`http(s)://{host}`), porque HAPI declara en el CapabilityStatement
+  `implementation.url = http://{host}/fhir` (sin el tenant), y esa URL no coincide con la base.
+  Las respuestas sin cuerpo se reenvían tal cual.
 - **Razón:** cubre `Bundle.link`, `entry.fullUrl` y las cabeceras con una regla simple y
   testeable.
 - **Alternativas:** recorrer el JSON y reescribir campos concretos (más código, mismo resultado).
