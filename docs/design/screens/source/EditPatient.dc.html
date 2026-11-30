@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit patient</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / <a href="PatientChart.dc.html">Kai Hansen</a> / Edit</nav>
+<div style="max-width: 760px; width: 100%; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">Edit patient</h1>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Kai Hansen · last updated on the server 12 Nov 2026, 16:05</p>
+</div>
+<x-import component-from-global-scope="HAWS.Alert" tone="review" title="Select male or female to continue">The record has gender “unknown”. This app stores male or female only, as the challenge requires.</x-import>
+<form style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column;">
+<div style="padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px;">
+<h2 style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Identity</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Given name(s)" required="{{ yes }}" default-value="Kai"></x-import>
+<x-import component-from-global-scope="HAWS.TextInput" label="Family name(s)" required="{{ yes }}" default-value="Hansen"></x-import>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
+<legend style="padding: 0; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500;">Gender<span aria-hidden="true" style="color: var(--error-text); margin-left: 2px;">*</span></legend>
+<div style="display: flex; gap: 24px; height: 36px; align-items: center;">
+<label style="display: inline-flex; gap: 8px; align-items: center; cursor: pointer;"><input type="radio" name="gender" value="male" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">Male</label>
+<label style="display: inline-flex; gap: 8px; align-items: center; cursor: pointer;"><input type="radio" name="gender" value="female" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">Female</label>
+</div>
+<div style="font-size: 12px; line-height: 16px; color: var(--review-text);">Currently recorded as unknown.</div>
+</fieldset>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Birth date" required="{{ yes }}" description="Day, month and year, e.g. 3 Mar 1988." default-value="22 Aug 1997"></x-import>
+<x-import component-from-global-scope="HAWS.TextInput" label="RUT" mono="{{ yes }}" description="Optional. Checked against the verifier digit." placeholder="12.345.678-5"></x-import>
+</div>
+</div>
+<div style="border-top: 1px solid var(--border); padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px;">
+<h2 style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Contact</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Phone" type="tel" description="Optional." default-value="555-301-4478"></x-import>
+<x-import component-from-global-scope="HAWS.TextInput" label="Email" type="email" description="Optional." placeholder="name@domain.cl"></x-import>
+</div>
+</div>
+<div style="border-top: 1px solid var(--border); padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px;">
+<h2 style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Record</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="FHIR id" mono="{{ yes }}" readonly="{{ yes }}" default-value="Patient/8f2c41d7-0b3e-4c9a-a1f2-5d6e7b8c9a01"></x-import>
+</div>
+<div style="display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 16px; color: var(--text-muted);">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px;"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+<span>Other identifiers and extensions on this record (for example from Synthea) are kept as they are when you save.</span>
+</div>
+</div>
+<div style="border-top: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-muted); border-radius: 0 0 var(--radius-md) var(--radius-md);">
+<x-import component-from-global-scope="HAWS.Button" variant="default">Cancel</x-import>
+<x-import component-from-global-scope="HAWS.Button" variant="filled">Save changes</x-import>
+</div>
+</form>
+<x-import component-from-global-scope="HAWS.Alert" tone="review" title="Someone else changed this patient">Your changes were not saved because the record changed on the server after you opened it. Reload the latest version and enter your changes again.<div style="margin-top: 8px;"><x-import component-from-global-scope="HAWS.Button" size="sm" left-icon="refresh">Reload latest version</x-import></div></x-import>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--text-muted);">The alert above appears only when the save is rejected because of a concurrent edit (HTTP 412).</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

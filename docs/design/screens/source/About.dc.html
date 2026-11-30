@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="about" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 32px 32px 48px; box-sizing: border-box;">
+<div style="max-width: 760px; display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">About</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">High-Altitude Worker Surveillance is a clinical tool for occupational physicians and nurses at mining-site clinics and mutualidades. It reads and writes patient records on a FHIR R4 server.</p>
+</div>
+<x-import component-from-global-scope="HAWS.Alert" tone="info" title="Decision support only">The app organizes clinical data to support a decision. Fitness for work is signed by a physician.</x-import>
+<x-import component-from-global-scope="HAWS.Alert" tone="review" title="Synthetic data only">All patients on this server are fictitious (generated with Synthea or entered for testing). Do not enter real patient data.</x-import>
+<section style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; display: flex; flex-direction: column; gap: 8px;">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">What this version does</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+<li>Lists and searches patients by name, with pagination.</li>
+<li>Creates and edits patients, keeping identifiers and extensions it does not manage.</li>
+<li>Shows the patient chart: latest vital signs, active conditions and active medications.</li>
+<li>Archives, restores and permanently deletes patients, with an audit record for each action.</li>
+</ul>
+</section>
+<section style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; display: flex; flex-direction: column; gap: 8px;">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Regulatory references</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+<li>Ley 16.744 on occupational accidents and diseases.</li>
+<li>DS 594/1999, amended by DS 28/2012 (MINSAL): definition of workers exposed above 3,000 m.</li>
+<li>MINSAL technical guide on chronic intermittent hypobaria at high altitude (2013).</li>
+<li>Ley 21.668 (2024) on interoperable clinical records, and HL7 Chile CL Core.</li>
+</ul>
+</section>
+<section style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; display: flex; flex-direction: column; gap: 8px;">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Server and performance</h2>
+<p style="margin: 0;">Requests go through a server-side proxy that adds the credential; the browser never sees it. FHIR searches can take 10 to 40 s, so each section of a screen loads on its own.</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Version [VERSION] · FHIR R4 (4.0.1) · HAPI FHIR server via the app proxy</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App header</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="width: 100%; height: 56px; box-sizing: border-box; background: var(--surface); border-bottom: 1px solid var(--border); font-family: var(--font-sans); color: var(--text);">
+<div style="max-width: 1320px; height: 56px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; display: flex; align-items: center; gap: 32px;">
+<a href="Main.dc.html" style="font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap;">High-Altitude Worker Surveillance</a>
+<nav aria-label="Main" style="display: flex; align-items: stretch; height: 56px; gap: 4px;">
+<sc-if value="{{ onPatients }}" hint-placeholder-val="{{ true }}">
+<a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; border-bottom: 2px solid var(--primary);">Patients</a>
+</sc-if>
+<sc-if value="{{ offPatients }}" hint-placeholder-val="{{ false }}">
+<a href="Main.dc.html" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent;">Patients</a>
+</sc-if>
+<sc-if value="{{ onAbout }}" hint-placeholder-val="{{ false }}">
+<a href="About.dc.html" aria-current="page" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; border-bottom: 2px solid var(--primary);">About</a>
+</sc-if>
+<sc-if value="{{ offAbout }}" hint-placeholder-val="{{ true }}">
+<a href="About.dc.html" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent;">About</a>
+</sc-if>
+</nav>
+<span style="margin-left: auto; font-size: 12px; line-height: 16px; color: var(--text-muted);">Synthetic data · FHIR R4</span>
+</div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["patients","about"],"default":"patients"},"$preview":{"width":1440,"height":56}}'>
+class Component extends DCLogic {
+renderVals() {
+const a = this.props.active ?? 'patients';
+return { onPatients: a === 'patients', offPatients: a !== 'patients', onAbout: a === 'about', offAbout: a !== 'about' };
+}
+}
+</script>
+</body>
+</html>
