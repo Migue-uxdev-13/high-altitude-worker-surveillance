@@ -25,9 +25,9 @@ prueban, en el mismo archivo `*.test.ts`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Instalar `react-hook-form`, `zod`, `@hookform/resolvers`, `@mantine/dates`, `dayjs` y `@mantine/notifications` en `package.json` (research R9). Importar `@mantine/dates/styles.css` y `@mantine/notifications/styles.css` en `src/main.tsx`
-- [ ] T002 [P] Crear `docs/fhir-profiles.md` (en español): base canónica `{BASE}` (research R2); la extensión `patient-archive` con sus subextensiones `date` y `reason` ([data-model.md](./data-model.md) `Patient.archive`); el CodeSystem `audit-action` ([data-model.md](./data-model.md) §CodeSystem local `audit-action`); el identificador RUT ([data-model.md](./data-model.md) `Patient.rut`). Agregar al inicio de `docs/fhir-modeling-decisions.md` una nota de que la base canónica vigente es la de `docs/fhir-profiles.md`
-- [ ] T003 [P] Crear `src/fhir/profiles.ts` con las constantes `FHIR_CANONICAL_BASE`, `PATIENT_ARCHIVE_EXT` (+ los nombres de subextensión `date` y `reason`), `AUDIT_ACTION_SYSTEM`, `RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN'`, `CL_CORE_DNI_TYPE` y `DCM_PATIENT_RECORD` (`110110`), según [data-model.md](./data-model.md) `Patient.rut`, `Patient.archive`, `AuditEvent.type`, `AuditEvent.subtype[0]`
+- [X] T001 Instalar `react-hook-form`, `zod`, `@hookform/resolvers`, `@mantine/dates`, `dayjs` y `@mantine/notifications` en `package.json` (research R9). Importar `@mantine/dates/styles.css` y `@mantine/notifications/styles.css` en `src/main.tsx`
+- [X] T002 [P] Crear `docs/fhir-profiles.md` (en español): base canónica `{BASE}` (research R2); la extensión `patient-archive` con sus subextensiones `date` y `reason` ([data-model.md](./data-model.md) `Patient.archive`); el CodeSystem `audit-action` ([data-model.md](./data-model.md) §CodeSystem local `audit-action`); el identificador RUT ([data-model.md](./data-model.md) `Patient.rut`). Agregar al inicio de `docs/fhir-modeling-decisions.md` una nota de que la base canónica vigente es la de `docs/fhir-profiles.md`
+- [X] T003 [P] Crear `src/fhir/profiles.ts` con las constantes `FHIR_CANONICAL_BASE`, `PATIENT_ARCHIVE_EXT` (+ los nombres de subextensión `date` y `reason`), `AUDIT_ACTION_SYSTEM`, `RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN'`, `CL_CORE_DNI_TYPE` y `DCM_PATIENT_RECORD` (`110110`), según [data-model.md](./data-model.md) `Patient.rut`, `Patient.archive`, `AuditEvent.type`, `AuditEvent.subtype[0]`
 
 ---
 
@@ -130,7 +130,7 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: editar el teléfono de un paciente Synthea conserva sus identificadores y extensiones (quickstart §4).
 
-- [ ] T018 [P] [US3] Guardar un Patient Synthea **sintético** de ejemplo como fixture en `src/fhir/__fixtures__/synthea-patient.json`. Usar los datos públicos del ejemplo de Synthea, o un recurso del servidor del challenge exportado con `GET` (son ficticios), con identificadores y extensiones múltiples. Quitar `meta` del fixture y verificar que no contiene el host del servidor ni el tenant (repositorio público)
+- [X] T018 [P] [US3] Guardar un Patient Synthea **sintético** de ejemplo como fixture en `src/fhir/__fixtures__/synthea-patient.json`. Usar los datos públicos del ejemplo de Synthea, o un recurso del servidor del challenge exportado con `GET` (son ficticios), con identificadores y extensiones múltiples. Quitar `meta` del fixture y verificar que no contiene el host del servidor ni el tenant (repositorio público)
 - [ ] T019 [US3] Implementar `applyPatientForm(original, values)` en `src/fhir/patientWrite.ts` según research R7, con tests *round-trip* en `src/fhir/patientWrite.test.ts`: con el fixture, todo lo no manejado queda idéntico (`deepEqual` de lo demás); agregar, cambiar y quitar el RUT; agregar, cambiar y quitar phone y email (depende de T015 y T018). Cada parte cita su fila del modelo:
   - modifica solo el nombre principal ([data-model.md](./data-model.md) `Patient.name`);
   - `gender` y `birthDate`;

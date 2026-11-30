@@ -1,5 +1,7 @@
 # Decisiones de modelado FHIR R4: vigilancia de trabajadores en gran altitud
 
+> **Nota (2026-11-30):** la base canónica vigente es la de [`docs/fhir-profiles.md`](./fhir-profiles.md) (`https://migue-uxdev-13.github.io/high-altitude-worker-surveillance/fhir`). El dominio `fhir.vigilancia-altitud.cl` de este informe era solo un ejemplo.
+
 Base: FHIR 4.0.1 (https://hl7.org/fhir/R4), HAPI 8.8.1. Prioridad: implementar rápido con corrección FHIR razonable.
 
 **Convención de CodeSystems locales.** Todos cuelgan de una base canónica del proyecto, por ejemplo `https://fhir.vigilancia-altitud.cl/CodeSystem/` (abreviada `{CS}`). Las extensiones van bajo `https://fhir.vigilancia-altitud.cl/StructureDefinition/` (abreviada `{SD}`). Hay que publicar cada CodeSystem en HAPI con `PUT CodeSystem/<id>` (`content=complete`). El dominio es un ejemplo: conviene usar uno que el equipo controle.
