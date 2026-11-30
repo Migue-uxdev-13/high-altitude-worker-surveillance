@@ -58,7 +58,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 > Escribir primero y verificar que fallan.
 
-- [ ] T009 [P] [US1] Tests del núcleo del proxy con `fetch` falso en `server/fhirProxy.test.ts`. Cubrir:
+- [X] T009 [P] [US1] Tests del núcleo del proxy con `fetch` falso en `server/fhirProxy.test.ts`. Cubrir:
   - los métodos permitidos y el `405` ([data-model.md](./data-model.md) `ProxyRequest.method`);
   - el rechazo de rutas con `://`, `..` o `/` inicial ([data-model.md](./data-model.md) `ProxyRequest.path`);
   - el filtrado de cabeceras de entrada y salida ([data-model.md](./data-model.md) `ProxyRequest.headers`, `ProxyResponse.headers`);
@@ -68,8 +68,8 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - las respuestas sin cuerpo;
   - los 6 errores propios del proxy de [contracts/fhir-proxy.md](./contracts/fhir-proxy.md) ([data-model.md](./data-model.md) `ProxyResponse.status`, `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_TIMEOUT_MS`);
   - que ningún mensaje contiene el token ni la URL base.
-- [ ] T010 [P] [US1] Tests de `toFhirError` en `src/fhir/errors.test.ts`: cada status del mapeo de research.md R5 produce el `kind` correcto ([data-model.md](./data-model.md) `FhirError.kind`), con el mensaje extraído de `OperationOutcome.issue[].diagnostics` o `details.text` ([data-model.md](./data-model.md) `FhirError.message`), y el error de red da `unavailable`.
-- [ ] T011 [P] [US1] Tests del cliente con `fetch` falso en `src/fhir/client.test.ts`. Cubrir:
+- [X] T010 [P] [US1] Tests de `toFhirError` en `src/fhir/errors.test.ts`: cada status del mapeo de research.md R5 produce el `kind` correcto ([data-model.md](./data-model.md) `FhirError.kind`), con el mensaje extraído de `OperationOutcome.issue[].diagnostics` o `details.text` ([data-model.md](./data-model.md) `FhirError.message`), y el error de red da `unavailable`.
+- [X] T011 [P] [US1] Tests del cliente con `fetch` falso en `src/fhir/client.test.ts`. Cubrir:
   - `read` (devuelve el ETag);
   - `search` (separa `resources` e `included`; expone `total` y `nextUrl`);
   - `nextPage` (`null` sin `next`);
@@ -83,7 +83,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implementar `handleFhirProxy(request: Request, env: ProxyEnv, fetchImpl = fetch): Promise<Response>` en `server/fhirProxy.ts`, según [contracts/fhir-proxy.md](./contracts/fhir-proxy.md) y research.md R3/R4. Incluye:
+- [X] T012 [US1] Implementar `handleFhirProxy(request: Request, env: ProxyEnv, fetchImpl = fetch): Promise<Response>` en `server/fhirProxy.ts`, según [contracts/fhir-proxy.md](./contracts/fhir-proxy.md) y research.md R3/R4. Incluye:
   - validación de método y ruta ([data-model.md](./data-model.md) `ProxyRequest.method`, `ProxyRequest.path`);
   - lista blanca de cabeceras ([data-model.md](./data-model.md) `ProxyRequest.headers`, `ProxyResponse.headers`);
   - `AbortController` con `FHIR_TIMEOUT_MS` ([data-model.md](./data-model.md) `ProxyEnv.FHIR_TIMEOUT_MS`);
@@ -91,16 +91,16 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - los errores propios del proxy con su status y `OperationOutcome` (405, 400, 502, 504, 503), incluido el mapeo de 401/403 a 502 `security` ([data-model.md](./data-model.md) `ProxyResponse.status`, `ProxyEnv.FHIR_BASE_URL`, `ProxyEnv.FHIR_TOKEN`);
   - reescritura de la URL base y del origen del host ([data-model.md](./data-model.md) `ProxyResponse.body`).
   Hace pasar T009.
-- [ ] T013 [US1] Crear la función de Vercel `api/fhir.ts`: exporta `GET`, `POST`, `PUT`, `PATCH` y `DELETE`, toma `path` del query param que agrega el rewrite y lo elimina antes de reenviar, lee `process.env` y delega en `handleFhirProxy` (depende de T012)
-- [ ] T014 [US1] Crear `vercel.json` con estos rewrites, `"functions": { "api/fhir.ts": { "maxDuration": 60 } }` y `framework: vite` (research.md R1, R3). `/api/fhir` sin ruta llega directo a la función, sin rewrite:
+- [X] T013 [US1] Crear la función de Vercel `api/fhir.ts`: exporta `GET`, `POST`, `PUT`, `PATCH` y `DELETE`, toma `path` del query param que agrega el rewrite y lo elimina antes de reenviar, lee `process.env` y delega en `handleFhirProxy` (depende de T012)
+- [X] T014 [US1] Crear `vercel.json` con estos rewrites, `"functions": { "api/fhir.ts": { "maxDuration": 60 } }` y `framework: vite` (research.md R1, R3). `/api/fhir` sin ruta llega directo a la función, sin rewrite:
   - `/api/fhir/:path*` → `/api/fhir?path=:path*`;
   - `/((?!api/).*)` → `/index.html`.
-- [ ] T015 [US1] Implementar el plugin de desarrollo en `server/viteFhirProxyPlugin.ts` y registrarlo en `vite.config.ts` (research.md R2). Monta `/api/fhir` en `configureServer`, convierte la petición de Node a `Request` (con cuerpo), lee `FHIR_BASE_URL`, `FHIR_TOKEN` y `FHIR_TIMEOUT_MS` con `loadEnv(mode, cwd, '')` **solo en el servidor**, y escribe la `Response` de `handleFhirProxy` (depende de T012)
-- [ ] T016 [P] [US1] Implementar `FhirError` y `toFhirError(response | networkError)` en `src/fhir/errors.ts` ([data-model.md](./data-model.md) `FhirError.kind`, `FhirError.status`, `FhirError.message`, `FhirError.outcome`). Hace pasar T010.
-- [ ] T017 [US1] Implementar `createFhirClient` en `src/fhir/client.ts` según [contracts/fhir-client.md](./contracts/fhir-client.md), usando `toFhirError`. Exportar una instancia por defecto con `baseUrl: '/api/fhir'`. Hace pasar T011 (depende de T016).
-- [ ] T018 [US1] Crear `src/features/verification/VerificationPage.tsx` con TanStack Query. Llama `search('Patient', { _summary: 'count' })`, muestra `Patients on server: N` y el tiempo transcurrido en segundos, un estado de carga con contador y, ante error, el `kind` y el mensaje del `FhirError` con botón *Retry*. UI en inglés (depende de T017)
-- [ ] T019 [US1] Conectar `VerificationPage` a la ruta `/` en `src/app/routes.tsx` (depende de T018)
-- [ ] T020 [US1] Validar en local según quickstart.md §1: total ≥ 10, sin `Authorization` en el navegador, `link.next` reescrito (con `GET /api/fhir/Patient?_count=2`) y error *configuration* con `FHIR_TOKEN` vacío
+- [X] T015 [US1] Implementar el plugin de desarrollo en `server/viteFhirProxyPlugin.ts` y registrarlo en `vite.config.ts` (research.md R2). Monta `/api/fhir` en `configureServer`, convierte la petición de Node a `Request` (con cuerpo), lee `FHIR_BASE_URL`, `FHIR_TOKEN` y `FHIR_TIMEOUT_MS` con `loadEnv(mode, cwd, '')` **solo en el servidor**, y escribe la `Response` de `handleFhirProxy` (depende de T012)
+- [X] T016 [P] [US1] Implementar `FhirError` y `toFhirError(response | networkError)` en `src/fhir/errors.ts` ([data-model.md](./data-model.md) `FhirError.kind`, `FhirError.status`, `FhirError.message`, `FhirError.outcome`). Hace pasar T010.
+- [X] T017 [US1] Implementar `createFhirClient` en `src/fhir/client.ts` según [contracts/fhir-client.md](./contracts/fhir-client.md), usando `toFhirError`. Exportar una instancia por defecto con `baseUrl: '/api/fhir'`. Hace pasar T011 (depende de T016).
+- [X] T018 [US1] Crear `src/features/verification/VerificationPage.tsx` con TanStack Query. Llama `search('Patient', { _summary: 'count' })`, muestra `Patients on server: N` y el tiempo transcurrido en segundos, un estado de carga con contador y, ante error, el `kind` y el mensaje del `FhirError` con botón *Retry*. UI en inglés (depende de T017)
+- [X] T019 [US1] Conectar `VerificationPage` a la ruta `/` en `src/app/routes.tsx` (depende de T018)
+- [X] T020 [US1] Validar en local según quickstart.md §1: total ≥ 10, sin `Authorization` en el navegador, `link.next` reescrito (con `GET /api/fhir/Patient?_count=2`) y error *configuration* con `FHIR_TOKEN` vacío
 
 **Checkpoint**: US1 funcional y demostrable en local.
 

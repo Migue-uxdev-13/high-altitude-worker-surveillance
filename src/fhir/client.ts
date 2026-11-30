@@ -1,0 +1,129 @@
+import type { Bundle, FhirResource, Resource } from 'fhir/r4';
+import { toFhirError } from './errors';
+
+/** Thin typed FHIR R4 client over fetch (contracts/fhir-client.md). */
+
+export interface SearchPage<T extends Resource> {
+  resources: T[];
+  included: Resource[];
+  total?: number;
+  nextUrl?: string;
+}
+
+type Params = Record<string, string | string[]>;
+type Opts = { signal?: AbortSignal };
+
+const FHIR_JSON = 'application/fhir+json';
+
+function isAbort(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError';
+}
+
+function toQuery(params?: Params): string {
+  if (!params) return '';
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    for (const v of Array.isArray(value) ? value : [value]) search.append(key, v);
+  }
+  const query = search.toString();
+  return query ? `?${query}` : '';
+}
+
+export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fetch } = {}) {
+  const baseUrl = (options.baseUrl ?? '/api/fhir').replace(/\/+$/, '');
+  const fetchImpl: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init));
+
+  async function send(url: string, init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> } = {}) {
+    const headers: Record<string, string> = { Accept: FHIR_JSON, ...init.headers };
+    if (init.body !== undefined) headers['Content-Type'] = FHIR_JSON;
+    let response: Response;
+    try {
+      response = await fetchImpl(url, { ...init, headers });
+    } catch (error) {
+      if (isAbort(error)) throw error;
+      throw await toFhirError(error);
+    }
+    if (!response.ok) throw await toFhirError(response);
+    return response;
+  }
+
+  async function body<T>(response: Response): Promise<T | undefined> {
+    const text = await response.text();
+    return text ? (JSON.parse(text) as T) : undefined;
+  }
+
+  function toPage<T extends Resource>(bundle: Bundle | undefined): SearchPage<T> {
+    const entries = bundle?.entry ?? [];
+    return {
+      resources: entries
+        .filter((e) => e.resource && e.search?.mode !== 'include')
+        .map((e) => e.resource as unknown as T),
+      included: entries.filter((e) => e.resource && e.search?.mode === 'include').map((e) => e.resource as Resource),
+      total: bundle?.total,
+      nextUrl: bundle?.link?.find((l) => l.relation === 'next')?.url,
+    };
+  }
+
+  return {
+    async read<T extends Resource>(type: T['resourceType'], id: string, opts: Opts = {}) {
+      const res = await send(`${baseUrl}/${type}/${encodeURIComponent(id)}`, { signal: opts.signal });
+      return { resource: (await body<T>(res)) as T, etag: res.headers.get('ETag') ?? undefined };
+    },
+
+    async search<T extends Resource>(type: T['resourceType'], params?: Params, opts: Opts = {}) {
+      const res = await send(`${baseUrl}/${type}${toQuery(params)}`, { signal: opts.signal });
+      return toPage<T>(await body<Bundle>(res));
+    },
+
+    async nextPage<T extends Resource>(page: SearchPage<T>, opts: Opts = {}): Promise<SearchPage<T> | null> {
+      if (!page.nextUrl) return null;
+      const res = await send(page.nextUrl, { signal: opts.signal });
+      return toPage<T>(await body<Bundle>(res));
+    },
+
+    async create<T extends Resource>(resource: T, opts: Opts & { ifNoneExist?: string } = {}) {
+      const headers: Record<string, string> = {};
+      if (opts.ifNoneExist) headers['If-None-Exist'] = opts.ifNoneExist;
+      const res = await send(`${baseUrl}/${resource.resourceType}`, {
+        method: 'POST',
+        body: JSON.stringify(resource),
+        headers,
+        signal: opts.signal,
+      });
+      return {
+        resource: (await body<T>(res)) ?? resource,
+        etag: res.headers.get('ETag') ?? undefined,
+        created: res.status === 201,
+      };
+    },
+
+    async update<T extends Resource>(resource: T & { id: string }, opts: Opts & { ifMatch?: string } = {}) {
+      const headers: Record<string, string> = {};
+      if (opts.ifMatch) headers['If-Match'] = opts.ifMatch;
+      const res = await send(`${baseUrl}/${resource.resourceType}/${encodeURIComponent(resource.id)}`, {
+        method: 'PUT',
+        body: JSON.stringify(resource),
+        headers,
+        signal: opts.signal,
+      });
+      return { resource: (await body<T>(res)) ?? resource, etag: res.headers.get('ETag') ?? undefined };
+    },
+
+    async transaction(bundle: Bundle, opts: Opts = {}): Promise<Bundle> {
+      const res = await send(baseUrl, { method: 'POST', body: JSON.stringify(bundle), signal: opts.signal });
+      return (await body<Bundle>(res)) as Bundle;
+    },
+
+    async remove(type: FhirResource['resourceType'] | string, id: string, opts: Opts & { params?: Record<string, string> } = {}) {
+      await send(`${baseUrl}/${type}/${encodeURIComponent(id)}${toQuery(opts.params)}`, {
+        method: 'DELETE',
+        signal: opts.signal,
+      });
+    },
+  };
+}
+
+export type FhirClient = ReturnType<typeof createFhirClient>;
+
+/** Default client: all traffic goes through the same-origin proxy. */
+export const fhirClient = createFhirClient();

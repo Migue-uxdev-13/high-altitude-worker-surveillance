@@ -21,3 +21,6 @@ Thumbs.db
 
 # Claude Code local settings (may contain personal data)
 .claude/settings.local.json
+
+# Agent worktrees
+.claude/worktrees/
