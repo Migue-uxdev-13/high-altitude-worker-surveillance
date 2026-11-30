@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { StatusAlert } from '@/components/status';
 import { displayName } from '@/domain/patient';
 import type { DeleteReason } from '@/fhir/patientTransactions';
+import type { DependentsProgress } from '@/fhir/patientDependents';
 import { TooManyLinkedRecordsError, useDeletePatient, type PatientRecord } from './api';
 
 const REASONS: { value: DeleteReason['code']; label: string }[] = [
@@ -28,6 +29,7 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
   const [code, setCode] = useState<DeleteReason['code'] | null>(null);
   const [detail, setDetail] = useState('');
   const [phase, setPhase] = useState<'finding' | 'deleting' | null>(null);
+  const [progress, setProgress] = useState<DependentsProgress | null>(null);
 
   const nameMatches = typed.trim() === name;
   const detailOk = code !== 'other' || (detail.trim().length > 0 && detail.trim().length <= MAX_DETAIL);
@@ -48,7 +50,10 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
       await remove.mutateAsync({
         record,
         reason: { code, detail: code === 'other' ? detail.trim() : undefined },
-        onPhase: setPhase,
+        onPhase: (ph, p) => {
+          setPhase(ph);
+          if (p) setProgress(p);
+        },
       });
       notifications.show({ color: 'green', title: 'Patient deleted', message: 'The patient and every linked record were removed.' });
       navigate('/patients', { replace: true });
@@ -111,7 +116,9 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
         </Group>
         {phase && (
           <Text size="sm" c="dimmed" aria-live="polite">
-            {phase === 'finding' ? 'Finding linked records…' : 'Deleting…'}
+            {phase === 'finding'
+              ? `Finding linked records… ${progress?.found ?? 0} found${progress?.typesTotal ? ` (${progress.typesDone}/${progress.typesTotal} record types checked)` : ''}. This can take a few minutes.`
+              : `Deleting ${progress?.found ?? 0} linked records and the patient…`}
           </Text>
         )}
       </Stack>

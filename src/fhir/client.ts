@@ -35,7 +35,8 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
   const fetchImpl: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init));
 
   async function send(url: string, init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> } = {}) {
-    const headers: Record<string, string> = { Accept: FHIR_JSON, ...init.headers };
+    // HAPI reuses identical search results for up to 60 s; no-cache makes reads reflect recent writes.
+    const headers: Record<string, string> = { Accept: FHIR_JSON, 'Cache-Control': 'no-cache', ...init.headers };
     if (init.body !== undefined) headers['Content-Type'] = FHIR_JSON;
     let response: Response;
     try {

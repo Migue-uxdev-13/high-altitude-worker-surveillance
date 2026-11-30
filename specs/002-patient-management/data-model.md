@@ -70,8 +70,8 @@
 | Campo | Tipo | Reglas |
 |---|---|---|
 | patientId | string | Paciente archivado (`active = false`) |
-| dependents | `{ type, id }[]` | Recursos `include` de `Patient?_id={id}&_revinclude=*`, **excluyendo `AuditEvent`** |
-| tooMany | boolean | `true` si hay enlace `next` o 1.000 o más `include`. En ese caso **no** se construye la transacción |
+| dependents | `{ type, id }[]` | Recursos encontrados por `findPatientDependents` (búsqueda por tipo del compartimento Patient), **excluyendo `AuditEvent`** |
+| tooMany | boolean | `true` si se alcanzaron 1.000 registros (la búsqueda se detiene y lo marca). En ese caso **no** se construye la transacción |
 
 **Transacción de eliminación:** entradas `DELETE {type}/{id}` por cada dependiente, después
 `DELETE Patient/{id}` y `POST AuditEvent` (acción `delete`).

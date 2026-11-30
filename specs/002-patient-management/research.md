@@ -68,16 +68,37 @@ Evidencia nueva: mini-spike del 2026-11-30 (script temporal, con limpieza por el
   auditoría. El spike confirma que las transacciones con `DELETE` funcionan.
 - **Alternativas:** varias peticiones sueltas (riesgo de estados intermedios).
 
-## R5. Localizar los registros asociados para eliminar
+## R5. Localizar los registros asociados para eliminar (revisada tras la prueba end-to-end)
 
-- **Decisión:** `GET Patient?_id={id}&_revinclude=*&_count=1`. Se eliminan todos los recursos
-  `include` **excepto `AuditEvent`** (la auditoría debe persistir; principio VI). Si la respuesta
-  trae enlace `next` o 1.000 o más `include` (límite de inclusiones por página de HAPI), la
-  eliminación se **aborta antes de borrar nada**, con el mensaje "Too many linked records to delete
-  safely" (límite documentado).
-- **Razón:** el spike muestra que una sola consulta lista los dependientes (`$everything` y
-  `_cascade` no sirven). Un paciente de Synthea tiene del orden de cientos de recursos.
-- **Alternativas:** búsquedas por tipo (64 tipos del compartimento Patient, cada una de 10 a 20 s).
+- **Decisión:** buscar cada tipo del compartimento Patient (`PATIENT_COMPARTMENT_TYPES` en
+  `src/fhir/patientDependents.ts`; 63 tipos, sin `AuditEvent`) con
+  `{Type}?patient={id}&_elements=id&_count=25`, 6 en paralelo, siguiendo los enlaces `next`. Los
+  resultados se entregan a `planDeletion` como entradas `include`. Al llegar a 1.000 registros se
+  detiene y la eliminación **se aborta antes de borrar nada**.
+- **Evidencia** (2026-11-30, paciente Synthea con 520 recursos):
+  - `Patient?_id=X&_revinclude=*` tarda **211 s** (180 s con `_elements=id`); supera el límite del
+    proxy (55 s) y de Vercel.
+  - Con `_count=1`, HAPI **descarta los `include`** (devuelve solo el Patient). Así falló la primera
+    prueba end-to-end: el plan quedó vacío y la Observation quedó huérfana (se limpió).
+  - Búsquedas por tipo en paralelo: 519 recursos en 158 s en total. El tiempo de cada consulta crece
+    con los recursos que devuelve (~0,8 s cada uno) y los tipos vacíos tardan 0,1 s, por eso las
+    páginas de 25 (~20 s cada una) quedan bajo el límite.
+  - `$get-resource-counts` está bloqueado (403), así que no se puede filtrar por tipos existentes.
+- **Consecuencia de UX:** borrar un paciente creado por la app tarda segundos; uno de Synthea, de 2
+  a 3 minutos, con progreso visible ("n found · x/63 record types checked").
+- **Alternativas descartadas:** `_revinclude=*` (demasiado lento), `$everything` (403), `_cascade`
+  (ignorado), un batch con GET por tipo (el servidor lo ejecuta en serie).
+
+## R5b. Caché de búsquedas de HAPI
+
+- **Decisión:** el cliente envía `Cache-Control: no-cache` en todas las peticiones y el proxy
+  reenvía esa cabecera.
+- **Razón:** HAPI reutiliza resultados de búsquedas idénticas durante un tiempo, así que una búsqueda
+  justo después de escribir puede no reflejar el cambio. Con `no-cache`, HAPI ejecuta la búsqueda de
+  nuevo.
+- **Peculiaridad observada:** la búsqueda `AuditEvent?entity=Patient/{id}` omite algunos eventos
+  que sí existen (la búsqueda por `_tag` los devuelve todos). Para verificar la auditoría se usa
+  `_tag`.
 
 ## R6. Lista, búsqueda y paginación
 

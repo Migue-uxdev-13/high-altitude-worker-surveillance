@@ -10,7 +10,7 @@ proxy, el cliente, el catálogo y los scripts.
 | method | `GET \| POST \| PUT \| PATCH \| DELETE` | Otro método → `405` con `OperationOutcome` |
 | path | string | Ruta FHIR relativa (`Patient`, `Patient/123`, `Patient/123/$everything`, vacío = raíz para transaction). NO DEBE contener `://`, empezar con `/` ni incluir `..`; si no cumple → `400` |
 | search | string | Query string original, reenviada sin cambios **salvo el parámetro interno `path`**, que agrega el rewrite de Vercel (`/api/fhir/:path*` → `/api/fhir?path=…`) y se elimina **siempre** antes de reenviar. En Vercel la función recibe la ruta original más ese parámetro (`/api/fhir/Patient?path=Patient&…`); en local (plugin de Vite) el parámetro no existe |
-| headers | permitidas | Entrada: `Accept`, `Content-Type`, `If-Match`, `If-None-Exist`, `If-None-Match`, `Prefer`. El resto se descarta |
+| headers | permitidas | Entrada: `Accept`, `Cache-Control` (desde la spec 002), `Content-Type`, `If-Match`, `If-None-Exist`, `If-None-Match`, `Prefer`. El resto se descarta |
 | body | bytes \| null | Solo en `POST`, `PUT` y `PATCH` |
 
 **Destino:** siempre `${FHIR_BASE_URL}/${path}${search}` con `Authorization: Bearer ${FHIR_TOKEN}`.

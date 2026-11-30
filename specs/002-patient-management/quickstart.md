@@ -10,6 +10,12 @@ Modelo: [data-model.md](./data-model.md).
 - Para las pruebas de archivar y eliminar, crear un paciente de prueba desde la app (lleva el tag
   `app`). No eliminar pacientes de ejemplo salvo que se quiera recargarlos desde Medblocks.
 
+## 0. Verificación end-to-end del flujo FHIR (sin UI)
+
+Con `npm run dev` activo: `npm run e2e:patients` → 11/11 PASS (crear, RUT duplicado, editar, conflicto,
+archivar, restaurar, eliminar con 30 dependientes, auditoría sin nombre). Usa un paciente de prueba
+sintético que se elimina al final.
+
 ## 1. Controles automáticos
 
 ```bash
@@ -54,8 +60,9 @@ Incluye los tests de RUT, del esquema del formulario, de los mappers de Patient,
 2. *Show archived* → aparece con el badge *Archived*; su página muestra "This patient is archived",
    la fecha y el motivo, sin *Edit*.
 3. **Restore patient** → vuelve a la lista.
-4. Verificar `GET /api/fhir/AuditEvent?entity=Patient/{id}` → 2 eventos (`archive`, `restore`) sin
-   nombre.
+4. Verificar `GET /api/fhir/AuditEvent?_tag=https://github.com/Migue-uxdev-13/high-altitude-worker-surveillance|app&_sort=-_lastUpdated`
+   → los eventos `archive` y `restore` del paciente, sin nombre (la búsqueda por `entity` de HAPI
+   omite algunos eventos; research R5b).
 
 ## 6. Eliminar (US5 · SC-006)
 

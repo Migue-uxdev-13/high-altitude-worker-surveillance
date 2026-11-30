@@ -4,7 +4,7 @@ import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
 import type { Patient } from 'fhir/r4';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { StatusAlert } from '@/components/status';
 import { displayName } from '@/domain/patient';
@@ -20,16 +20,12 @@ export function PatientsPage() {
   const [term, setTerm] = useState('');
   const [debouncedTerm] = useDebouncedValue(term.trim(), 400);
   const [showArchived, setShowArchived] = useState(false);
-  const [pageUrl, setPageUrl] = useState<string | undefined>();
-  const [pageIndex, setPageIndex] = useState(0);
+  // Paging belongs to one search: a new term or filter starts again at the first page.
+  const searchKey = `${debouncedTerm}|${showArchived}`;
+  const [paging, setPaging] = useState<{ key: string; url?: string; index: number }>({ key: searchKey, index: 0 });
+  const { url: pageUrl, index: pageIndex } = paging.key === searchKey ? paging : { url: undefined, index: 0 };
   const [toArchive, setToArchive] = useState<Patient | null>(null);
   const restore = useRestorePatient();
-
-  // New search or filter → back to the first page.
-  useEffect(() => {
-    setPageUrl(undefined);
-    setPageIndex(0);
-  }, [debouncedTerm, showArchived]);
 
   const list = usePatientsList({ term: debouncedTerm, showArchived, pageUrl });
   const activeCount = useActivePatientCount();
@@ -84,18 +80,14 @@ export function PatientsPage() {
       </div>
 
       {list.isError && (
-        <StatusAlert
-          tone="unfit"
-          title="Could not load patients"
-          children={
-            <Stack gap="xs" align="flex-start">
-              <Text size="sm">{list.error.message}</Text>
-              <Button size="xs" variant="default" onClick={() => void list.refetch()}>
-                Retry
-              </Button>
-            </Stack>
-          }
-        />
+        <StatusAlert tone="unfit" title="Could not load patients">
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">{list.error.message}</Text>
+            <Button size="xs" variant="default" onClick={() => void list.refetch()}>
+              Retry
+            </Button>
+          </Stack>
+        </StatusAlert>
       )}
 
       {!page && list.isPending && (
@@ -131,20 +123,14 @@ export function PatientsPage() {
               <Button
                 variant="default"
                 disabled={!page.prevUrl || pageIndex === 0 || list.isFetching}
-                onClick={() => {
-                  setPageUrl(page.prevUrl);
-                  setPageIndex((i) => Math.max(0, i - 1));
-                }}
+                onClick={() => setPaging({ key: searchKey, url: page.prevUrl, index: Math.max(0, pageIndex - 1) })}
               >
                 Previous
               </Button>
               <Button
                 variant="default"
                 disabled={!page.nextUrl || list.isFetching}
-                onClick={() => {
-                  setPageUrl(page.nextUrl);
-                  setPageIndex((i) => i + 1);
-                }}
+                onClick={() => setPaging({ key: searchKey, url: page.nextUrl, index: pageIndex + 1 })}
               >
                 Next
               </Button>

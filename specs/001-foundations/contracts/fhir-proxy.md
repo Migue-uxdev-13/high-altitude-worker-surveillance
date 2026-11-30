@@ -12,8 +12,8 @@ Interfaz HTTP que expone la app (Vercel en producción y preview; plugin de Vite
 - `fhirPath`: ruta FHIR relativa al servidor (`Patient`, `Patient/{id}`, `Observation`,
   `Patient/{id}/$everything`, `$expunge`). Vacío (`/api/fhir`) = raíz, usado por los
   transaction/batch Bundles (`POST`).
-- Cabeceras reenviadas: `Accept`, `Content-Type`, `If-Match`, `If-None-Exist`, `If-None-Match`,
-  `Prefer`. El cliente NO DEBE enviar `Authorization` (se ignora).
+- Cabeceras reenviadas: `Accept`, `Cache-Control`, `Content-Type`, `If-Match`, `If-None-Exist`,
+  `If-None-Match`, `Prefer` (`Cache-Control` agregado en la spec 002, research R5b). El cliente NO DEBE enviar `Authorization` (se ignora).
 
 ## Respuesta exitosa
 

@@ -9,9 +9,11 @@ import {
   buildArchiveTransaction,
   buildDeleteTransaction,
   buildRestoreTransaction,
+  MAX_DEPENDENTS,
   planDeletion,
   type DeleteReason,
 } from '@/fhir/patientTransactions';
+import { findPatientDependents, type DependentsProgress } from '@/fhir/patientDependents';
 import { applyPatientForm, newPatientFromForm } from '@/fhir/patientWrite';
 import { RUN_SYSTEM } from '@/fhir/profiles';
 import { normalizeRut } from '@/domain/rut';
@@ -212,20 +214,13 @@ export function useDeletePatient() {
     }: {
       record: PatientRecord;
       reason: DeleteReason;
-      onPhase?: (phase: 'finding' | 'deleting') => void;
+      onPhase?: (phase: 'finding' | 'deleting', progress?: DependentsProgress) => void;
     }) => {
-      onPhase?.('finding');
-      const page = await fhirClient.search<Patient>('Patient', {
-        _id: record.resource.id,
-        _revinclude: '*',
-        _count: '1',
+      onPhase?.('finding', { typesDone: 0, typesTotal: 0, found: 0 });
+      const bundle = await findPatientDependents(fhirClient, record.resource.id, {
+        limit: MAX_DEPENDENTS,
+        onProgress: (p) => onPhase?.('finding', p),
       });
-      const bundle: Bundle = {
-        resourceType: 'Bundle',
-        type: 'searchset',
-        link: page.nextUrl ? [{ relation: 'next', url: page.nextUrl }] : [],
-        entry: page.included.map((resource) => ({ resource, search: { mode: 'include' as const } })),
-      };
       const plan = planDeletion(record.resource, bundle);
       if (plan.tooMany) throw new TooManyLinkedRecordsError();
       onPhase?.('deleting');

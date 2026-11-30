@@ -14,9 +14,10 @@ Reemplazar la página de verificación por la gestión de pacientes del Hito A:
 - archivar, restaurar y eliminar definitivamente.
 
 Archivar, restaurar y eliminar se envían como **transacciones FHIR atómicas que incluyen el
-`AuditEvent`**. La eliminación localiza los dependientes con `Patient?_id=X&_revinclude=*`; el
-mini-spike 002 confirmó que esa consulta, la transacción con `DELETE` y el `POST AuditEvent`
-funcionan con el token del challenge. La lógica vive en funciones puras con tests (`src/domain/`,
+`AuditEvent`**. La eliminación localiza los dependientes buscando cada tipo del compartimento Patient en paralelo
+(research R5, revisada: `_revinclude=*` tarda más de 3 minutos con un paciente Synthea), y el
+mini-spike 002 confirmó que la transacción con `DELETE` y el `POST AuditEvent` funcionan con el
+token del challenge. La lógica vive en funciones puras con tests (`src/domain/`,
 `src/fhir/`) y la UI sigue las pantallas de Claude Design.
 
 ## Technical Context

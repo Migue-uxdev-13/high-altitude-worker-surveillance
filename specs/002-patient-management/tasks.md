@@ -35,7 +35,7 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **⚠️ CRITICAL**: ninguna historia comienza antes de terminar esta fase.
 
-- [ ] T004 [P] Ampliar el cliente en `src/fhir/client.ts`: `SearchPage.prevUrl` (enlace `previous`) y `prevPage(page)`, simétricos a `nextUrl` y `nextPage`, con tests en `src/fhir/client.test.ts` (research R6)
+- [X] T004 [P] Ampliar el cliente en `src/fhir/client.ts`: `SearchPage.prevUrl` (enlace `previous`) y `prevPage(page)`, simétricos a `nextUrl` y `nextPage`, con tests en `src/fhir/client.test.ts` (research R6)
 - [X] T005 [P] Implementar `src/domain/rut.ts` (`normalizeRut`, `isValidRut` con módulo 11, `formatRut` para mostrar con puntos) con tests en `src/domain/rut.test.ts`: `15.236.327-3` válido → `15236327-3`; `15236327-K` inválido; `k` minúscula se normaliza; vacío o letras inválidos ([data-model.md](./data-model.md) `PatientForm.rut`)
 - [X] T006 [P] Implementar `src/domain/patient.ts`, con tests en `src/domain/patient.test.ts`:
   - `displayName(patient)`: `use = official`, si no el primer nombre; "Unnamed patient" si no hay ([data-model.md](./data-model.md) `Patient.displayName`);
@@ -44,15 +44,15 @@ prueban, en el mismo archivo `*.test.ts`.
   - `patientRut` ([data-model.md](./data-model.md) `Patient.rut`);
   - `isArchived` ([data-model.md](./data-model.md) `Patient.active`);
   - `archiveInfo` (fecha y motivo) ([data-model.md](./data-model.md) `Patient.archive`).
-- [ ] T007 Crear el shell de la app:
+- [X] T007 Crear el shell de la app:
   - `src/app/AppShell.tsx`: header DS21 con *Patients* · *About* y "Synthetic data · FHIR R4", más un slot de breadcrumb (DS22);
   - en `src/app/App.tsx`: `Notifications` y `DatesProvider`;
   - en `src/app/routes.tsx`: `/` → `/patients`, rutas placeholder para `/patients`, `/patients/new`, `/patients/:id`, `/patients/:id/edit` y `/about` dentro del shell;
   - eliminar `src/features/verification/`.
 
   Según [contracts/ui-routes.md](./contracts/ui-routes.md) §Shell
-- [ ] T008 [P] Crear `src/features/about/AboutPage.tsx` (mínima): propósito, *Decision support only*, *Synthetic data only*, sin URL del servidor (DS37)
-- [ ] T009 Crear `src/features/patients/api.ts` con las claves de TanStack Query (`['patients', params]`, `['patient', id]`), el hook `usePatient(id)` (devuelve `{ resource, etag }`) y helpers de caché (`upsertPatientInLists`, `removePatientFromLists`) según research R10 (depende de T006)
+- [X] T008 [P] Crear `src/features/about/AboutPage.tsx` (mínima): propósito, *Decision support only*, *Synthetic data only*, sin URL del servidor (DS37)
+- [X] T009 Crear `src/features/patients/api.ts` con las claves de TanStack Query (`['patients', params]`, `['patient', id]`), el hook `usePatient(id)` (devuelve `{ resource, etag }`) y helpers de caché (`upsertPatientInLists`, `removePatientFromLists`) según research R10 (depende de T006)
 
 **Checkpoint**: la app arranca con el shell y rutas placeholder; tests en verde.
 
@@ -65,12 +65,12 @@ prueban, en el mismo archivo `*.test.ts`.
 **Independent Test**: se ven los 10 pacientes; "Tremblay" → 2 (quickstart §2).
 
 - [X] T010 [P] [US1] Implementar `buildPatientSearchParams({ term, showArchived })` en `src/fhir/patientSearch.ts` según [contracts/fhir-interactions.md](./contracts/fhir-interactions.md) (filas Lista y Búsqueda): `_count=20`, `_sort=family,given`, `_total=accurate`, `active:not=false` salvo con *Show archived*, y `name:contains` con el término recortado. Incluir tests en `src/fhir/patientSearch.test.ts`
-- [ ] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) fallback a `name` si el servidor responde 400 a `:contains` (research R6), y el hook `useActivePatientCount()` con `Patient?active:not=false&_summary=count` (en caché, independiente del término y de *Show archived*) para el resumen (FR-007) (depende de T004, T009 y T010)
-- [ ] T012 [P] [US1] Crear `src/features/patients/PatientsTable.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients`) y `docs/design/components/DataTable.md`:
+- [X] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) fallback a `name` si el servidor responde 400 a `:contains` (research R6), y el hook `useActivePatientCount()` con `Patient?active:not=false&_summary=count` (en caché, independiente del término y de *Show archived*) para el resumen (FR-007) (depende de T004, T009 y T010)
+- [X] T012 [P] [US1] Crear `src/features/patients/PatientsTable.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients`) y `docs/design/components/DataTable.md`:
   - columnas Name (enlace + RUT formateado en mono o "No RUT", badge *Archived*), Gender, Birth date (edad), Surveillance ("Not enrolled");
   - menú `⋯` con *Open* y *Edit* (*Archive* y *Restore* se agregan en US4);
   - usa los helpers de `src/domain/patient.ts`.
-- [ ] T013 [US1] Crear `src/features/patients/PatientsPage.tsx` (DS23–DS25):
+- [X] T013 [US1] Crear `src/features/patients/PatientsPage.tsx` (DS23–DS25):
   - encabezado y resumen "N active patients…" con `useActivePatientCount()` (no con el `total` de la búsqueda);
   - **New patient**;
   - búsqueda con debounce de 400 ms;
@@ -103,7 +103,7 @@ prueban, en el mismo archivo `*.test.ts`.
   - `telecom` de phone y email ([data-model.md](./data-model.md) `Patient.telecom`);
   - `active = true` ([data-model.md](./data-model.md) `Patient.active`);
   - `meta.tag` `app` ([data-model.md](./data-model.md) `Patient.tag`).
-- [ ] T016 [US2] Crear `src/features/patients/PatientForm.tsx` (react-hook-form + `zodResolver(patientFormSchema)`) según DS26–DS27 y `docs/design/components/TextInput.md`:
+- [X] T016 [US2] Crear `src/features/patients/PatientForm.tsx` (react-hook-form + `zodResolver(patientFormSchema)`) según DS26–DS27 y `docs/design/components/TextInput.md`:
   - secciones *Identity* y *Contact*;
   - género con radios *Male* / *Female*;
   - `DateInput` con la ayuda "Day, month and year, e.g. 3 Mar 1988.";
@@ -112,7 +112,7 @@ prueban, en el mismo archivo `*.test.ts`.
   - slot opcional para la sección *Record* y para alertas.
 
   (Depende de T014.)
-- [ ] T017 [US2] Crear `src/features/patients/PatientFormPage.tsx` en modo *new* y la mutación `useCreatePatient` en `src/features/patients/api.ts`:
+- [X] T017 [US2] Crear `src/features/patients/PatientFormPage.tsx` en modo *new* y la mutación `useCreatePatient` en `src/features/patients/api.ts`:
   - `create` con `ifNoneExist` por RUT ([contracts/fhir-interactions.md](./contracts/fhir-interactions.md), fila Crear);
   - `201` → actualizar la caché (`setQueryData` + `upsertPatientInLists`), toast y navegar a `/patients/:id`;
   - `200` → alerta "A patient with this RUT already exists" con *Open existing record*;
@@ -138,7 +138,7 @@ prueban, en el mismo archivo `*.test.ts`.
   - el primer phone y el primer email ([data-model.md](./data-model.md) `Patient.telecom`);
   - conserva todo lo demás, incluidos `prefix`, `suffix`, otros `name[]`, otros identificadores, `extension` y `meta`.
 - [X] T020 [P] [US3] Implementar `formValuesFromPatient(patient)` en `src/domain/patientForm.ts`, con tests: `gender` other/unknown → `undefined` (obliga a elegir; [data-model.md](./data-model.md) `PatientForm.gender`); el RUT se precarga formateado
-- [ ] T021 [US3] Agregar el modo *edit* a `src/features/patients/PatientFormPage.tsx` y la mutación `useUpdatePatient` en `src/features/patients/api.ts`:
+- [X] T021 [US3] Agregar el modo *edit* a `src/features/patients/PatientFormPage.tsx` y la mutación `useUpdatePatient` en `src/features/patients/api.ts`:
   - carga con `usePatient` (ETag);
   - sección *Record* con el id de solo lectura y la nota de conservación (DS28);
   - aviso de género other/unknown;
@@ -171,10 +171,10 @@ prueban, en el mismo archivo `*.test.ts`.
   - archivar pone `active = false` y la extensión con `date` y `reason` ([data-model.md](./data-model.md) `Patient.active`, `Patient.archive`; [data-model.md](./data-model.md) `ArchiveReason.text`);
   - restaurar pone `active = true` y quita la extensión;
   - ambos conservan el resto del recurso.
-- [ ] T024 [P] [US4] Crear `src/features/patients/PatientHeader.tsx` según `docs/design/components/PatientHeader.md`: nombre, género, edad (fecha de nacimiento), RUT y badge de estado; slot de acciones
-- [ ] T025 [P] [US4] Crear `src/features/patients/ArchiveDialog.tsx` (`docs/design/components/Modal.md`, `ArchiveDialog.dc.html`): explicación, motivo opcional ≤ 500 ([data-model.md](./data-model.md) `ArchiveReason.text`), confirmación con "Archiving…"
-- [ ] T026 [US4] Agregar las mutaciones `useArchivePatient` y `useRestorePatient` a `src/features/patients/api.ts`: envían la transacción; al terminar, `setQueryData(['patient', id])` con el Patient devuelto (o releído) y `upsertPatientInLists` (archivado: se quita de las listas sin *Show archived*); toast; `conflict` → aviso y recarga (depende de T023)
-- [ ] T027 [US4] Crear `src/features/patients/PatientPage.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients/:id`):
+- [X] T024 [P] [US4] Crear `src/features/patients/PatientHeader.tsx` según `docs/design/components/PatientHeader.md`: nombre, género, edad (fecha de nacimiento), RUT y badge de estado; slot de acciones
+- [X] T025 [P] [US4] Crear `src/features/patients/ArchiveDialog.tsx` (`docs/design/components/Modal.md`, `ArchiveDialog.dc.html`): explicación, motivo opcional ≤ 500 ([data-model.md](./data-model.md) `ArchiveReason.text`), confirmación con "Archiving…"
+- [X] T026 [US4] Agregar las mutaciones `useArchivePatient` y `useRestorePatient` a `src/features/patients/api.ts`: envían la transacción; al terminar, `setQueryData(['patient', id])` con el Patient devuelto (o releído) y `upsertPatientInLists` (archivado: se quita de las listas sin *Show archived*); toast; `conflict` → aviso y recarga (depende de T023)
+- [X] T027 [US4] Crear `src/features/patients/PatientPage.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients/:id`):
   - encabezado y breadcrumb;
   - activo: **Edit** + *More actions* (*Archive patient*; *Delete permanently* deshabilitado con tooltip "Archive the patient first.");
   - archivado: alerta "This patient is archived" con fecha, hora y motivo + **Restore patient** + *Delete permanently* (aún sin acción: la conecta T031);
@@ -182,7 +182,7 @@ prueban, en el mismo archivo `*.test.ts`.
   - estados de carga, "Patient not found" y error.
 
   Conectar `/patients/:id` (depende de T024, T025 y T026)
-- [ ] T028 [US4] Agregar *Archive patient* / *Restore patient* al menú de fila de `src/features/patients/PatientsTable.tsx` usando `ArchiveDialog` y las mutaciones (depende de T025 y T026)
+- [X] T028 [US4] Agregar *Archive patient* / *Restore patient* al menú de fila de `src/features/patients/PatientsTable.tsx` usando `ArchiveDialog` y las mutaciones (depende de T025 y T026)
 
 **Checkpoint**: US1–US4 funcionales (quickstart §5).
 
@@ -200,13 +200,13 @@ prueban, en el mismo archivo `*.test.ts`.
   - `tooMany` si hay enlace `next` o ≥ 1.000 `include` ([data-model.md](./data-model.md) `DeletionPlan.tooMany`);
   - la transacción tiene `DELETE` de dependientes, luego `DELETE Patient/{id}` y `POST AuditEvent` (`delete`);
   - el motivo sigue `DeleteReason` (`other` exige detalle) ([data-model.md](./data-model.md) `DeleteReason.code`, `DeleteReason.detail`).
-- [ ] T030 [P] [US5] Crear `src/features/patients/DeleteDialog.tsx` según DS33/DS35 y [contracts/ui-routes.md](./contracts/ui-routes.md) §Diálogos:
+- [X] T030 [P] [US5] Crear `src/features/patients/DeleteDialog.tsx` según DS33/DS35 y [contracts/ui-routes.md](./contracts/ui-routes.md) §Diálogos:
   - alerta "This cannot be undone" con qué se borra y qué queda;
   - campo de nombre: la confirmación se habilita solo con el nombre idéntico a `displayName` (recortado, distingue mayúsculas);
   - motivo con detalle para *Other* ([data-model.md](./data-model.md) `DeleteReason.code`, `DeleteReason.detail`);
   - aviso de que el servidor conserva versiones históricas;
   - estados "Finding linked records…" y "Deleting…".
-- [ ] T031 [US5] Agregar la mutación `useDeletePatient` a `src/features/patients/api.ts`: lee `Patient?_id={id}&_revinclude=*&_count=1`, aplica `planDeletion` (con `tooMany` muestra "Too many linked records to delete safely" y no borra nada), envía la transacción y, si tiene éxito, hace `removeQueries(['patient', id])`, `removePatientFromLists`, toast y navega a `/patients`. Conectar *Delete permanently* en `PatientPage.tsx` (depende de T027, T029 y T030)
+- [X] T031 [US5] Agregar la mutación `useDeletePatient` a `src/features/patients/api.ts`: lee `Patient?_id={id}&_revinclude=*&_count=1`, aplica `planDeletion` (con `tooMany` muestra "Too many linked records to delete safely" y no borra nada), envía la transacción y, si tiene éxito, hace `removeQueries(['patient', id])`, `removePatientFromLists`, toast y navega a `/patients`. Conectar *Delete permanently* en `PatientPage.tsx` (depende de T027, T029 y T030)
 
 **Checkpoint**: US1–US5 funcionales (quickstart §6).
 

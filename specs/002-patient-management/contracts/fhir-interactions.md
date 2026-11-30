@@ -14,7 +14,7 @@ Todas vía `fhirClient` (`src/fhir/client.ts`, contrato de la spec 001) a travé
 | Editar | `PUT Patient/{id}` con `If-Match: {etag}`; cuerpo = `applyPatientForm(original, form)` | `200` → nuevo ETag; `409` / `412` → conflicto |
 | Archivar | `POST /` transaction: `PUT Patient/{id}` (`request.ifMatch = etag`; `active = false` + extensión de archivo) + `POST AuditEvent` (`archive`) | `200` con 2 respuestas; `409` / `412` → conflicto (recargar) |
 | Restaurar | `POST /` transaction: `PUT Patient/{id}` (`ifMatch`; `active = true`, sin extensión) + `POST AuditEvent` (`restore`) | Igual que archivar |
-| Localizar dependientes | `GET Patient?_id={id}&_revinclude=*&_count=1` | Recursos `include` menos `AuditEvent`; abortar si hay `next` o ≥ 1.000 |
+| Localizar dependientes | Por cada tipo del compartimento Patient (63, sin `AuditEvent`): `GET {Type}?patient={id}&_elements=id&_count=25` + enlaces `next`, 6 en paralelo (research R5) | Lista de `{type, id}`; abortar con ≥ 1.000 |
 | Eliminar | `POST /` transaction: `DELETE {type}/{id}` × N, `DELETE Patient/{id}`, `POST AuditEvent` (`delete`) | `200` → éxito; error → nada aplicado (transacción) |
 
 ## Garantías

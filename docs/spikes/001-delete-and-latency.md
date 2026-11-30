@@ -51,3 +51,19 @@ Tres repeticiones por consulta, medidas directo contra el servidor (sin proxy):
   2. En Vercel la función recibe la ruta original **más** el parámetro `path` del rewrite; el proxy ahora siempre lo elimina (HAPI respondía *Unknown search parameter "path"*).
   3. HAPI repite el id del tenant en los mensajes de `OperationOutcome`; el proxy lo enmascara como `[tenant]`.
 - **Verificación:** el preview muestra *Patients on server: 10* (0,9 s) a través del proxy.
+
+## 4. Seguimiento en la spec 002 (2026-11-30)
+
+Hallazgos de la prueba end-to-end de la eliminación (`npm run e2e:patients`); el detalle está en
+[`specs/002-patient-management/research.md`](../../specs/002-patient-management/research.md) R5 y R5b.
+
+| Prueba | Resultado |
+|---|---|
+| `Patient?_id=X&_revinclude=*` (paciente Synthea, 520 recursos) | 211 s (180 s con `_elements=id`): no sirve tras un proxy de 55 s |
+| `Patient?_id=X&_revinclude=*&_count=1` | HAPI devuelve solo el Patient: `_count` limita también los `include` |
+| Búsqueda por tipo del compartimento, 6 en paralelo, `_elements=id` | 519 recursos en 158 s. El costo crece con los recursos devueltos (~0,8 s cada uno); los tipos vacíos tardan 0,1 s |
+| `$get-resource-counts` | 403 |
+| Búsquedas repetidas | HAPI reutiliza resultados; `Cache-Control: no-cache` fuerza una búsqueda nueva |
+| `AuditEvent?entity=Patient/{id}` | Omite algunos eventos existentes; `_tag` los devuelve todos |
+
+**Decisión:** la app localiza los dependientes por tipo, en páginas de 25 (~20 s cada una), y muestra el progreso.

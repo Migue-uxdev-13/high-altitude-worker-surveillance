@@ -35,6 +35,7 @@ describe('createFhirClient', () => {
     expect(calls[0]!.url).toBe('/api/fhir/Patient/1');
     expect(calls[0]!.init.method ?? 'GET').toBe('GET');
     expect(header(calls[0]!, 'Accept')).toBe('application/fhir+json');
+    expect(header(calls[0]!, 'Cache-Control')).toBe('no-cache');
     expect(res.resource.id).toBe('1');
     expect(res.etag).toBe('W/"2"');
   });

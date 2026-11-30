@@ -325,7 +325,9 @@ queda un registro de auditoría sin nombre ni datos clínicos.
   al paciente para mostrarlos.
 - Se permite archivar y eliminar también pacientes de ejemplo (se pueden recargar desde Medblocks).
 - La eliminación definitiva admite hasta 999 registros asociados por paciente; por encima, se
-  rechaza sin borrar nada (los pacientes de ejemplo tienen del orden de cientos).
+  rechaza sin borrar nada (los pacientes de ejemplo tienen del orden de cientos). Localizar los
+  registros de un paciente de ejemplo (~500) toma de 2 a 3 minutos en este servidor; la app muestra
+  el progreso (research R5).
 - Para que el enlace *About* no quede roto, esta spec incluye una página *About* mínima (propósito
   y avisos); su contenido completo (DS34) llega en una spec posterior.
 - El formato de fecha de nacimiento es día-mes-año con el mes escrito (DS27), para evitar

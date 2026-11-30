@@ -14,7 +14,7 @@ const MOUNT = '/api/fhir';
 const DEFAULT_TIMEOUT_MS = 55_000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 const METHODS_WITH_BODY = new Set(['POST', 'PUT', 'PATCH']);
-const REQUEST_HEADERS = ['accept', 'content-type', 'if-match', 'if-none-exist', 'if-none-match', 'prefer'];
+const REQUEST_HEADERS = ['accept', 'cache-control', 'content-type', 'if-match', 'if-none-exist', 'if-none-match', 'prefer'];
 const RESPONSE_HEADERS = ['content-type', 'etag', 'last-modified'];
 const REWRITTEN_RESPONSE_HEADERS = ['location', 'content-location'];
 
