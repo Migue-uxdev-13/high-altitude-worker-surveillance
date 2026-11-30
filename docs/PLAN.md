@@ -33,7 +33,7 @@ Construir una app web para médicos y enfermeras de policlínico de faena o de m
 | D9 | Conjuntos de códigos | Cada concepto clínico se busca por un **conjunto de códigos equivalentes** (p. ej. creatinina = {2160-0, 38483-4}) |
 | D10 | Medicamentos | Lectura de **MedicationRequest y MedicationStatement** activos. Lista curada de fármacos con codificación **RxNorm + ATC** en el mismo `CodeableConcept` |
 | D11 | Condiciones | Enfermedades (*disorder*) arriba. Hallazgos (*finding*, p. ej. empleo o estrés) en un bloque colapsable |
-| D12 | Rendimiento | Búsquedas lentas (10 a 40 s). Consultas en paralelo, caché TanStack Query, carga progresiva por sección y consultas acotadas por código. **La lista de pacientes no calcula el semáforo** |
+| D12 | Rendimiento | Búsquedas por paciente lentas (Observation 10–23 s, Condition 16–19 s; Patient 0,1 s; ver `docs/spikes/001-delete-and-latency.md`). Consultas en paralelo, caché TanStack Query, carga progresiva por sección y consultas acotadas por código. **La lista de pacientes no calcula el semáforo** |
 | D13 | Semáforo | Solo **aptitud para trabajar en altura**. La aclimatación (Lake Louise, SpO₂) se muestra en una vista aparte |
 | D14 | Puntajes | Framingham, PSQI y Lake Louise **los ingresa el clínico**. La app solo calcula IMC (desde peso y talla) y Cockcroft-Gault |
 | D15 | Vigencia | Se **calcula al mostrar** (edad + tipo de evaluación + fecha del último examen). No se guarda |
@@ -42,7 +42,7 @@ Construir una app web para médicos y enfermeras de policlínico de faena o de m
 | D18 | Extrema altitud | Se deduce de altitud ≥ 5.500 m. Aviso *"Verify SEREMI authorization (MINSAL responsibility)"* |
 | D19 | Pacientes de ejemplo | Se muestran como **"Not enrolled"**. Acción *"Enroll in surveillance"* solo para personas de 18 años o más |
 | D20 | Datos propios | Recursos creados por la app o por el seed llevan `meta.tag` del proyecto |
-| D21 | Eliminación | Dos niveles. **Archivar** (reversible, queda registro): `Patient.active = false`; los datos clínicos se marcan como `entered-in-error`. **Eliminar definitivamente** (solo pacientes): exige archivar antes, escribir el nombre completo para confirmar y dar un motivo obligatorio. Borra todos los recursos del paciente y deja un `AuditEvent` sin datos clínicos |
+| D21 | Eliminación | Dos niveles. **Archivar** (reversible, queda registro): `Patient.active = false`; los datos clínicos se marcan como `entered-in-error`. **Eliminar definitivamente** (solo pacientes): exige archivar antes, escribir el nombre completo para confirmar y dar un motivo obligatorio. Borra todos los recursos del paciente y deja un `AuditEvent` sin datos clínicos. **Spike 001:** el servidor no protege referencias, ignora `_cascade` y bloquea `$everything` y `$expunge`; la app lista los dependientes por tipo y los borra en una transacción, y avisa que el historial se conserva |
 | D22 | Contacto | Teléfono y email opcionales en el formulario de paciente, con validación de formato |
 
 ---
@@ -157,9 +157,9 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
   1. El paciente debe estar archivado.
   2. Diálogo que exige escribir el nombre completo del paciente.
   3. Motivo obligatorio: *duplicate*, *created in error*, *data subject request* u *other* (texto).
-  4. Borra el paciente y todos sus recursos, con el mecanismo definido en el spike de la Fase 0.
+  4. Borra el paciente y todos sus recursos. Según el spike 001, `$everything` y `_cascade` no sirven: la app busca los dependientes por tipo (`?patient={id}&_elements=id`, en paralelo) y envía un transaction Bundle con un `DELETE` por recurso, con el Patient al final. Verificar en la spec 002 que la transacción con `DELETE` funciona con este token.
   5. Crea un `AuditEvent` con id del paciente, motivo y fecha, sin datos clínicos ni nombre.
-  6. Si el servidor no permite `$expunge`, la UI aclara que el servidor puede conservar versiones históricas.
+  6. `$expunge` está bloqueado (spike 001): la UI aclara que el servidor conserva versiones históricas.
 
 **Aceptación:**
 - [ ] Se ven los 10 pacientes de ejemplo con nombre, género y fecha de nacimiento.
@@ -283,11 +283,11 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| El servidor tarda 10 a 40 s por búsqueda | UX lenta, posibles timeouts en Vercel (límite de la función) | Caché, carga progresiva, consultas acotadas. Configurar `maxDuration` de la función. Medir de nuevo en la Fase 0 |
+| Las búsquedas por paciente tardan 10–23 s (spike 001) | UX lenta, posibles timeouts en Vercel (límite de la función) | Caché, carga progresiva, consultas acotadas. `maxDuration: 60` y `FHIR_TIMEOUT_MS = 55000` (más de 2× el máximo medido) |
 | Códigos SNOMED, LOINC o ATC no verificados | Datos inválidos o reglas que no disparan | `validate-codes` contra tx.fhir.org en las Fases 0 y 4 |
 | Editar un paciente Synthea y perder datos | Corrupción de datos de ejemplo | Editar sobre el recurso original y tests de "round-trip" |
 | La URL de la app es pública y el proxy permite escribir y borrar | Terceros podrían modificar o borrar datos | Datos ficticios. Borrado definitivo con requisitos (D21) y `AuditEvent`. Los pacientes de ejemplo se pueden recargar desde Medblocks. Protección del despliegue en el roadmap |
-| Borrado en cascada no soportado o `$expunge` deshabilitado | Borrado incompleto o historial recuperable | Spike en la Fase 0; transaction con `DELETE` explícitos como alternativa; aviso en la UI |
+| Borrado en cascada no soportado y `$expunge` bloqueado (**confirmado**, spike 001) | Borrado incompleto o historial recuperable | La app lista y borra los dependientes en una transacción; aviso en la UI de que el historial se conserva |
 | Uso de `DiagnosticReport.conclusionCode` y de ODH sin conformidad formal | Observaciones de un revisor FHIR | Documentado como convención en `docs/` |
 | Framingham 65853-4 podría no coincidir con la tabla de MINSAL | Código semánticamente incorrecto | Verificar en la Fase 4; si no coincide, usar un código local |
 

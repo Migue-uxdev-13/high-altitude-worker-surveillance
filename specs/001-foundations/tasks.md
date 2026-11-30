@@ -174,9 +174,9 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - imprime un registro por pregunta sin token ni URL base ([data-model.md](./data-model.md) `SpikeRecord.question`, `SpikeRecord.request`, `SpikeRecord.observed`, `SpikeRecord.conclusion`);
   - limpia por tag en `finally` y termina en 1 si quedan restos.
 - [X] T032 [P] [US4] Implementar `scripts/spikes/latency.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R9: 5 consultas × `--runs` (3 por defecto), tabla con mediana y máximo, solo lectura. Con `--via-proxy <url>` (por ejemplo `http://localhost:5173/api/fhir`) repite la consulta `Patient/{id}` a través del proxy y reporta la diferencia, para verificar el objetivo "el proxy agrega < 100 ms" de plan.md
-- [ ] T033 [US4] Ejecutar `npm run spike:delete` y `npm run spike:latency`, y escribir `docs/spikes/001-delete-and-latency.md` con la evidencia, la conclusión de cada pregunta y la verificación de limpieza (`Patient?_tag=…|spike-001` → total 0) (depende de T031 y T032)
+- [X] T033 [US4] Ejecutar `npm run spike:delete` y `npm run spike:latency`, y escribir `docs/spikes/001-delete-and-latency.md` con la evidencia, la conclusión de cada pregunta y la verificación de limpieza (`Patient?_tag=…|spike-001` → total 0) (depende de T031 y T032)
 - [ ] T034 [US4] Ajustar `maxDuration` en `vercel.json` y el valor por defecto de `FHIR_TIMEOUT_MS` en `server/fhirProxy.ts` y `.env.example` al máximo medido + margen, dentro del límite confirmado en T024 (FR-008) (depende de T033)
-- [ ] T035 [US4] Actualizar `docs/PLAN.md` (D12, D21, fase 1 y riesgos) con las conclusiones del spike: mecanismo de borrado elegido, disponibilidad de `$expunge` y tiempos vigentes (depende de T033)
+- [X] T035 [US4] Actualizar `docs/PLAN.md` (D12, D21, fase 1 y riesgos) con las conclusiones del spike: mecanismo de borrado elegido, disponibilidad de `$expunge` y tiempos vigentes (depende de T033)
 
 **Checkpoint**: decisiones de las specs 002 y 003 respaldadas por evidencia.
 
