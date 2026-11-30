@@ -67,7 +67,7 @@ sin recargar la página.
    guardar, **Then** el campo muestra el error correspondiente.
 3. **Given** un RUT con dígito verificador incorrecto, **When** se intenta guardar, **Then** el campo
    RUT muestra el error. **Given** un RUT válido escrito con puntos, **Then** se guarda normalizado
-   sin puntos y con guion (`15236327-K`).
+   sin puntos y con guion (p. ej. `15236327-3`).
 4. **Given** un teléfono o email con formato inválido, **When** se intenta guardar, **Then** el campo
    muestra el error. Ambos son opcionales.
 5. **Given** datos válidos, **When** se guarda, **Then** se abre la página del nuevo paciente y el
