@@ -134,13 +134,13 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **Independent Test**: `npm run validate-codes` lista todos los códigos y termina en 0; con un LOINC `9999-9` temporal lo marca inválido y termina en 1 (quickstart.md §4).
 
-- [ ] T027 [P] [US3] Tests de integridad del catálogo en `src/fhir/codes.test.ts`:
+- [X] T027 [P] [US3] Tests de integridad del catálogo en `src/fhir/codes.test.ts`:
   - `key` único ([data-model.md](./data-model.md) `CodeConcept.key`);
   - `system` dentro de los 4 permitidos ([data-model.md](./data-model.md) `CodeConcept.system`);
   - `group` válido ([data-model.md](./data-model.md) `CodeConcept.group`);
   - `equivalents` incluye el código principal ([data-model.md](./data-model.md) `CodeConcept.equivalents`, `CodeConcept.code`);
   - unidad UCUM presente en `vital-sign` y `laboratory` ([data-model.md](./data-model.md) `CodeConcept.unit`).
-- [ ] T028 [US3] Crear el catálogo en `src/fhir/codes.ts` con el catálogo inicial de [data-model.md](./data-model.md) §CodeConcept: signos vitales, laboratorio con sus equivalentes, condiciones SNOMED de `docs/fhir-modeling-decisions.md` §A (como mínimo HTA 38341003, diabetes tipo 2 44054006, apnea del sueño 73430006, embarazo 77386006, insuficiencia cardíaca 84114007, epilepsia 84757009, anemia 271737000 y obesidad 414916001) y los medicamentos de Synthea con RxNorm + ATC. Cada concepto cumple:
+- [X] T028 [US3] Crear el catálogo en `src/fhir/codes.ts` con el catálogo inicial de [data-model.md](./data-model.md) §CodeConcept: signos vitales, laboratorio con sus equivalentes, condiciones SNOMED de `docs/fhir-modeling-decisions.md` §A (como mínimo HTA 38341003, diabetes tipo 2 44054006, apnea del sueño 73430006, embarazo 77386006, insuficiencia cardíaca 84114007, epilepsia 84757009, anemia 271737000 y obesidad 414916001) y los medicamentos de Synthea con RxNorm + ATC. Cada concepto cumple:
   - `key` único ([data-model.md](./data-model.md) `CodeConcept.key`);
   - `group` ([data-model.md](./data-model.md) `CodeConcept.group`);
   - `system` permitido ([data-model.md](./data-model.md) `CodeConcept.system`);
@@ -149,13 +149,13 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - unidad UCUM en signos vitales y laboratorio ([data-model.md](./data-model.md) `CodeConcept.unit`).
 
   En los medicamentos, `equivalents` contiene el RxNorm y el ATC del mismo fármaco. Exportar helpers `conceptByKey` y `codesFor(key)` (lista `system|code` para búsquedas). Hace pasar T027
-- [ ] T029 [US3] Implementar `scripts/validate-codes.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R6:
+- [X] T029 [US3] Implementar `scripts/validate-codes.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R6:
   - `$lookup` secuencial con 200 ms entre llamadas y 1 reintento;
   - tabla Markdown o `--json`, y filtro `--only <group>`;
   - estados válido, inválido y no verificable ([data-model.md](./data-model.md) `ValidationResult.status`, `ValidationResult.officialDisplay`, `ValidationResult.detail`);
   - código de salida 1 solo si hay inválidos.
   (Depende de T028)
-- [ ] T030 [US3] Ejecutar `npm run validate-codes`, corregir en `src/fhir/codes.ts` los códigos inválidos o con display distinto, y guardar el reporte final en `docs/terminology/001-validation-report.md` (depende de T029)
+- [X] T030 [US3] Ejecutar `npm run validate-codes`, corregir en `src/fhir/codes.ts` los códigos inválidos o con display distinto, y guardar el reporte final en `docs/terminology/001-validation-report.md` (depende de T029)
 
 **Checkpoint**: catálogo validado; las specs siguientes lo consumen.
 
