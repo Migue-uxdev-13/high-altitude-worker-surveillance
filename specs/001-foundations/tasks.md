@@ -184,7 +184,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Escribir `README.md` (en español): propósito, stack, requisitos, ejecución local con `.env.local`, scripts (`dev`, `test`, `validate-codes`, spikes), arquitectura del proxy, enlaces a `docs/PLAN.md`, `docs/INFORMATION-ARCHITECTURE.md` y la constitución, y disclaimer de datos ficticios (SC-006)
+- [X] T036 [P] Escribir `README.md` (en español): propósito, stack, requisitos, ejecución local con `.env.local`, scripts (`dev`, `test`, `validate-codes`, spikes), arquitectura del proxy, enlaces a `docs/PLAN.md`, `docs/INFORMATION-ARCHITECTURE.md` y la constitución, y disclaimer de datos ficticios (SC-006)
 - [ ] T037 Ejecutar quickstart.md completo (§1–§5) y marcar los criterios SC-001 a SC-007 en `specs/001-foundations/checklists/requirements.md` §Notes
 - [ ] T038 Integrar el PR `001-foundations` en `main` con la CI en verde, y verificar que la URL de producción muestra el total de pacientes (SC-001)
 
