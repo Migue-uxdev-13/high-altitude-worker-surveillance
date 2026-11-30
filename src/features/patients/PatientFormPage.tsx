@@ -31,6 +31,7 @@ function NewPatient() {
       <Title order={1}>New patient</Title>
       <PatientForm
         submitLabel="Save patient"
+        showDuplicateHint
         submitting={create.isPending}
         onCancel={() => navigate('/patients')}
         onSubmit={async (values) => {
@@ -161,7 +162,12 @@ function EditPatient() {
             <Text size="xs" fw={600} tt="uppercase" lts="0.06em" c="dimmed" mb="sm">
               Record
             </Text>
-            <TextInput label="FHIR id" value={id} readOnly ff="monospace" styles={{ input: { background: 'var(--haws-surface-muted)' } }} />
+            <TextInput
+              label="FHIR id"
+              value={id}
+              readOnly
+              styles={{ input: { background: 'var(--haws-surface-muted)', fontFamily: 'var(--mantine-font-family-monospace)' } }}
+            />
             <Text size="xs" c="dimmed" mt="xs">
               Identifiers and data this app does not manage are preserved.
             </Text>

@@ -16,6 +16,8 @@ type Props = {
   alerts?: ReactNode;
   /** Extra section at the end (Record, on edit). */
   extraSection?: ReactNode;
+  /** Footer note about duplicate RUTs (new patient only). */
+  showDuplicateHint?: boolean;
 };
 
 const Section = ({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) => (
@@ -30,7 +32,16 @@ const Section = ({ title, children, first }: { title: string; children: ReactNod
 const today = new Date();
 
 /** Patient form (DS26–DS27, TextInput.md). Validation: domain/patientForm.ts. */
-export function PatientForm({ defaultValues, submitLabel, submitting, onSubmit, onCancel, alerts, extraSection }: Props) {
+export function PatientForm({
+  defaultValues,
+  submitLabel,
+  submitting,
+  onSubmit,
+  onCancel,
+  alerts,
+  extraSection,
+  showDuplicateHint,
+}: Props) {
   const {
     register,
     control,
@@ -104,7 +115,7 @@ export function PatientForm({ defaultValues, submitLabel, submitting, onSubmit, 
               <TextInput
                 label="RUT"
                 description="Optional. For example 12.345.678-5."
-                ff="monospace"
+                styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
                 error={errors.rut?.message}
                 {...register('rut', { onBlur: formatRutOnBlur })}
               />
@@ -124,7 +135,7 @@ export function PatientForm({ defaultValues, submitLabel, submitting, onSubmit, 
             style={{ background: 'var(--haws-surface-muted)', borderTop: '1px solid var(--haws-border)' }}
           >
             <Text size="xs" c="dimmed">
-              If the RUT already exists, you will be offered the existing record.
+              {showDuplicateHint ? 'If the RUT already exists, you will be offered the existing record.' : ''}
             </Text>
             <Group gap="sm">
               <Button variant="default" onClick={onCancel} disabled={submitting}>

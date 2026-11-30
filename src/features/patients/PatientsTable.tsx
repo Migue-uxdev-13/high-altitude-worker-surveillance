@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Card, Group, Menu, Stack, Table, Text } from '@mantine/core';
+import { ActionIcon, Anchor, Card, Group, Menu, Stack, Table, Text, VisuallyHidden } from '@mantine/core';
 import { IconArchive, IconDots, IconExternalLink, IconPencil, IconRestore } from '@tabler/icons-react';
 import type { Patient } from 'fhir/r4';
 import { Link, useNavigate } from 'react-router';
@@ -27,7 +27,7 @@ export function PatientsTable({ patients, onArchive, onRestore }: Props) {
               <Table.Th>Birth date</Table.Th>
               <Table.Th>Surveillance</Table.Th>
               <Table.Th w={48}>
-                <span className="mantine-visually-hidden">Actions</span>
+                <VisuallyHidden>Actions</VisuallyHidden>
               </Table.Th>
             </Table.Tr>
           </Table.Thead>

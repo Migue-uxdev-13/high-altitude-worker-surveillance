@@ -103,11 +103,12 @@ Evidencia nueva: mini-spike del 2026-11-30 (script temporal, con limpieza por el
 ## R6. Lista, búsqueda y paginación
 
 - **Decisión:**
-  - **Lista:** `Patient?_count=20&_sort=family,given&_total=accurate`, con `active:not=false`
+  - **Lista:** `Patient?_count=20&_sort=family&_total=accurate` (con `_sort=family,given` HAPI omitió 1 de 10 pacientes en la prueba con navegador), con `active:not=false`
     salvo que *Show archived* esté activo.
-  - **Búsqueda:** se agrega `name:contains={término}` (FR-004: "contiene"; case-insensitive en
-    HAPI). Si el servidor rechazara `:contains`, se usa `name`, que busca por prefijo en cada parte
-    del nombre.
+  - **Búsqueda:** se agrega `name={término}`, que busca por prefijo en cualquier parte del nombre
+    y sin distinguir mayúsculas. *Revisado en la prueba con navegador:* el servidor tiene `:contains`
+    deshabilitado (HAPI-1258), así que no hay búsqueda por contenido. FR-004 se ajustó a "empieza
+    por".
   - **Paginación:** con los enlaces `next` y `previous` del Bundle (el cliente FHIR se amplía con
     `prevUrl` y `prevPage`).
   - **Resumen** ("N active patients"): consulta aparte `Patient?active:not=false&_summary=count`,

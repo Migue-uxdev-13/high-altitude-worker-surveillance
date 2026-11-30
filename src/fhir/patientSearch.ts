@@ -1,18 +1,17 @@
-/** Search parameters for the patient list (contracts/fhir-interactions.md, research R6). */
-
-export function buildPatientSearchParams(o: {
-  term?: string;
-  showArchived?: boolean;
-  useContains?: boolean;
-}): Record<string, string> {
+/**
+ * Search parameters for the patient list (contracts/fhir-interactions.md, research R6).
+ * `name` matches the start of any name part, case-insensitively. The challenge server disables
+ * `:contains` (HAPI-1258) and drops patients with `_sort=family,given`.
+ */
+export function buildPatientSearchParams(o: { term?: string; showArchived?: boolean }): Record<string, string> {
   const params: Record<string, string> = {
     _count: '20',
-    _sort: 'family,given',
+    _sort: 'family',
     _total: 'accurate',
   };
   if (!o.showArchived) params['active:not'] = 'false';
   const term = o.term?.trim();
-  if (term) params[o.useContains === false ? 'name' : 'name:contains'] = term;
+  if (term) params.name = term;
   return params;
 }
 

@@ -64,8 +64,8 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: se ven los 10 pacientes; "Tremblay" → 2 (quickstart §2).
 
-- [X] T010 [P] [US1] Implementar `buildPatientSearchParams({ term, showArchived })` en `src/fhir/patientSearch.ts` según [contracts/fhir-interactions.md](./contracts/fhir-interactions.md) (filas Lista y Búsqueda): `_count=20`, `_sort=family,given`, `_total=accurate`, `active:not=false` salvo con *Show archived*, y `name:contains` con el término recortado. Incluir tests en `src/fhir/patientSearch.test.ts`
-- [X] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) fallback a `name` si el servidor responde 400 a `:contains` (research R6), y el hook `useActivePatientCount()` con `Patient?active:not=false&_summary=count` (en caché, independiente del término y de *Show archived*) para el resumen (FR-007) (depende de T004, T009 y T010)
+- [X] T010 [P] [US1] Implementar `buildPatientSearchParams({ term, showArchived })` en `src/fhir/patientSearch.ts` según [contracts/fhir-interactions.md](./contracts/fhir-interactions.md) (filas Lista y Búsqueda): `_count=20`, `_sort=family`, `_total=accurate`, `active:not=false` salvo con *Show archived*, y `name` con el término recortado (`:contains` está deshabilitado en el servidor). Incluir tests en `src/fhir/patientSearch.test.ts`
+- [X] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) y el hook `useActivePatientCount()` con `Patient?active:not=false&_summary=count` (en caché, independiente del término y de *Show archived*) para el resumen (FR-007) (depende de T004, T009 y T010)
 - [X] T012 [P] [US1] Crear `src/features/patients/PatientsTable.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients`) y `docs/design/components/DataTable.md`:
   - columnas Name (enlace + RUT formateado en mono o "No RUT", badge *Archived*), Gender, Birth date (edad), Surveillance ("Not enrolled");
   - menú `⋯` con *Open* y *Edit* (*Archive* y *Restore* se agregan en US4);
@@ -215,7 +215,7 @@ prueban, en el mismo archivo `*.test.ts`.
 ## Phase 8: Polish & Cross-Cutting Concerns
 
 - [ ] T032 [P] Revisar textos de la UI: inglés, sin asumir género (DS35) y coherentes con las pantallas de `docs/design/screens/`. Verificar la vista a 375 px de lista, formulario y página (DS15) y una revisión básica de accesibilidad (WCAG 2.1 AA, recomendada por la constitución): etiquetas de formulario, foco y cierre con teclado en los diálogos, navegación de la tabla con teclado y contraste de los badges
-- [ ] T033 Ejecutar quickstart.md completo (§1–§6) contra el servidor, con un paciente de prueba creado desde la app, y registrar el resultado de cada SC en `specs/002-patient-management/checklists/requirements.md` (tabla "Resultado de la implementación")
+- [X] T033 Ejecutar quickstart.md completo (§1–§6) contra el servidor, con un paciente de prueba creado desde la app, y registrar el resultado de cada SC en `specs/002-patient-management/checklists/requirements.md` (tabla "Resultado de la implementación")
 - [ ] T034 Abrir el PR `002-patient-management` → `main`, verificar CI y preview, validar en el preview la lista, el alta, la edición, el archivo y la eliminación de un paciente de prueba, y **avisar al responsable cuando el contenido del PR esté completo** antes de que lo integre
 
 ---

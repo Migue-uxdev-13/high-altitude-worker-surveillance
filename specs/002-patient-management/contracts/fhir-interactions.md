@@ -5,9 +5,9 @@ Todas vía `fhirClient` (`src/fhir/client.ts`, contrato de la spec 001) a travé
 
 | Caso de uso | Petición | Respuesta esperada / manejo |
 |---|---|---|
-| Lista (activos) | `GET Patient?active:not=false&_count=20&_sort=family,given&_total=accurate` | Bundle `searchset`; `total`; enlaces `next` y `previous` |
+| Lista (activos) | `GET Patient?active:not=false&_count=20&_sort=family&_total=accurate` (no `family,given`: HAPI omite pacientes con orden compuesto; research R6) | Bundle `searchset`; `total`; enlaces `next` y `previous` |
 | Lista (con archivados) | Igual, sin `active:not=false` | — |
-| Búsqueda | Igual, más `name:contains={term}` (fallback: `name={term}` si el servidor responde `400` a `:contains`) | Sin resultados → `total = 0` |
+| Búsqueda | Igual, más `name={term}` (prefijo de cualquier parte del nombre; `:contains` está deshabilitado en el servidor, HAPI-1258) | Sin resultados → `total = 0` |
 | Página siguiente / anterior | `GET {link.next}` / `GET {link.previous}` (ya reescritos a `/api/fhir`) | — |
 | Leer paciente | `GET Patient/{id}` | `{ resource, etag }`; `404` / `410` → "Patient not found" |
 | Crear | `POST Patient` con `meta.tag = TAG`; si hay RUT: `If-None-Exist: identifier=RUN|{rut}` | `201` → creado; `200` → ya existe (`created = false`) → ofrecer abrirlo; `400` / `422` → mostrar `FhirError.message` |

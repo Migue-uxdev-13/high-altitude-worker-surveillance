@@ -31,30 +31,12 @@ export const patientKeys = {
   detail: (id: string) => ['patient', id] as const,
 };
 
-/** Set once the server rejects `name:contains`; later searches use `name` (prefix match). */
-let containsSupported = true;
-
 async function fetchList(p: ListParams, signal: AbortSignal): Promise<SearchPage<Patient>> {
   if (p.pageUrl) {
     const page = await fhirClient.nextPage<Patient>({ resources: [], included: [], nextUrl: p.pageUrl }, { signal });
     return page ?? { resources: [], included: [] };
   }
-  const search = (useContains: boolean) =>
-    fhirClient.search<Patient>(
-      'Patient',
-      buildPatientSearchParams({ term: p.term, showArchived: p.showArchived, useContains }),
-      { signal },
-    );
-  if (!p.term.trim() || !containsSupported) return search(containsSupported);
-  try {
-    return await search(true);
-  } catch (error) {
-    if (error instanceof FhirError && error.kind === 'invalid') {
-      containsSupported = false;
-      return search(false);
-    }
-    throw error;
-  }
+  return fhirClient.search<Patient>('Patient', buildPatientSearchParams({ term: p.term, showArchived: p.showArchived }), { signal });
 }
 
 export function usePatientsList(p: ListParams) {

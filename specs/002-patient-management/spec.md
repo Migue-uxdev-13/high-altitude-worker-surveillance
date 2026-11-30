@@ -33,7 +33,7 @@ rápidamente a la persona que voy a atender.
    ve una lista con nombre, RUT (o "No RUT"), género, fecha de nacimiento con edad y la columna
    *Surveillance* con "Not enrolled", más un resumen con la cantidad de pacientes activos.
 2. **Given** la lista abierta, **When** escribe "Tremblay" en la búsqueda, **Then** la lista muestra
-   solo los 2 pacientes cuyo nombre contiene ese término.
+   solo los 2 pacientes con un nombre o apellido que empieza por ese término.
 3. **Given** una búsqueda en curso que tarda, **When** el servidor todavía no responde, **Then** se
    muestra un indicador de progreso y los resultados anteriores siguen visibles.
 4. **Given** una búsqueda sin coincidencias, **When** termina, **Then** se muestra un mensaje con el
@@ -202,8 +202,8 @@ queda un registro de auditoría sin nombre ni datos clínicos.
   mostrado.
 - **FR-003**: Los pacientes archivados DEBEN ocultarse por defecto; el control *Show archived* DEBE
   incluirlos, marcados como archivados.
-- **FR-004**: La app DEBE permitir buscar por nombre (nombres o apellidos, sin distinguir
-  mayúsculas), esperando a que el clínico deje de escribir antes de consultar y descartando
+- **FR-004**: La app DEBE permitir buscar por nombre (coincidencia con el inicio de cualquier
+  nombre o apellido, sin distinguir mayúsculas; el servidor no admite búsqueda por contenido), esperando a que el clínico deje de escribir antes de consultar y descartando
   respuestas de búsquedas anteriores.
 - **FR-005**: Mientras una consulta está en curso, la app DEBE mostrar un indicador de progreso sin
   ocultar los resultados ya mostrados (constitución VII).
