@@ -26,12 +26,12 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **Purpose**: inicializar el proyecto con el stack de la constitución.
 
-- [ ] T001 Inicializar el proyecto Vite (React + TypeScript) en la raíz sin sobrescribir `docs/`, `specs/`, `.specify/`, `.claude/` ni `.gitignore`; definir en `package.json` `"engines": { "node": ">=24" }`, `"type": "module"` y los scripts `dev`, `build`, `preview`, `typecheck` (`tsc -b`), `lint`, `format`, `test` (`vitest run`), `validate-codes`, `spike:delete` y `spike:latency` según [contracts/cli-scripts.md](./contracts/cli-scripts.md)
-- [ ] T002 Instalar dependencias: `@mantine/core`, `@mantine/hooks`, `react-router`, `@tanstack/react-query`; y de desarrollo `@types/fhir`, `vitest`, `tsx`, `eslint`, `typescript-eslint`, `prettier`, `@types/node`, en `package.json`
-- [ ] T003 [P] Configurar TypeScript `strict` con alias `@/` → `src/` en `tsconfig.json`, `tsconfig.app.json` y `tsconfig.node.json` (este último incluye `server/`, `api/`, `scripts/` y `vite.config.ts`)
-- [ ] T004 [P] Configurar ESLint (flat config + typescript-eslint + reglas de hooks de React) en `eslint.config.js` y Prettier en `.prettierrc`
-- [ ] T005 [P] Configurar Vitest (entorno `node` por defecto; alias `@/`) en `vitest.config.ts`
-- [ ] T006 [P] Crear `.env.example` con `FHIR_BASE_URL=`, `FHIR_TOKEN=` y `FHIR_TIMEOUT_MS=55000` comentados, sin valores reales ([data-model.md](./data-model.md) `ProxyEnv.FHIR_BASE_URL`, `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_TIMEOUT_MS`)
+- [X] T001 Inicializar el proyecto Vite (React + TypeScript) en la raíz sin sobrescribir `docs/`, `specs/`, `.specify/`, `.claude/` ni `.gitignore`; definir en `package.json` `"engines": { "node": ">=24" }`, `"type": "module"` y los scripts `dev`, `build`, `preview`, `typecheck` (`tsc -b`), `lint`, `format`, `test` (`vitest run`), `validate-codes`, `spike:delete` y `spike:latency` según [contracts/cli-scripts.md](./contracts/cli-scripts.md)
+- [X] T002 Instalar dependencias: `@mantine/core`, `@mantine/hooks`, `react-router`, `@tanstack/react-query`; y de desarrollo `@types/fhir`, `vitest`, `tsx`, `eslint`, `typescript-eslint`, `prettier`, `@types/node`, en `package.json`
+- [X] T003 [P] Configurar TypeScript `strict` con alias `@/` → `src/` en `tsconfig.json`, `tsconfig.app.json` y `tsconfig.node.json` (este último incluye `server/`, `api/`, `scripts/` y `vite.config.ts`)
+- [X] T004 [P] Configurar ESLint (flat config + typescript-eslint + reglas de hooks de React) en `eslint.config.js` y Prettier en `.prettierrc`
+- [X] T005 [P] Configurar Vitest (entorno `node` por defecto; alias `@/`) en `vitest.config.ts`
+- [X] T006 [P] Crear `.env.example` con `FHIR_BASE_URL=`, `FHIR_TOKEN=` y `FHIR_TIMEOUT_MS=55000` comentados, sin valores reales ([data-model.md](./data-model.md) `ProxyEnv.FHIR_BASE_URL`, `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_TIMEOUT_MS`)
 
 ---
 
@@ -41,8 +41,8 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **⚠️ CRITICAL**: ninguna historia comienza antes de terminar esta fase.
 
-- [ ] T007 Crear el shell de la app: `src/main.tsx` y `src/app/App.tsx` con `MantineProvider` (tema base), `QueryClientProvider` (`staleTime` 5 min, `retry` 1) y router; definir rutas en `src/app/routes.tsx` con `/` → página de verificación (placeholder hasta US1)
-- [ ] T008 [P] Crear las constantes de etiqueta del proyecto (`PROJECT_TAG_SYSTEM`, códigos `app`, `seed` y `spike-001`, según research.md R10) en `src/fhir/tags.ts`
+- [X] T007 Crear el shell de la app: `src/main.tsx` y `src/app/App.tsx` con `MantineProvider` (tema base), `QueryClientProvider` (`staleTime` 5 min, `retry` 1) y router; definir rutas en `src/app/routes.tsx` con `/` → página de verificación (placeholder hasta US1)
+- [X] T008 [P] Crear las constantes de etiqueta del proyecto (`PROJECT_TAG_SYSTEM`, códigos `app`, `seed` y `spike-001`, según research.md R10) en `src/fhir/tags.ts`
 
 **Checkpoint**: `npm run dev`, `npm run typecheck`, `npm run lint` y `npm test` funcionan sobre el esqueleto vacío.
 
@@ -58,7 +58,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 > Escribir primero y verificar que fallan.
 
-- [ ] T009 [P] [US1] Tests del núcleo del proxy con `fetch` falso en `server/fhirProxy.test.ts`. Cubrir:
+- [X] T009 [P] [US1] Tests del núcleo del proxy con `fetch` falso en `server/fhirProxy.test.ts`. Cubrir:
   - los métodos permitidos y el `405` ([data-model.md](./data-model.md) `ProxyRequest.method`);
   - el rechazo de rutas con `://`, `..` o `/` inicial ([data-model.md](./data-model.md) `ProxyRequest.path`);
   - el filtrado de cabeceras de entrada y salida ([data-model.md](./data-model.md) `ProxyRequest.headers`, `ProxyResponse.headers`);
@@ -68,8 +68,8 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - las respuestas sin cuerpo;
   - los 6 errores propios del proxy de [contracts/fhir-proxy.md](./contracts/fhir-proxy.md) ([data-model.md](./data-model.md) `ProxyResponse.status`, `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_TIMEOUT_MS`);
   - que ningún mensaje contiene el token ni la URL base.
-- [ ] T010 [P] [US1] Tests de `toFhirError` en `src/fhir/errors.test.ts`: cada status del mapeo de research.md R5 produce el `kind` correcto ([data-model.md](./data-model.md) `FhirError.kind`), con el mensaje extraído de `OperationOutcome.issue[].diagnostics` o `details.text` ([data-model.md](./data-model.md) `FhirError.message`), y el error de red da `unavailable`.
-- [ ] T011 [P] [US1] Tests del cliente con `fetch` falso en `src/fhir/client.test.ts`. Cubrir:
+- [X] T010 [P] [US1] Tests de `toFhirError` en `src/fhir/errors.test.ts`: cada status del mapeo de research.md R5 produce el `kind` correcto ([data-model.md](./data-model.md) `FhirError.kind`), con el mensaje extraído de `OperationOutcome.issue[].diagnostics` o `details.text` ([data-model.md](./data-model.md) `FhirError.message`), y el error de red da `unavailable`.
+- [X] T011 [P] [US1] Tests del cliente con `fetch` falso en `src/fhir/client.test.ts`. Cubrir:
   - `read` (devuelve el ETag);
   - `search` (separa `resources` e `included`; expone `total` y `nextUrl`);
   - `nextPage` (`null` sin `next`);
@@ -83,7 +83,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implementar `handleFhirProxy(request: Request, env: ProxyEnv, fetchImpl = fetch): Promise<Response>` en `server/fhirProxy.ts`, según [contracts/fhir-proxy.md](./contracts/fhir-proxy.md) y research.md R3/R4. Incluye:
+- [X] T012 [US1] Implementar `handleFhirProxy(request: Request, env: ProxyEnv, fetchImpl = fetch): Promise<Response>` en `server/fhirProxy.ts`, según [contracts/fhir-proxy.md](./contracts/fhir-proxy.md) y research.md R3/R4. Incluye:
   - validación de método y ruta ([data-model.md](./data-model.md) `ProxyRequest.method`, `ProxyRequest.path`);
   - lista blanca de cabeceras ([data-model.md](./data-model.md) `ProxyRequest.headers`, `ProxyResponse.headers`);
   - `AbortController` con `FHIR_TIMEOUT_MS` ([data-model.md](./data-model.md) `ProxyEnv.FHIR_TIMEOUT_MS`);
@@ -91,16 +91,16 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - los errores propios del proxy con su status y `OperationOutcome` (405, 400, 502, 504, 503), incluido el mapeo de 401/403 a 502 `security` ([data-model.md](./data-model.md) `ProxyResponse.status`, `ProxyEnv.FHIR_BASE_URL`, `ProxyEnv.FHIR_TOKEN`);
   - reescritura de la URL base y del origen del host ([data-model.md](./data-model.md) `ProxyResponse.body`).
   Hace pasar T009.
-- [ ] T013 [US1] Crear la función de Vercel `api/fhir.ts`: exporta `GET`, `POST`, `PUT`, `PATCH` y `DELETE`, toma `path` del query param que agrega el rewrite y lo elimina antes de reenviar, lee `process.env` y delega en `handleFhirProxy` (depende de T012)
-- [ ] T014 [US1] Crear `vercel.json` con estos rewrites, `"functions": { "api/fhir.ts": { "maxDuration": 60 } }` y `framework: vite` (research.md R1, R3). `/api/fhir` sin ruta llega directo a la función, sin rewrite:
+- [X] T013 [US1] Crear la función de Vercel `api/fhir.ts`: exporta `GET`, `POST`, `PUT`, `PATCH` y `DELETE`, toma `path` del query param que agrega el rewrite y lo elimina antes de reenviar, lee `process.env` y delega en `handleFhirProxy` (depende de T012)
+- [X] T014 [US1] Crear `vercel.json` con estos rewrites, `"functions": { "api/fhir.ts": { "maxDuration": 60 } }` y `framework: vite` (research.md R1, R3). `/api/fhir` sin ruta llega directo a la función, sin rewrite:
   - `/api/fhir/:path*` → `/api/fhir?path=:path*`;
   - `/((?!api/).*)` → `/index.html`.
-- [ ] T015 [US1] Implementar el plugin de desarrollo en `server/viteFhirProxyPlugin.ts` y registrarlo en `vite.config.ts` (research.md R2). Monta `/api/fhir` en `configureServer`, convierte la petición de Node a `Request` (con cuerpo), lee `FHIR_BASE_URL`, `FHIR_TOKEN` y `FHIR_TIMEOUT_MS` con `loadEnv(mode, cwd, '')` **solo en el servidor**, y escribe la `Response` de `handleFhirProxy` (depende de T012)
-- [ ] T016 [P] [US1] Implementar `FhirError` y `toFhirError(response | networkError)` en `src/fhir/errors.ts` ([data-model.md](./data-model.md) `FhirError.kind`, `FhirError.status`, `FhirError.message`, `FhirError.outcome`). Hace pasar T010.
-- [ ] T017 [US1] Implementar `createFhirClient` en `src/fhir/client.ts` según [contracts/fhir-client.md](./contracts/fhir-client.md), usando `toFhirError`. Exportar una instancia por defecto con `baseUrl: '/api/fhir'`. Hace pasar T011 (depende de T016).
-- [ ] T018 [US1] Crear `src/features/verification/VerificationPage.tsx` con TanStack Query. Llama `search('Patient', { _summary: 'count' })`, muestra `Patients on server: N` y el tiempo transcurrido en segundos, un estado de carga con contador y, ante error, el `kind` y el mensaje del `FhirError` con botón *Retry*. UI en inglés (depende de T017)
-- [ ] T019 [US1] Conectar `VerificationPage` a la ruta `/` en `src/app/routes.tsx` (depende de T018)
-- [ ] T020 [US1] Validar en local según quickstart.md §1: total ≥ 10, sin `Authorization` en el navegador, `link.next` reescrito (con `GET /api/fhir/Patient?_count=2`) y error *configuration* con `FHIR_TOKEN` vacío
+- [X] T015 [US1] Implementar el plugin de desarrollo en `server/viteFhirProxyPlugin.ts` y registrarlo en `vite.config.ts` (research.md R2). Monta `/api/fhir` en `configureServer`, convierte la petición de Node a `Request` (con cuerpo), lee `FHIR_BASE_URL`, `FHIR_TOKEN` y `FHIR_TIMEOUT_MS` con `loadEnv(mode, cwd, '')` **solo en el servidor**, y escribe la `Response` de `handleFhirProxy` (depende de T012)
+- [X] T016 [P] [US1] Implementar `FhirError` y `toFhirError(response | networkError)` en `src/fhir/errors.ts` ([data-model.md](./data-model.md) `FhirError.kind`, `FhirError.status`, `FhirError.message`, `FhirError.outcome`). Hace pasar T010.
+- [X] T017 [US1] Implementar `createFhirClient` en `src/fhir/client.ts` según [contracts/fhir-client.md](./contracts/fhir-client.md), usando `toFhirError`. Exportar una instancia por defecto con `baseUrl: '/api/fhir'`. Hace pasar T011 (depende de T016).
+- [X] T018 [US1] Crear `src/features/verification/VerificationPage.tsx` con TanStack Query. Llama `search('Patient', { _summary: 'count' })`, muestra `Patients on server: N` y el tiempo transcurrido en segundos, un estado de carga con contador y, ante error, el `kind` y el mensaje del `FhirError` con botón *Retry*. UI en inglés (depende de T017)
+- [X] T019 [US1] Conectar `VerificationPage` a la ruta `/` en `src/app/routes.tsx` (depende de T018)
+- [X] T020 [US1] Validar en local según quickstart.md §1: total ≥ 10, sin `Authorization` en el navegador, `link.next` reescrito (con `GET /api/fhir/Patient?_count=2`) y error *configuration* con `FHIR_TOKEN` vacío
 
 **Checkpoint**: US1 funcional y demostrable en local.
 
@@ -112,9 +112,9 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **Independent Test**: PR con un error de tipos → el check falla; corregido → el check pasa y el preview muestra el total de pacientes (quickstart.md §3).
 
-- [ ] T021 [P] [US2] Implementar `scripts/check-secrets.mjs` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R7. Busca en `dist/` el valor de `FHIR_TOKEN`, el de `FHIR_BASE_URL` y el patrón `fhir.medblocks.com`, nunca imprime el secreto y termina en 1 si hay coincidencias ([data-model.md](./data-model.md) `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_BASE_URL`)
-- [ ] T022 [US2] Agregar a `vercel.json` `"buildCommand": "npm run build && node scripts/check-secrets.mjs"` y `"installCommand": "npm ci"` (depende de T014 y T021)
-- [ ] T023 [P] [US2] Crear el workflow de GitHub Actions en `.github/workflows/ci.yml`, con un único job de id y nombre `ci` (nombre estable para la protección de rama). Se dispara en `pull_request` y en `push` a `main`; usa Node 24 con caché de npm y ejecuta `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs` (solo el patrón, porque la CI no tiene secretos)
+- [X] T021 [P] [US2] Implementar `scripts/check-secrets.mjs` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R7. Busca en `dist/` el valor de `FHIR_TOKEN`, el de `FHIR_BASE_URL` y el patrón `fhir.medblocks.com`, nunca imprime el secreto y termina en 1 si hay coincidencias ([data-model.md](./data-model.md) `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_BASE_URL`)
+- [X] T022 [US2] Agregar a `vercel.json` `"buildCommand": "npm run build && node scripts/check-secrets.mjs"` y `"installCommand": "npm ci"` (depende de T014 y T021)
+- [X] T023 [P] [US2] Crear el workflow de GitHub Actions en `.github/workflows/ci.yml`, con un único job de id y nombre `ci` (nombre estable para la protección de rama). Se dispara en `pull_request` y en `push` a `main`; usa Node 24 con caché de npm y ejecuta `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs` (solo el patrón, porque la CI no tiene secretos)
 - [ ] T024 [US2] **(Responsable del proyecto, con su cuenta)** Importar el repositorio en Vercel (framework Vite), cargar `FHIR_BASE_URL` y `FHIR_TOKEN` en *Production* y *Preview*, y confirmar el `maxDuration` permitido por el plan de la cuenta. Registrar el resultado en `docs/spikes/001-delete-and-latency.md` §Despliegue
 - [ ] T025 [US2] Abrir el PR `001-foundations` → `main` y validar según quickstart.md §3: check en verde, enlace de preview funcionando con el total de pacientes y prueba negativa (commit con error de tipos que falla y luego se revierte) (depende de T023 y T024)
 - [ ] T026 [US2] Proteger `main` con `gh api -X PUT repos/Migue-uxdev-13/high-altitude-worker-surveillance/branches/main/protection`:
@@ -134,13 +134,13 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **Independent Test**: `npm run validate-codes` lista todos los códigos y termina en 0; con un LOINC `9999-9` temporal lo marca inválido y termina en 1 (quickstart.md §4).
 
-- [ ] T027 [P] [US3] Tests de integridad del catálogo en `src/fhir/codes.test.ts`:
+- [X] T027 [P] [US3] Tests de integridad del catálogo en `src/fhir/codes.test.ts`:
   - `key` único ([data-model.md](./data-model.md) `CodeConcept.key`);
   - `system` dentro de los 4 permitidos ([data-model.md](./data-model.md) `CodeConcept.system`);
   - `group` válido ([data-model.md](./data-model.md) `CodeConcept.group`);
   - `equivalents` incluye el código principal ([data-model.md](./data-model.md) `CodeConcept.equivalents`, `CodeConcept.code`);
   - unidad UCUM presente en `vital-sign` y `laboratory` ([data-model.md](./data-model.md) `CodeConcept.unit`).
-- [ ] T028 [US3] Crear el catálogo en `src/fhir/codes.ts` con el catálogo inicial de [data-model.md](./data-model.md) §CodeConcept: signos vitales, laboratorio con sus equivalentes, condiciones SNOMED de `docs/fhir-modeling-decisions.md` §A (como mínimo HTA 38341003, diabetes tipo 2 44054006, apnea del sueño 73430006, embarazo 77386006, insuficiencia cardíaca 84114007, epilepsia 84757009, anemia 271737000 y obesidad 414916001) y los medicamentos de Synthea con RxNorm + ATC. Cada concepto cumple:
+- [X] T028 [US3] Crear el catálogo en `src/fhir/codes.ts` con el catálogo inicial de [data-model.md](./data-model.md) §CodeConcept: signos vitales, laboratorio con sus equivalentes, condiciones SNOMED de `docs/fhir-modeling-decisions.md` §A (como mínimo HTA 38341003, diabetes tipo 2 44054006, apnea del sueño 73430006, embarazo 77386006, insuficiencia cardíaca 84114007, epilepsia 84757009, anemia 271737000 y obesidad 414916001) y los medicamentos de Synthea con RxNorm + ATC. Cada concepto cumple:
   - `key` único ([data-model.md](./data-model.md) `CodeConcept.key`);
   - `group` ([data-model.md](./data-model.md) `CodeConcept.group`);
   - `system` permitido ([data-model.md](./data-model.md) `CodeConcept.system`);
@@ -149,13 +149,13 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - unidad UCUM en signos vitales y laboratorio ([data-model.md](./data-model.md) `CodeConcept.unit`).
 
   En los medicamentos, `equivalents` contiene el RxNorm y el ATC del mismo fármaco. Exportar helpers `conceptByKey` y `codesFor(key)` (lista `system|code` para búsquedas). Hace pasar T027
-- [ ] T029 [US3] Implementar `scripts/validate-codes.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R6:
+- [X] T029 [US3] Implementar `scripts/validate-codes.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R6:
   - `$lookup` secuencial con 200 ms entre llamadas y 1 reintento;
   - tabla Markdown o `--json`, y filtro `--only <group>`;
   - estados válido, inválido y no verificable ([data-model.md](./data-model.md) `ValidationResult.status`, `ValidationResult.officialDisplay`, `ValidationResult.detail`);
   - código de salida 1 solo si hay inválidos.
   (Depende de T028)
-- [ ] T030 [US3] Ejecutar `npm run validate-codes`, corregir en `src/fhir/codes.ts` los códigos inválidos o con display distinto, y guardar el reporte final en `docs/terminology/001-validation-report.md` (depende de T029)
+- [X] T030 [US3] Ejecutar `npm run validate-codes`, corregir en `src/fhir/codes.ts` los códigos inválidos o con display distinto, y guardar el reporte final en `docs/terminology/001-validation-report.md` (depende de T029)
 
 **Checkpoint**: catálogo validado; las specs siguientes lo consumen.
 
@@ -167,16 +167,16 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **Independent Test**: `docs/spikes/001-delete-and-latency.md` responde las preguntas (a)–(e) con evidencia, incluye la tabla de tiempos y no quedan recursos con el tag `spike-001` (quickstart.md §5).
 
-- [ ] T031 [P] [US4] Implementar `scripts/spikes/delete-spike.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R9:
+- [X] T031 [P] [US4] Implementar `scripts/spikes/delete-spike.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R9:
   - lee `.env.local`;
   - crea un Patient y una Observation con el tag `spike-001` de `src/fhir/tags.ts`;
   - ejecuta los experimentos (a)–(e) en orden;
   - imprime un registro por pregunta sin token ni URL base ([data-model.md](./data-model.md) `SpikeRecord.question`, `SpikeRecord.request`, `SpikeRecord.observed`, `SpikeRecord.conclusion`);
   - limpia por tag en `finally` y termina en 1 si quedan restos.
-- [ ] T032 [P] [US4] Implementar `scripts/spikes/latency.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R9: 5 consultas × `--runs` (3 por defecto), tabla con mediana y máximo, solo lectura. Con `--via-proxy <url>` (por ejemplo `http://localhost:5173/api/fhir`) repite la consulta `Patient/{id}` a través del proxy y reporta la diferencia, para verificar el objetivo "el proxy agrega < 100 ms" de plan.md
-- [ ] T033 [US4] Ejecutar `npm run spike:delete` y `npm run spike:latency`, y escribir `docs/spikes/001-delete-and-latency.md` con la evidencia, la conclusión de cada pregunta y la verificación de limpieza (`Patient?_tag=…|spike-001` → total 0) (depende de T031 y T032)
+- [X] T032 [P] [US4] Implementar `scripts/spikes/latency.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R9: 5 consultas × `--runs` (3 por defecto), tabla con mediana y máximo, solo lectura. Con `--via-proxy <url>` (por ejemplo `http://localhost:5173/api/fhir`) repite la consulta `Patient/{id}` a través del proxy y reporta la diferencia, para verificar el objetivo "el proxy agrega < 100 ms" de plan.md
+- [X] T033 [US4] Ejecutar `npm run spike:delete` y `npm run spike:latency`, y escribir `docs/spikes/001-delete-and-latency.md` con la evidencia, la conclusión de cada pregunta y la verificación de limpieza (`Patient?_tag=…|spike-001` → total 0) (depende de T031 y T032)
 - [ ] T034 [US4] Ajustar `maxDuration` en `vercel.json` y el valor por defecto de `FHIR_TIMEOUT_MS` en `server/fhirProxy.ts` y `.env.example` al máximo medido + margen, dentro del límite confirmado en T024 (FR-008) (depende de T033)
-- [ ] T035 [US4] Actualizar `docs/PLAN.md` (D12, D21, fase 1 y riesgos) con las conclusiones del spike: mecanismo de borrado elegido, disponibilidad de `$expunge` y tiempos vigentes (depende de T033)
+- [X] T035 [US4] Actualizar `docs/PLAN.md` (D12, D21, fase 1 y riesgos) con las conclusiones del spike: mecanismo de borrado elegido, disponibilidad de `$expunge` y tiempos vigentes (depende de T033)
 
 **Checkpoint**: decisiones de las specs 002 y 003 respaldadas por evidencia.
 
@@ -184,7 +184,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Escribir `README.md` (en español): propósito, stack, requisitos, ejecución local con `.env.local`, scripts (`dev`, `test`, `validate-codes`, spikes), arquitectura del proxy, enlaces a `docs/PLAN.md`, `docs/INFORMATION-ARCHITECTURE.md` y la constitución, y disclaimer de datos ficticios (SC-006)
+- [X] T036 [P] Escribir `README.md` (en español): propósito, stack, requisitos, ejecución local con `.env.local`, scripts (`dev`, `test`, `validate-codes`, spikes), arquitectura del proxy, enlaces a `docs/PLAN.md`, `docs/INFORMATION-ARCHITECTURE.md` y la constitución, y disclaimer de datos ficticios (SC-006)
 - [ ] T037 Ejecutar quickstart.md completo (§1–§5) y marcar los criterios SC-001 a SC-007 en `specs/001-foundations/checklists/requirements.md` §Notes
 - [ ] T038 Integrar el PR `001-foundations` en `main` con la CI en verde, y verificar que la URL de producción muestra el total de pacientes (SC-001)
 

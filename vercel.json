@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build && node scripts/check-secrets.mjs",
+  "functions": {
+    "api/fhir.ts": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/api/fhir/:path*", "destination": "/api/fhir?path=:path*" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
