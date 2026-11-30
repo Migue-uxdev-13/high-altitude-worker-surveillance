@@ -39,3 +39,15 @@
   ya fijadas por la constitución.
 - Sin marcadores [NEEDS CLARIFICATION]: todas las decisiones estaban tomadas en `docs/PLAN.md`
   (D1, D2, D5, D8, D9, D12, D21) y en la constitución v1.0.0.
+
+## Resultado de la implementación (T037, 2026-11-30)
+
+| Criterio | Estado | Evidencia |
+|---|---|---|
+| SC-001 Total de pacientes en local, preview y producción | ✅ Local · Preview · Producción (10 pacientes, 1,1 s) | quickstart §1 y §3 |
+| SC-002 Sin token ni URL base en archivos públicos ni tráfico | ✅ | `check-secrets` en el build de Vercel; reescritura de URLs y enmascarado del tenant con tests |
+| SC-003 Checks y preview en < 10 min | ✅ (CI ~20 s; preview en pocos minutos) | PR #2 y #3 |
+| SC-004 Catálogo validado sin inválidos | ✅ 43/43 válidos; la prueba negativa (9999-9) da `invalid` y sale con 1 | `docs/terminology/001-validation-report.md` |
+| SC-005 5 preguntas de eliminación + latencia, sin restos | ✅ | `docs/spikes/001-delete-and-latency.md` |
+| SC-006 Correr en local siguiendo el README | ✅ (verificado por el equipo; pendiente de una persona nueva) | `README.md` |
+| SC-007 Tests del cliente y sus errores | ✅ 82 tests | `src/fhir/*.test.ts`, `server/fhirProxy.test.ts` |

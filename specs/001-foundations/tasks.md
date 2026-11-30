@@ -115,9 +115,9 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 - [X] T021 [P] [US2] Implementar `scripts/check-secrets.mjs` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R7. Busca en `dist/` el valor de `FHIR_TOKEN`, el de `FHIR_BASE_URL` y el patrón `fhir.medblocks.com`, nunca imprime el secreto y termina en 1 si hay coincidencias ([data-model.md](./data-model.md) `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_BASE_URL`)
 - [X] T022 [US2] Agregar a `vercel.json` `"buildCommand": "npm run build && node scripts/check-secrets.mjs"` y `"installCommand": "npm ci"` (depende de T014 y T021)
 - [X] T023 [P] [US2] Crear el workflow de GitHub Actions en `.github/workflows/ci.yml`, con un único job de id y nombre `ci` (nombre estable para la protección de rama). Se dispara en `pull_request` y en `push` a `main`; usa Node 24 con caché de npm y ejecuta `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs` (solo el patrón, porque la CI no tiene secretos)
-- [ ] T024 [US2] **(Responsable del proyecto, con su cuenta)** Importar el repositorio en Vercel (framework Vite), cargar `FHIR_BASE_URL` y `FHIR_TOKEN` en *Production* y *Preview*, y confirmar el `maxDuration` permitido por el plan de la cuenta. Registrar el resultado en `docs/spikes/001-delete-and-latency.md` §Despliegue
-- [ ] T025 [US2] Abrir el PR `001-foundations` → `main` y validar según quickstart.md §3: check en verde, enlace de preview funcionando con el total de pacientes y prueba negativa (commit con error de tipos que falla y luego se revierte) (depende de T023 y T024)
-- [ ] T026 [US2] Proteger `main` con `gh api -X PUT repos/Migue-uxdev-13/high-altitude-worker-surveillance/branches/main/protection`:
+- [X] T024 [US2] **(Responsable del proyecto, con su cuenta)** Importar el repositorio en Vercel (framework Vite), cargar `FHIR_BASE_URL` y `FHIR_TOKEN` en *Production* y *Preview*, y confirmar el `maxDuration` permitido por el plan de la cuenta. Registrar el resultado en `docs/spikes/001-delete-and-latency.md` §Despliegue
+- [X] T025 [US2] Abrir el PR `001-foundations` → `main` y validar según quickstart.md §3: check en verde, enlace de preview funcionando con el total de pacientes y prueba negativa (commit con error de tipos que falla y luego se revierte) (depende de T023 y T024)
+- [X] T026 [US2] Proteger `main` con `gh api -X PUT repos/Migue-uxdev-13/high-altitude-worker-surveillance/branches/main/protection`:
   - check de estado obligatorio `ci`, en modo *strict* (la rama debe estar al día);
   - pull request obligatorio, con 0 aprobaciones (hay un solo responsable);
   - `enforce_admins: true`, sin push directo ni *force push*.
@@ -175,7 +175,7 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
   - limpia por tag en `finally` y termina en 1 si quedan restos.
 - [X] T032 [P] [US4] Implementar `scripts/spikes/latency.ts` según [contracts/cli-scripts.md](./contracts/cli-scripts.md) y research.md R9: 5 consultas × `--runs` (3 por defecto), tabla con mediana y máximo, solo lectura. Con `--via-proxy <url>` (por ejemplo `http://localhost:5173/api/fhir`) repite la consulta `Patient/{id}` a través del proxy y reporta la diferencia, para verificar el objetivo "el proxy agrega < 100 ms" de plan.md
 - [X] T033 [US4] Ejecutar `npm run spike:delete` y `npm run spike:latency`, y escribir `docs/spikes/001-delete-and-latency.md` con la evidencia, la conclusión de cada pregunta y la verificación de limpieza (`Patient?_tag=…|spike-001` → total 0) (depende de T031 y T032)
-- [ ] T034 [US4] Ajustar `maxDuration` en `vercel.json` y el valor por defecto de `FHIR_TIMEOUT_MS` en `server/fhirProxy.ts` y `.env.example` al máximo medido + margen, dentro del límite confirmado en T024 (FR-008) (depende de T033)
+- [X] T034 [US4] Ajustar `maxDuration` en `vercel.json` y el valor por defecto de `FHIR_TIMEOUT_MS` en `server/fhirProxy.ts` y `.env.example` al máximo medido + margen, dentro del límite confirmado en T024 (FR-008) (depende de T033)
 - [X] T035 [US4] Actualizar `docs/PLAN.md` (D12, D21, fase 1 y riesgos) con las conclusiones del spike: mecanismo de borrado elegido, disponibilidad de `$expunge` y tiempos vigentes (depende de T033)
 
 **Checkpoint**: decisiones de las specs 002 y 003 respaldadas por evidencia.
@@ -185,8 +185,8 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [X] T036 [P] Escribir `README.md` (en español): propósito, stack, requisitos, ejecución local con `.env.local`, scripts (`dev`, `test`, `validate-codes`, spikes), arquitectura del proxy, enlaces a `docs/PLAN.md`, `docs/INFORMATION-ARCHITECTURE.md` y la constitución, y disclaimer de datos ficticios (SC-006)
-- [ ] T037 Ejecutar quickstart.md completo (§1–§5) y marcar los criterios SC-001 a SC-007 en `specs/001-foundations/checklists/requirements.md` §Notes
-- [ ] T038 Integrar el PR `001-foundations` en `main` con la CI en verde, y verificar que la URL de producción muestra el total de pacientes (SC-001)
+- [X] T037 Ejecutar quickstart.md completo (§1–§5) y marcar los criterios SC-001 a SC-007 en `specs/001-foundations/checklists/requirements.md` §Notes
+- [X] T038 Integrar el PR `001-foundations` en `main` con la CI en verde, y verificar que la URL de producción muestra el total de pacientes (SC-001)
 
 ---
 

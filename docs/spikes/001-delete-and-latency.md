@@ -44,4 +44,10 @@ Tres repeticiones por consulta, medidas directo contra el servidor (sin proxy):
 
 ## 3. Despliegue
 
-*Pendiente (T025): plan de la cuenta de Vercel y `maxDuration` permitido.*
+- **Plan:** Vercel Hobby, con Fluid compute. El log de la función muestra *Duration / Maximum: 1m*: se aplica `maxDuration: 60` y el plan lo acepta. Se mantienen 60 s y `FHIR_TIMEOUT_MS = 55000` (T034).
+- **Previews protegidos:** Vercel protege los previews con *Vercel Authentication* por defecto (sin sesión responden `302`), lo que impide que terceros usen el proxy de un preview. Producción es pública.
+- **Hallazgos al desplegar** (corregidos en los PR #2 y #3):
+  1. La función importaba `../server/fhirProxy.ts`; Vercel la compila a ESM JavaScript, así que el import debe ser `.js` (`ERR_MODULE_NOT_FOUND`).
+  2. En Vercel la función recibe la ruta original **más** el parámetro `path` del rewrite; el proxy ahora siempre lo elimina (HAPI respondía *Unknown search parameter "path"*).
+  3. HAPI repite el id del tenant en los mensajes de `OperationOutcome`; el proxy lo enmascara como `[tenant]`.
+- **Verificación:** el preview muestra *Patients on server: 10* (0,9 s) a través del proxy.
