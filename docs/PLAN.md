@@ -3,7 +3,7 @@
 > **Estado:** borrador para revisión (2026-11-30). Después de la revisión, cada fase se convierte en una o más *specs* (Spec-Driven Development).
 > **Fuente del dominio:** [`vigilancia-gran-altitud-brief-fhir.md`](./vigilancia-gran-altitud-brief-fhir.md).
 > **Prioridad:** primero lo esencial del challenge (fases 0 a 3, **Hito A**). Después, el valor agregado de vigilancia en altura (fases 4 a 8, **Hito B**).
-> **UI:** en inglés. El diseño visual se define en una etapa aparte (Claude Design) antes de implementar las pantallas. Este plan define *qué* muestra cada pantalla, no *cómo* se ve.
+> **UI:** en inglés. El diseño visual está en [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) (decisiones DS1–DS20, generado con Claude Design). Este plan define *qué* muestra cada pantalla, no *cómo* se ve.
 
 ---
 
