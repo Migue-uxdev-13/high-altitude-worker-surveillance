@@ -36,8 +36,8 @@ prueban, en el mismo archivo `*.test.ts`.
 **⚠️ CRITICAL**: ninguna historia comienza antes de terminar esta fase.
 
 - [ ] T004 [P] Ampliar el cliente en `src/fhir/client.ts`: `SearchPage.prevUrl` (enlace `previous`) y `prevPage(page)`, simétricos a `nextUrl` y `nextPage`, con tests en `src/fhir/client.test.ts` (research R6)
-- [ ] T005 [P] Implementar `src/domain/rut.ts` (`normalizeRut`, `isValidRut` con módulo 11, `formatRut` para mostrar con puntos) con tests en `src/domain/rut.test.ts`: `15.236.327-3` válido → `15236327-3`; `15236327-K` inválido; `k` minúscula se normaliza; vacío o letras inválidos ([data-model.md](./data-model.md) `PatientForm.rut`)
-- [ ] T006 [P] Implementar `src/domain/patient.ts`, con tests en `src/domain/patient.test.ts`:
+- [X] T005 [P] Implementar `src/domain/rut.ts` (`normalizeRut`, `isValidRut` con módulo 11, `formatRut` para mostrar con puntos) con tests en `src/domain/rut.test.ts`: `15.236.327-3` válido → `15236327-3`; `15236327-K` inválido; `k` minúscula se normaliza; vacío o letras inválidos ([data-model.md](./data-model.md) `PatientForm.rut`)
+- [X] T006 [P] Implementar `src/domain/patient.ts`, con tests en `src/domain/patient.test.ts`:
   - `displayName(patient)`: `use = official`, si no el primer nombre; "Unnamed patient" si no hay ([data-model.md](./data-model.md) `Patient.displayName`);
   - `ageInYears(birthDate, today)`;
   - `genderLabel` (Male, Female, Other, Unknown) ([data-model.md](./data-model.md) `Patient.gender`);
@@ -64,7 +64,7 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: se ven los 10 pacientes; "Tremblay" → 2 (quickstart §2).
 
-- [ ] T010 [P] [US1] Implementar `buildPatientSearchParams({ term, showArchived })` en `src/fhir/patientSearch.ts` según [contracts/fhir-interactions.md](./contracts/fhir-interactions.md) (filas Lista y Búsqueda): `_count=20`, `_sort=family,given`, `_total=accurate`, `active:not=false` salvo con *Show archived*, y `name:contains` con el término recortado. Incluir tests en `src/fhir/patientSearch.test.ts`
+- [X] T010 [P] [US1] Implementar `buildPatientSearchParams({ term, showArchived })` en `src/fhir/patientSearch.ts` según [contracts/fhir-interactions.md](./contracts/fhir-interactions.md) (filas Lista y Búsqueda): `_count=20`, `_sort=family,given`, `_total=accurate`, `active:not=false` salvo con *Show archived*, y `name:contains` con el término recortado. Incluir tests en `src/fhir/patientSearch.test.ts`
 - [ ] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) fallback a `name` si el servidor responde 400 a `:contains` (research R6), y el hook `useActivePatientCount()` con `Patient?active:not=false&_summary=count` (en caché, independiente del término y de *Show archived*) para el resumen (FR-007) (depende de T004, T009 y T010)
 - [ ] T012 [P] [US1] Crear `src/features/patients/PatientsTable.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients`) y `docs/design/components/DataTable.md`:
   - columnas Name (enlace + RUT formateado en mono o "No RUT", badge *Archived*), Gender, Birth date (edad), Surveillance ("Not enrolled");
@@ -90,13 +90,13 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: una fecha futura se rechaza en el campo; un alta válida aparece en la lista sin recargar (quickstart §3).
 
-- [ ] T014 [P] [US2] Implementar en `src/domain/patientForm.ts` el esquema zod `patientFormSchema` y el tipo `PatientFormValues`, con tests en `src/domain/patientForm.test.ts` que cubran cada regla y sus bordes (hoy vs mañana; 120 vs 121 años). Mensajes en inglés (p. ej. "Birth date cannot be in the future"). Reglas por campo:
+- [X] T014 [P] [US2] Implementar en `src/domain/patientForm.ts` el esquema zod `patientFormSchema` y el tipo `PatientFormValues`, con tests en `src/domain/patientForm.test.ts` que cubran cada regla y sus bordes (hoy vs mañana; 120 vs 121 años). Mensajes en inglés (p. ej. "Birth date cannot be in the future"). Reglas por campo:
   - `given` y `family` ([data-model.md](./data-model.md) `PatientForm.given`, `PatientForm.family`);
   - `gender` ([data-model.md](./data-model.md) `PatientForm.gender`);
   - `birthDate` ([data-model.md](./data-model.md) `PatientForm.birthDate`);
   - `rut` con `src/domain/rut.ts` ([data-model.md](./data-model.md) `PatientForm.rut`);
   - `phone` y `email` ([data-model.md](./data-model.md) `PatientForm.phone`, `PatientForm.email`).
-- [ ] T015 [P] [US2] Implementar `newPatientFromForm(values)` en `src/fhir/patientWrite.ts`, con tests en `src/fhir/patientWrite.test.ts` (depende de T003). Construye:
+- [X] T015 [P] [US2] Implementar `newPatientFromForm(values)` en `src/fhir/patientWrite.ts`, con tests en `src/fhir/patientWrite.test.ts` (depende de T003). Construye:
   - nombre `official` ([data-model.md](./data-model.md) `Patient.name`);
   - `gender` y `birthDate`;
   - identificador RUT con `use = official` y el tipo de CL Core ([data-model.md](./data-model.md) `Patient.rut`);
@@ -131,13 +131,13 @@ prueban, en el mismo archivo `*.test.ts`.
 **Independent Test**: editar el teléfono de un paciente Synthea conserva sus identificadores y extensiones (quickstart §4).
 
 - [X] T018 [P] [US3] Guardar un Patient Synthea **sintético** de ejemplo como fixture en `src/fhir/__fixtures__/synthea-patient.json`. Usar los datos públicos del ejemplo de Synthea, o un recurso del servidor del challenge exportado con `GET` (son ficticios), con identificadores y extensiones múltiples. Quitar `meta` del fixture y verificar que no contiene el host del servidor ni el tenant (repositorio público)
-- [ ] T019 [US3] Implementar `applyPatientForm(original, values)` en `src/fhir/patientWrite.ts` según research R7, con tests *round-trip* en `src/fhir/patientWrite.test.ts`: con el fixture, todo lo no manejado queda idéntico (`deepEqual` de lo demás); agregar, cambiar y quitar el RUT; agregar, cambiar y quitar phone y email (depende de T015 y T018). Cada parte cita su fila del modelo:
+- [X] T019 [US3] Implementar `applyPatientForm(original, values)` en `src/fhir/patientWrite.ts` según research R7, con tests *round-trip* en `src/fhir/patientWrite.test.ts`: con el fixture, todo lo no manejado queda idéntico (`deepEqual` de lo demás); agregar, cambiar y quitar el RUT; agregar, cambiar y quitar phone y email (depende de T015 y T018). Cada parte cita su fila del modelo:
   - modifica solo el nombre principal ([data-model.md](./data-model.md) `Patient.name`);
   - `gender` y `birthDate`;
   - el identificador RUT ([data-model.md](./data-model.md) `Patient.rut`);
   - el primer phone y el primer email ([data-model.md](./data-model.md) `Patient.telecom`);
   - conserva todo lo demás, incluidos `prefix`, `suffix`, otros `name[]`, otros identificadores, `extension` y `meta`.
-- [ ] T020 [P] [US3] Implementar `formValuesFromPatient(patient)` en `src/domain/patientForm.ts`, con tests: `gender` other/unknown → `undefined` (obliga a elegir; [data-model.md](./data-model.md) `PatientForm.gender`); el RUT se precarga formateado
+- [X] T020 [P] [US3] Implementar `formValuesFromPatient(patient)` en `src/domain/patientForm.ts`, con tests: `gender` other/unknown → `undefined` (obliga a elegir; [data-model.md](./data-model.md) `PatientForm.gender`); el RUT se precarga formateado
 - [ ] T021 [US3] Agregar el modo *edit* a `src/features/patients/PatientFormPage.tsx` y la mutación `useUpdatePatient` en `src/features/patients/api.ts`:
   - carga con `usePatient` (ETag);
   - sección *Record* con el id de solo lectura y la nota de conservación (DS28);
@@ -159,14 +159,14 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: archivar → desaparece de la lista; con *Show archived* aparece en solo lectura con fecha y motivo; restaurar lo devuelve (quickstart §5).
 
-- [ ] T022 [P] [US4] Implementar `buildAuditEvent({ action, patientId, reason?, now })` en `src/fhir/auditEvent.ts`, con tests en `src/fhir/auditEvent.test.ts` que verifiquen que el JSON no contiene el nombre ni el RUT del paciente de prueba (depende de T003). Cubre:
+- [X] T022 [P] [US4] Implementar `buildAuditEvent({ action, patientId, reason?, now })` en `src/fhir/auditEvent.ts`, con tests en `src/fhir/auditEvent.test.ts` que verifiquen que el JSON no contiene el nombre ni el RUT del paciente de prueba (depende de T003). Cubre:
   - `type` ([data-model.md](./data-model.md) `AuditEvent.type`) y `subtype` ([data-model.md](./data-model.md) `AuditEvent.subtype[0]`);
   - `action` ([data-model.md](./data-model.md) `AuditEvent.action`), `recorded` ([data-model.md](./data-model.md) `AuditEvent.recorded`) y `outcome` ([data-model.md](./data-model.md) `AuditEvent.outcome`);
   - `agent` ([data-model.md](./data-model.md) `AuditEvent.agent[0]`) y `source` ([data-model.md](./data-model.md) `AuditEvent.source.observer`);
   - `entity.what` sin `display` ([data-model.md](./data-model.md) `AuditEvent.entity[0].what`);
   - motivo en `entity.detail` ([data-model.md](./data-model.md) `AuditEvent.entity[0].detail[0]`);
   - `meta.tag` ([data-model.md](./data-model.md) `AuditEvent.meta.tag`).
-- [ ] T023 [US4] Implementar en `src/fhir/patientTransactions.ts` `buildArchiveTransaction(patient, etag, reason?, now)` y `buildRestoreTransaction(patient, etag, now)`, con tests en `src/fhir/patientTransactions.test.ts` (depende de T022):
+- [X] T023 [US4] Implementar en `src/fhir/patientTransactions.ts` `buildArchiveTransaction(patient, etag, reason?, now)` y `buildRestoreTransaction(patient, etag, now)`, con tests en `src/fhir/patientTransactions.test.ts` (depende de T022):
   - transaction con `PUT Patient/{id}` (`request.ifMatch`) + `POST AuditEvent` ([contracts/fhir-interactions.md](./contracts/fhir-interactions.md), filas Archivar y Restaurar);
   - archivar pone `active = false` y la extensión con `date` y `reason` ([data-model.md](./data-model.md) `Patient.active`, `Patient.archive`; [data-model.md](./data-model.md) `ArchiveReason.text`);
   - restaurar pone `active = true` y quita la extensión;
@@ -194,7 +194,7 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: un paciente de prueba archivado con registros asociados se elimina con nombre exacto y motivo; después todo responde `410` y queda el `AuditEvent` (quickstart §6).
 
-- [ ] T029 [P] [US5] Implementar en `src/fhir/patientTransactions.ts` `planDeletion(patient, revincludeBundle)` y `buildDeleteTransaction(plan, reason, now)`, con tests en `src/fhir/patientTransactions.test.ts` (depende de T022):
+- [X] T029 [P] [US5] Implementar en `src/fhir/patientTransactions.ts` `planDeletion(patient, revincludeBundle)` y `buildDeleteTransaction(plan, reason, now)`, con tests en `src/fhir/patientTransactions.test.ts` (depende de T022):
   - `planDeletion` exige un paciente archivado ([data-model.md](./data-model.md) `DeletionPlan.patientId`);
   - `dependents` = `include` menos `AuditEvent` ([data-model.md](./data-model.md) `DeletionPlan.dependents`);
   - `tooMany` si hay enlace `next` o ≥ 1.000 `include` ([data-model.md](./data-model.md) `DeletionPlan.tooMany`);
