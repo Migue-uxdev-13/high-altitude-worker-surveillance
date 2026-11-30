@@ -183,7 +183,9 @@ queda un registro de auditoría sin nombre ni datos clínicos.
 - **Paciente archivado que aparece en una búsqueda** con *Show archived* apagado: no aparece.
 - **Eliminación de un paciente sin registros asociados**: se elimina igual, con la misma auditoría.
 - **Paciente con muchos registros asociados** (cientos): la eliminación sigue siendo de todo o nada
-  y muestra progreso mientras localiza los registros.
+  y muestra progreso mientras localiza los registros. **Con 1.000 o más registros asociados**, la
+  app no elimina nada e informa "Too many linked records to delete safely" (límite del servidor
+  para listar los registros de un paciente en una sola consulta).
 - **Fecha de nacimiento ambigua** (p. ej. "03/04/1988"): el formato pedido es día, mes y año con el
   mes escrito o el formato del selector, para evitar confusiones entre día y mes.
 
@@ -322,6 +324,10 @@ queda un registro de auditoría sin nombre ni datos clínicos.
 - Archivar = marcar al paciente como inactivo; los datos de archivo (fecha, motivo) quedan junto
   al paciente para mostrarlos.
 - Se permite archivar y eliminar también pacientes de ejemplo (se pueden recargar desde Medblocks).
+- La eliminación definitiva admite hasta 999 registros asociados por paciente; por encima, se
+  rechaza sin borrar nada (los pacientes de ejemplo tienen del orden de cientos).
+- Para que el enlace *About* no quede roto, esta spec incluye una página *About* mínima (propósito
+  y avisos); su contenido completo (DS34) llega en una spec posterior.
 - El formato de fecha de nacimiento es día-mes-año con el mes escrito (DS27), para evitar
   ambigüedades.
 - El diseño visual sigue `docs/DESIGN-SYSTEM.md` y las pantallas de `docs/design/screens/`.

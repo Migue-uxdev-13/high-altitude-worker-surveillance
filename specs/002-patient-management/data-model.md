@@ -8,7 +8,7 @@
 |---|---|---|
 | given | string | Obligatorio; recortado; no vacío; ≤ 100 caracteres. Se separa por espacios en `HumanName.given[]` |
 | family | string | Obligatorio; recortado; no vacío; ≤ 100 caracteres |
-| gender | `male \| female` | Obligatorio. Ningún otro valor es válido en el formulario (D6) |
+| `Patient.gender` | gender | `male \| female` | Obligatorio. Ningún otro valor es válido en el formulario (D6) |
 | birthDate | fecha (`YYYY-MM-DD`) | Obligatoria; no posterior a hoy; edad ≤ 120 años |
 | rut | string | Opcional. Si viene: dígito verificador válido (módulo 11); se guarda normalizado `NNNNNNNN-D` (sin puntos, `D` ∈ 0–9 o `K` en mayúscula) |
 | phone | string | Opcional. Si viene: `^\+?[0-9 ()-]{7,20}$` |
@@ -16,17 +16,17 @@
 
 ## Patient (FHIR R4): mapeo
 
-| Campo de la app | Elemento FHIR | Notas |
-|---|---|---|
-| Nombre visible | `name[]` con `use = official`, si no `name[0]`: `given.join(' ') + ' ' + family` | Sin nombre → "Unnamed patient" |
-| given / family | Ese mismo `HumanName` (`given`, `family`) | Al editar se conservan `prefix`, `suffix`, `period` y los demás `name[]` |
+| Clave | Campo de la app | Elemento FHIR | Notas |
+|---|---|---|---|
+| `Patient.displayName` | Nombre visible | `name[]` con `use = official`, si no `name[0]`: `given.join(' ') + ' ' + family` | Sin nombre → "Unnamed patient" |
+| `Patient.name` | given / family | Ese mismo `HumanName` (`given`, `family`) | Al editar se conservan `prefix`, `suffix`, `period` y los demás `name[]` |
 | gender | `gender` | Lista: `male` → Male, `female` → Female, `other` → Other, `unknown` o ausente → Unknown |
-| birthDate / edad | `birthDate` | Edad en años cumplidos a hoy |
-| RUT | `identifier[]` con `system = http://regcivil.cl/Validacion/RUN`, `use = official`, `type.coding = https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSCodigoDNI#NNCHL` | Si no hay → "No RUT". Los demás identificadores se conservan |
-| phone / email | primer `telecom[]` con `system = phone` / `system = email` (`use = mobile` / `home` al crear) | Los demás `telecom` se conservan |
-| Estado | `active` | `false` = archivado. Ausente o `true` = activo |
-| Datos de archivo | `extension[url = {BASE}/StructureDefinition/patient-archive]` | Subextensiones `date` (`valueDateTime`, obligatoria) y `reason` (`valueString`, opcional). Solo existe mientras `active = false` |
-| Origen | `meta.tag` | Al crear: `{PROJECT_TAG_SYSTEM}|app` |
+| `Patient.birthDate` | birthDate / edad | `birthDate` | Edad en años cumplidos a hoy |
+| `Patient.rut` | RUT | `identifier[]` con `system = http://regcivil.cl/Validacion/RUN`, `use = official`, `type.coding = https://hl7chile.cl/fhir/ig/clcore/CodeSystem/CSCodigoDNI#NNCHL` | Si no hay → "No RUT". Los demás identificadores se conservan |
+| `Patient.telecom` | phone / email | primer `telecom[]` con `system = phone` / `system = email` (`use = mobile` / `home` al crear) | Los demás `telecom` se conservan |
+| `Patient.active` | Estado | `active` | `false` = archivado. Ausente o `true` = activo |
+| `Patient.archive` | Datos de archivo | `extension[url = {BASE}/StructureDefinition/patient-archive]` | Subextensiones `date` (`valueDateTime`, obligatoria) y `reason` (`valueString`, opcional). Solo existe mientras `active = false` |
+| `Patient.tag` | Origen | `meta.tag` | Al crear: `{PROJECT_TAG_SYSTEM}|app` |
 
 **Transiciones de estado:**
 
@@ -42,10 +42,11 @@
 
 ## ArchiveReason / DeleteReason
 
-| Entidad | Valores |
-|---|---|
-| ArchiveReason | Texto libre opcional, ≤ 500 caracteres |
-| DeleteReason | `duplicate-record` (*Duplicate record*), `created-in-error` (*Created in error*), `data-subject-request` (*Data subject request*), `other` (*Other*; exige detalle de texto, 1–500 caracteres) |
+| Entidad.campo | Tipo | Reglas |
+|---|---|---|
+| `ArchiveReason.text` | string | Opcional; ≤ 500 caracteres |
+| `DeleteReason.code` | enum | Obligatorio: `duplicate-record` (*Duplicate record*), `created-in-error` (*Created in error*), `data-subject-request` (*Data subject request*), `other` (*Other*) |
+| `DeleteReason.detail` | string | Obligatorio solo si `code = other`; 1–500 caracteres |
 
 ## AuditEvent (FHIR R4)
 

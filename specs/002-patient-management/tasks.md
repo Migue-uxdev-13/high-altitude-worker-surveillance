@@ -26,8 +26,8 @@ prueban, en el mismo archivo `*.test.ts`.
 ## Phase 1: Setup
 
 - [ ] T001 Instalar `react-hook-form`, `zod`, `@hookform/resolvers`, `@mantine/dates`, `dayjs` y `@mantine/notifications` en `package.json` (research R9). Importar `@mantine/dates/styles.css` y `@mantine/notifications/styles.css` en `src/main.tsx`
-- [ ] T002 [P] Crear `docs/fhir-profiles.md` (en español): base canónica `{BASE}` (research R2); la extensión `patient-archive` con sus subextensiones `date` y `reason` ([data-model.md](./data-model.md) §Patient, fila "Datos de archivo"); el CodeSystem `audit-action` ([data-model.md](./data-model.md) §CodeSystem local `audit-action`); el identificador RUT ([data-model.md](./data-model.md) §Patient, fila "RUT"). Agregar al inicio de `docs/fhir-modeling-decisions.md` una nota de que la base canónica vigente es la de `docs/fhir-profiles.md`
-- [ ] T003 [P] Crear `src/fhir/profiles.ts` con las constantes `FHIR_CANONICAL_BASE`, `PATIENT_ARCHIVE_EXT` (+ los nombres de subextensión `date` y `reason`), `AUDIT_ACTION_SYSTEM`, `RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN'`, `CL_CORE_DNI_TYPE` y `DCM_PATIENT_RECORD` (`110110`), según [data-model.md](./data-model.md) §Patient y §AuditEvent
+- [ ] T002 [P] Crear `docs/fhir-profiles.md` (en español): base canónica `{BASE}` (research R2); la extensión `patient-archive` con sus subextensiones `date` y `reason` ([data-model.md](./data-model.md) `Patient.archive`); el CodeSystem `audit-action` ([data-model.md](./data-model.md) §CodeSystem local `audit-action`); el identificador RUT ([data-model.md](./data-model.md) `Patient.rut`). Agregar al inicio de `docs/fhir-modeling-decisions.md` una nota de que la base canónica vigente es la de `docs/fhir-profiles.md`
+- [ ] T003 [P] Crear `src/fhir/profiles.ts` con las constantes `FHIR_CANONICAL_BASE`, `PATIENT_ARCHIVE_EXT` (+ los nombres de subextensión `date` y `reason`), `AUDIT_ACTION_SYSTEM`, `RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN'`, `CL_CORE_DNI_TYPE` y `DCM_PATIENT_RECORD` (`110110`), según [data-model.md](./data-model.md) `Patient.rut`, `Patient.archive`, `AuditEvent.type`, `AuditEvent.subtype[0]`
 
 ---
 
@@ -38,12 +38,12 @@ prueban, en el mismo archivo `*.test.ts`.
 - [ ] T004 [P] Ampliar el cliente en `src/fhir/client.ts`: `SearchPage.prevUrl` (enlace `previous`) y `prevPage(page)`, simétricos a `nextUrl` y `nextPage`, con tests en `src/fhir/client.test.ts` (research R6)
 - [ ] T005 [P] Implementar `src/domain/rut.ts` (`normalizeRut`, `isValidRut` con módulo 11, `formatRut` para mostrar con puntos) con tests en `src/domain/rut.test.ts`: `15.236.327-3` válido → `15236327-3`; `15236327-K` inválido; `k` minúscula se normaliza; vacío o letras inválidos ([data-model.md](./data-model.md) `PatientForm.rut`)
 - [ ] T006 [P] Implementar `src/domain/patient.ts`, con tests en `src/domain/patient.test.ts`:
-  - `displayName(patient)`: `use = official`, si no el primer nombre; "Unnamed patient" si no hay ([data-model.md](./data-model.md) §Patient, fila "Nombre visible");
+  - `displayName(patient)`: `use = official`, si no el primer nombre; "Unnamed patient" si no hay ([data-model.md](./data-model.md) `Patient.displayName`);
   - `ageInYears(birthDate, today)`;
-  - `genderLabel` (Male, Female, Other, Unknown) ([data-model.md](./data-model.md) §Patient, fila "gender");
-  - `patientRut` ([data-model.md](./data-model.md) §Patient, fila "RUT");
-  - `isArchived` ([data-model.md](./data-model.md) §Patient, fila "Estado");
-  - `archiveInfo` (fecha y motivo) ([data-model.md](./data-model.md) §Patient, fila "Datos de archivo").
+  - `genderLabel` (Male, Female, Other, Unknown) ([data-model.md](./data-model.md) `Patient.gender`);
+  - `patientRut` ([data-model.md](./data-model.md) `Patient.rut`);
+  - `isArchived` ([data-model.md](./data-model.md) `Patient.active`);
+  - `archiveInfo` (fecha y motivo) ([data-model.md](./data-model.md) `Patient.archive`).
 - [ ] T007 Crear el shell de la app:
   - `src/app/AppShell.tsx`: header DS21 con *Patients* · *About* y "Synthetic data · FHIR R4", más un slot de breadcrumb (DS22);
   - en `src/app/App.tsx`: `Notifications` y `DatesProvider`;
@@ -65,13 +65,13 @@ prueban, en el mismo archivo `*.test.ts`.
 **Independent Test**: se ven los 10 pacientes; "Tremblay" → 2 (quickstart §2).
 
 - [ ] T010 [P] [US1] Implementar `buildPatientSearchParams({ term, showArchived })` en `src/fhir/patientSearch.ts` según [contracts/fhir-interactions.md](./contracts/fhir-interactions.md) (filas Lista y Búsqueda): `_count=20`, `_sort=family,given`, `_total=accurate`, `active:not=false` salvo con *Show archived*, y `name:contains` con el término recortado. Incluir tests en `src/fhir/patientSearch.test.ts`
-- [ ] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) y fallback a `name` si el servidor responde 400 a `:contains` (research R6) (depende de T004, T009 y T010)
+- [ ] T011 [US1] Agregar a `src/features/patients/api.ts` el hook `usePatientsList({ term, showArchived, pageUrl })`: primera página con `search`, siguientes y anteriores con `nextPage` y `prevPage`, `AbortSignal`, `placeholderData` con la página anterior (resultados visibles mientras busca) fallback a `name` si el servidor responde 400 a `:contains` (research R6), y el hook `useActivePatientCount()` con `Patient?active:not=false&_summary=count` (en caché, independiente del término y de *Show archived*) para el resumen (FR-007) (depende de T004, T009 y T010)
 - [ ] T012 [P] [US1] Crear `src/features/patients/PatientsTable.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients`) y `docs/design/components/DataTable.md`:
   - columnas Name (enlace + RUT formateado en mono o "No RUT", badge *Archived*), Gender, Birth date (edad), Surveillance ("Not enrolled");
   - menú `⋯` con *Open* y *Edit* (*Archive* y *Restore* se agregan en US4);
   - usa los helpers de `src/domain/patient.ts`.
 - [ ] T013 [US1] Crear `src/features/patients/PatientsPage.tsx` (DS23–DS25):
-  - encabezado y resumen (total activos);
+  - encabezado y resumen "N active patients…" con `useActivePatientCount()` (no con el `total` de la búsqueda);
   - **New patient**;
   - búsqueda con debounce de 400 ms;
   - switch *Show archived*;
@@ -97,12 +97,12 @@ prueban, en el mismo archivo `*.test.ts`.
   - `rut` con `src/domain/rut.ts` ([data-model.md](./data-model.md) `PatientForm.rut`);
   - `phone` y `email` ([data-model.md](./data-model.md) `PatientForm.phone`, `PatientForm.email`).
 - [ ] T015 [P] [US2] Implementar `newPatientFromForm(values)` en `src/fhir/patientWrite.ts`, con tests en `src/fhir/patientWrite.test.ts` (depende de T003). Construye:
-  - nombre `official` ([data-model.md](./data-model.md) §Patient, fila "given / family");
+  - nombre `official` ([data-model.md](./data-model.md) `Patient.name`);
   - `gender` y `birthDate`;
-  - identificador RUT con `use = official` y el tipo de CL Core ([data-model.md](./data-model.md) §Patient, fila "RUT");
-  - `telecom` de phone y email ([data-model.md](./data-model.md) §Patient, fila "phone / email");
-  - `active = true` ([data-model.md](./data-model.md) §Patient, fila "Estado");
-  - `meta.tag` `app` ([data-model.md](./data-model.md) §Patient, fila "Origen").
+  - identificador RUT con `use = official` y el tipo de CL Core ([data-model.md](./data-model.md) `Patient.rut`);
+  - `telecom` de phone y email ([data-model.md](./data-model.md) `Patient.telecom`);
+  - `active = true` ([data-model.md](./data-model.md) `Patient.active`);
+  - `meta.tag` `app` ([data-model.md](./data-model.md) `Patient.tag`).
 - [ ] T016 [US2] Crear `src/features/patients/PatientForm.tsx` (react-hook-form + `zodResolver(patientFormSchema)`) según DS26–DS27 y `docs/design/components/TextInput.md`:
   - secciones *Identity* y *Contact*;
   - género con radios *Male* / *Female*;
@@ -130,12 +130,12 @@ prueban, en el mismo archivo `*.test.ts`.
 
 **Independent Test**: editar el teléfono de un paciente Synthea conserva sus identificadores y extensiones (quickstart §4).
 
-- [ ] T018 [P] [US3] Guardar un Patient Synthea **sintético** de ejemplo como fixture en `src/fhir/__fixtures__/synthea-patient.json`. Usar los datos públicos del ejemplo de Synthea, o un recurso del servidor del challenge exportado con `GET` (son ficticios), con identificadores y extensiones múltiples
+- [ ] T018 [P] [US3] Guardar un Patient Synthea **sintético** de ejemplo como fixture en `src/fhir/__fixtures__/synthea-patient.json`. Usar los datos públicos del ejemplo de Synthea, o un recurso del servidor del challenge exportado con `GET` (son ficticios), con identificadores y extensiones múltiples. Quitar `meta` del fixture y verificar que no contiene el host del servidor ni el tenant (repositorio público)
 - [ ] T019 [US3] Implementar `applyPatientForm(original, values)` en `src/fhir/patientWrite.ts` según research R7, con tests *round-trip* en `src/fhir/patientWrite.test.ts`: con el fixture, todo lo no manejado queda idéntico (`deepEqual` de lo demás); agregar, cambiar y quitar el RUT; agregar, cambiar y quitar phone y email (depende de T015 y T018). Cada parte cita su fila del modelo:
-  - modifica solo el nombre principal ([data-model.md](./data-model.md) §Patient, fila "given / family");
+  - modifica solo el nombre principal ([data-model.md](./data-model.md) `Patient.name`);
   - `gender` y `birthDate`;
-  - el identificador RUT ([data-model.md](./data-model.md) §Patient, fila "RUT");
-  - el primer phone y el primer email ([data-model.md](./data-model.md) §Patient, fila "phone / email");
+  - el identificador RUT ([data-model.md](./data-model.md) `Patient.rut`);
+  - el primer phone y el primer email ([data-model.md](./data-model.md) `Patient.telecom`);
   - conserva todo lo demás, incluidos `prefix`, `suffix`, otros `name[]`, otros identificadores, `extension` y `meta`.
 - [ ] T020 [P] [US3] Implementar `formValuesFromPatient(patient)` en `src/domain/patientForm.ts`, con tests: `gender` other/unknown → `undefined` (obliga a elegir; [data-model.md](./data-model.md) `PatientForm.gender`); el RUT se precarga formateado
 - [ ] T021 [US3] Agregar el modo *edit* a `src/features/patients/PatientFormPage.tsx` y la mutación `useUpdatePatient` en `src/features/patients/api.ts`:
@@ -160,19 +160,19 @@ prueban, en el mismo archivo `*.test.ts`.
 **Independent Test**: archivar → desaparece de la lista; con *Show archived* aparece en solo lectura con fecha y motivo; restaurar lo devuelve (quickstart §5).
 
 - [ ] T022 [P] [US4] Implementar `buildAuditEvent({ action, patientId, reason?, now })` en `src/fhir/auditEvent.ts`, con tests en `src/fhir/auditEvent.test.ts` que verifiquen que el JSON no contiene el nombre ni el RUT del paciente de prueba (depende de T003). Cubre:
-  - `type` ([data-model.md](./data-model.md) `AuditEvent.type`) y `subtype` ([data-model.md](./data-model.md) `AuditEvent.subtype`);
-  - `action` ([data-model.md](./data-model.md) `AuditEvent.action`), `recorded` y `outcome`;
-  - `agent` ([data-model.md](./data-model.md) `AuditEvent.agent`) y `source` ([data-model.md](./data-model.md) `AuditEvent.source`);
-  - `entity.what` sin `display` ([data-model.md](./data-model.md) `AuditEvent.entity.what`);
-  - motivo en `entity.detail` ([data-model.md](./data-model.md) `AuditEvent.entity.detail`);
+  - `type` ([data-model.md](./data-model.md) `AuditEvent.type`) y `subtype` ([data-model.md](./data-model.md) `AuditEvent.subtype[0]`);
+  - `action` ([data-model.md](./data-model.md) `AuditEvent.action`), `recorded` ([data-model.md](./data-model.md) `AuditEvent.recorded`) y `outcome` ([data-model.md](./data-model.md) `AuditEvent.outcome`);
+  - `agent` ([data-model.md](./data-model.md) `AuditEvent.agent[0]`) y `source` ([data-model.md](./data-model.md) `AuditEvent.source.observer`);
+  - `entity.what` sin `display` ([data-model.md](./data-model.md) `AuditEvent.entity[0].what`);
+  - motivo en `entity.detail` ([data-model.md](./data-model.md) `AuditEvent.entity[0].detail[0]`);
   - `meta.tag` ([data-model.md](./data-model.md) `AuditEvent.meta.tag`).
 - [ ] T023 [US4] Implementar en `src/fhir/patientTransactions.ts` `buildArchiveTransaction(patient, etag, reason?, now)` y `buildRestoreTransaction(patient, etag, now)`, con tests en `src/fhir/patientTransactions.test.ts` (depende de T022):
   - transaction con `PUT Patient/{id}` (`request.ifMatch`) + `POST AuditEvent` ([contracts/fhir-interactions.md](./contracts/fhir-interactions.md), filas Archivar y Restaurar);
-  - archivar pone `active = false` y la extensión con `date` y `reason` ([data-model.md](./data-model.md) §Patient, filas "Estado" y "Datos de archivo"; `ArchiveReason` ≤ 500);
+  - archivar pone `active = false` y la extensión con `date` y `reason` ([data-model.md](./data-model.md) `Patient.active`, `Patient.archive`; [data-model.md](./data-model.md) `ArchiveReason.text`);
   - restaurar pone `active = true` y quita la extensión;
   - ambos conservan el resto del recurso.
 - [ ] T024 [P] [US4] Crear `src/features/patients/PatientHeader.tsx` según `docs/design/components/PatientHeader.md`: nombre, género, edad (fecha de nacimiento), RUT y badge de estado; slot de acciones
-- [ ] T025 [P] [US4] Crear `src/features/patients/ArchiveDialog.tsx` (`docs/design/components/Modal.md`, `ArchiveDialog.dc.html`): explicación, motivo opcional ≤ 500 ([data-model.md](./data-model.md) `ArchiveReason`), confirmación con "Archiving…"
+- [ ] T025 [P] [US4] Crear `src/features/patients/ArchiveDialog.tsx` (`docs/design/components/Modal.md`, `ArchiveDialog.dc.html`): explicación, motivo opcional ≤ 500 ([data-model.md](./data-model.md) `ArchiveReason.text`), confirmación con "Archiving…"
 - [ ] T026 [US4] Agregar las mutaciones `useArchivePatient` y `useRestorePatient` a `src/features/patients/api.ts`: envían la transacción; al terminar, `setQueryData(['patient', id])` con el Patient devuelto (o releído) y `upsertPatientInLists` (archivado: se quita de las listas sin *Show archived*); toast; `conflict` → aviso y recarga (depende de T023)
 - [ ] T027 [US4] Crear `src/features/patients/PatientPage.tsx` según [contracts/ui-routes.md](./contracts/ui-routes.md) (fila `/patients/:id`):
   - encabezado y breadcrumb;
@@ -199,11 +199,11 @@ prueban, en el mismo archivo `*.test.ts`.
   - `dependents` = `include` menos `AuditEvent` ([data-model.md](./data-model.md) `DeletionPlan.dependents`);
   - `tooMany` si hay enlace `next` o ≥ 1.000 `include` ([data-model.md](./data-model.md) `DeletionPlan.tooMany`);
   - la transacción tiene `DELETE` de dependientes, luego `DELETE Patient/{id}` y `POST AuditEvent` (`delete`);
-  - el motivo sigue `DeleteReason` (`other` exige detalle) ([data-model.md](./data-model.md) `DeleteReason`).
+  - el motivo sigue `DeleteReason` (`other` exige detalle) ([data-model.md](./data-model.md) `DeleteReason.code`, `DeleteReason.detail`).
 - [ ] T030 [P] [US5] Crear `src/features/patients/DeleteDialog.tsx` según DS33/DS35 y [contracts/ui-routes.md](./contracts/ui-routes.md) §Diálogos:
   - alerta "This cannot be undone" con qué se borra y qué queda;
   - campo de nombre: la confirmación se habilita solo con el nombre idéntico a `displayName` (recortado, distingue mayúsculas);
-  - motivo con detalle para *Other* ([data-model.md](./data-model.md) `DeleteReason`);
+  - motivo con detalle para *Other* ([data-model.md](./data-model.md) `DeleteReason.code`, `DeleteReason.detail`);
   - aviso de que el servidor conserva versiones históricas;
   - estados "Finding linked records…" y "Deleting…".
 - [ ] T031 [US5] Agregar la mutación `useDeletePatient` a `src/features/patients/api.ts`: lee `Patient?_id={id}&_revinclude=*&_count=1`, aplica `planDeletion` (con `tooMany` muestra "Too many linked records to delete safely" y no borra nada), envía la transacción y, si tiene éxito, hace `removeQueries(['patient', id])`, `removePatientFromLists`, toast y navega a `/patients`. Conectar *Delete permanently* en `PatientPage.tsx` (depende de T027, T029 y T030)
@@ -214,7 +214,7 @@ prueban, en el mismo archivo `*.test.ts`.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T032 [P] Revisar textos de la UI: inglés, sin asumir género (DS35) y coherentes con las pantallas de `docs/design/screens/`. Verificar la vista a 375 px de lista, formulario y página (DS15)
+- [ ] T032 [P] Revisar textos de la UI: inglés, sin asumir género (DS35) y coherentes con las pantallas de `docs/design/screens/`. Verificar la vista a 375 px de lista, formulario y página (DS15) y una revisión básica de accesibilidad (WCAG 2.1 AA, recomendada por la constitución): etiquetas de formulario, foco y cierre con teclado en los diálogos, navegación de la tabla con teclado y contraste de los badges
 - [ ] T033 Ejecutar quickstart.md completo (§1–§6) contra el servidor, con un paciente de prueba creado desde la app, y registrar el resultado de cada SC en `specs/002-patient-management/checklists/requirements.md` (tabla "Resultado de la implementación")
 - [ ] T034 Abrir el PR `002-patient-management` → `main`, verificar CI y preview, validar en el preview la lista, el alta, la edición, el archivo y la eliminación de un paciente de prueba, y **avisar al responsable cuando el contenido del PR esté completo** antes de que lo integre
 

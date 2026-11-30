@@ -89,7 +89,9 @@ Evidencia nueva: mini-spike del 2026-11-30 (script temporal, con limpieza por el
     del nombre.
   - **Paginación:** con los enlaces `next` y `previous` del Bundle (el cliente FHIR se amplía con
     `prevUrl` y `prevPage`).
-  - **Resumen** ("N active patients"): `total` de la consulta sin término.
+  - **Resumen** ("N active patients"): consulta aparte `Patient?active:not=false&_summary=count`,
+    en caché e independiente del término y de *Show archived* (con búsqueda o archivados, el `total`
+    de la lista ya no es el de activos).
   - **Escritura:** debounce de 400 ms y `AbortSignal` en cada consulta.
 - **Razón:** es el comportamiento de DS23–DS25. `_total=accurate` alimenta "Showing 21–40 of N".
 
