@@ -35,6 +35,7 @@ describe('createFhirClient', () => {
     expect(calls[0]!.url).toBe('/api/fhir/Patient/1');
     expect(calls[0]!.init.method ?? 'GET').toBe('GET');
     expect(header(calls[0]!, 'Accept')).toBe('application/fhir+json');
+    expect(header(calls[0]!, 'Cache-Control')).toBe('no-cache');
     expect(res.resource.id).toBe('1');
     expect(res.etag).toBe('W/"2"');
   });
@@ -76,6 +77,18 @@ describe('createFhirClient', () => {
     expect(calls[0]!.url).toBe('/api/fhir?_getpages=abc');
     expect(next?.resources).toEqual([]);
     expect(await client.nextPage<Patient>({ resources: [], included: [] })).toBeNull();
+  });
+
+  it('search exposes prevUrl and prevPage follows it', async () => {
+    const { client, calls } = setup([
+      json({ resourceType: 'Bundle', type: 'searchset', link: [{ relation: 'previous', url: '/api/fhir?_getpagesoffset=0' }] }),
+      json({ resourceType: 'Bundle', type: 'searchset', entry: [] }),
+    ]);
+    const page = await client.search<Patient>('Patient');
+    expect(page.prevUrl).toBe('/api/fhir?_getpagesoffset=0');
+    await client.prevPage<Patient>(page);
+    expect(calls[1]!.url).toBe('/api/fhir?_getpagesoffset=0');
+    expect(await client.prevPage<Patient>({ resources: [], included: [] })).toBeNull();
   });
 
   it('create: POSTs with Content-Type and If-None-Exist; created reflects 201 vs 200', async () => {

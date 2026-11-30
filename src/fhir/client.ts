@@ -8,6 +8,7 @@ export interface SearchPage<T extends Resource> {
   included: Resource[];
   total?: number;
   nextUrl?: string;
+  prevUrl?: string;
 }
 
 type Params = Record<string, string | string[]>;
@@ -34,7 +35,8 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
   const fetchImpl: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init));
 
   async function send(url: string, init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> } = {}) {
-    const headers: Record<string, string> = { Accept: FHIR_JSON, ...init.headers };
+    // HAPI reuses identical search results for up to 60 s; no-cache makes reads reflect recent writes.
+    const headers: Record<string, string> = { Accept: FHIR_JSON, 'Cache-Control': 'no-cache', ...init.headers };
     if (init.body !== undefined) headers['Content-Type'] = FHIR_JSON;
     let response: Response;
     try {
@@ -61,6 +63,7 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
       included: entries.filter((e) => e.resource && e.search?.mode === 'include').map((e) => e.resource as Resource),
       total: bundle?.total,
       nextUrl: bundle?.link?.find((l) => l.relation === 'next')?.url,
+      prevUrl: bundle?.link?.find((l) => l.relation === 'previous' || l.relation === 'prev')?.url,
     };
   }
 
@@ -78,6 +81,12 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
     async nextPage<T extends Resource>(page: SearchPage<T>, opts: Opts = {}): Promise<SearchPage<T> | null> {
       if (!page.nextUrl) return null;
       const res = await send(page.nextUrl, { signal: opts.signal });
+      return toPage<T>(await body<Bundle>(res));
+    },
+
+    async prevPage<T extends Resource>(page: SearchPage<T>, opts: Opts = {}): Promise<SearchPage<T> | null> {
+      if (!page.prevUrl) return null;
+      const res = await send(page.prevUrl, { signal: opts.signal });
       return toPage<T>(await body<Bundle>(res));
     },
 

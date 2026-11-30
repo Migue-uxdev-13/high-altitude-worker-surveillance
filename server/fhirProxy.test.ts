@@ -114,6 +114,7 @@ describe('handleFhirProxy — routing and forwarding', () => {
           'If-Match': 'W/"3"',
           'If-None-Exist': 'identifier=x|1',
           Prefer: 'return=representation',
+          'Cache-Control': 'no-cache',
           Authorization: 'Bearer attacker',
           Cookie: 'a=b',
         },
@@ -125,6 +126,7 @@ describe('handleFhirProxy — routing and forwarding', () => {
     expect(h.get('If-Match')).toBe('W/"3"');
     expect(h.get('If-None-Exist')).toBe('identifier=x|1');
     expect(h.get('Prefer')).toBe('return=representation');
+    expect(h.get('Cache-Control')).toBe('no-cache');
     expect(h.get('Content-Type')).toBe('application/fhir+json');
     expect(h.get('Authorization')).toBe(`Bearer ${TOKEN}`);
     expect(h.get('Cookie')).toBeNull();
