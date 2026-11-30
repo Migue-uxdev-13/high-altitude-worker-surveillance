@@ -30,16 +30,19 @@ function operationOutcome(status: number, code: IssueCode, diagnostics: string):
   );
 }
 
-/** Resolves the FHIR path: `/api/fhir/{path}` (local) or `/api/fhir?path={path}` (Vercel rewrite). */
+/**
+ * Resolves the FHIR path. Locally the request arrives as `/api/fhir/{path}`. On Vercel the function
+ * receives the original URL *plus* the internal `path` param added by the rewrite
+ * (`/api/fhir/Patient?path=Patient&...`), or only the rewritten form (`/api/fhir?path=...`).
+ * The internal `path` param is always removed before forwarding.
+ */
 function resolveTarget(url: URL): { path: string; search: string } {
   const params = new URLSearchParams(url.search);
-  let path = '';
-  if (url.pathname.startsWith(`${MOUNT}/`)) {
-    path = decodeURIComponent(url.pathname.slice(MOUNT.length + 1));
-  } else if (params.has('path')) {
-    path = params.get('path') ?? '';
-    params.delete('path');
-  }
+  const paramPath = params.get('path') ?? '';
+  params.delete('path');
+  const path = url.pathname.startsWith(`${MOUNT}/`)
+    ? decodeURIComponent(url.pathname.slice(MOUNT.length + 1))
+    : paramPath;
   const search = params.toString();
   return { path, search: search ? `?${search}` : '' };
 }
@@ -50,16 +53,24 @@ function isValidPath(path: string): boolean {
   return !path.split('/').some((segment) => segment === '..' || segment === '.');
 }
 
-/** Replaces every absolute server URL with the proxy mount, then strips the bare host origin. */
+/** Minimum length for the last base-path segment to be treated as a tenant id and masked. */
+const MIN_TENANT_LENGTH = 12;
+
+/**
+ * Replaces every absolute server URL with the proxy mount, strips the bare host origin, and masks
+ * the tenant id (last base-path segment), which HAPI also echoes in OperationOutcome messages.
+ */
 function makeRewriter(baseUrl: string): (text: string) => string {
   const base = new URL(baseUrl);
   const basePath = base.pathname.replace(/\/$/, '');
   const variants = [`https://${base.host}${basePath}`, `http://${base.host}${basePath}`];
   const origins = [`https://${base.host}`, `http://${base.host}`];
+  const tenant = basePath.split('/').pop() ?? '';
   return (text) => {
     let out = text;
     for (const v of variants) out = out.split(v).join(MOUNT);
     for (const o of origins) out = out.split(o).join('');
+    if (tenant.length >= MIN_TENANT_LENGTH) out = out.split(tenant).join('[tenant]');
     return out;
   };
 }

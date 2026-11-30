@@ -9,7 +9,7 @@ proxy, el cliente, el catálogo y los scripts.
 |---|---|---|
 | method | `GET \| POST \| PUT \| PATCH \| DELETE` | Otro método → `405` con `OperationOutcome` |
 | path | string | Ruta FHIR relativa (`Patient`, `Patient/123`, `Patient/123/$everything`, vacío = raíz para transaction). NO DEBE contener `://`, empezar con `/` ni incluir `..`; si no cumple → `400` |
-| search | string | Query string original, reenviada sin cambios **salvo el parámetro interno `path`**, que agrega el rewrite de Vercel (`/api/fhir/:path*` → `/api/fhir?path=…`) y se elimina antes de reenviar. En local (plugin de Vite) ese parámetro no existe |
+| search | string | Query string original, reenviada sin cambios **salvo el parámetro interno `path`**, que agrega el rewrite de Vercel (`/api/fhir/:path*` → `/api/fhir?path=…`) y se elimina **siempre** antes de reenviar. En Vercel la función recibe la ruta original más ese parámetro (`/api/fhir/Patient?path=Patient&…`); en local (plugin de Vite) el parámetro no existe |
 | headers | permitidas | Entrada: `Accept`, `Content-Type`, `If-Match`, `If-None-Exist`, `If-None-Match`, `Prefer`. El resto se descarta |
 | body | bytes \| null | Solo en `POST`, `PUT` y `PATCH` |
 
@@ -21,7 +21,7 @@ proxy, el cliente, el catálogo y los scripts.
 |---|---|
 | status | El del servidor, salvo los errores propios del proxy (ver contrato) |
 | headers | Salida: `Content-Type`, `ETag`, `Last-Modified`, `Location`, `Content-Location` (estas dos reescritas) |
-| body | JSON con `FHIR_BASE_URL` (variantes `https://` y `http://`, con y sin barra final) reemplazada por `/api/fhir`; después, toda ocurrencia restante del origen del host (`http(s)://{host}`, por ejemplo en `implementation.url` del CapabilityStatement) se elimina, dejando la ruta relativa. Sin cuerpo → se reenvía vacío |
+| body | JSON con `FHIR_BASE_URL` (variantes `https://` y `http://`, con y sin barra final) reemplazada por `/api/fhir`; después, toda ocurrencia restante del origen del host (`http(s)://{host}`, por ejemplo en `implementation.url` del CapabilityStatement) se elimina, dejando la ruta relativa. El id del tenant (último segmento de la ruta base, de 12 caracteres o más), que HAPI repite en los mensajes de `OperationOutcome`, se reemplaza por `[tenant]`. Sin cuerpo → se reenvía vacío |
 
 ## ProxyEnv
 

@@ -26,7 +26,10 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 const req = (path: string, init?: RequestInit) => new Request(`http://localhost${path}`, init);
 
 async function outcome(res: Response) {
-  const body = (await res.json()) as { resourceType: string; issue: { code: string; diagnostics: string }[] };
+  const body = (await res.json()) as {
+    resourceType: string;
+    issue: { code: string; diagnostics: string }[];
+  };
   expect(body.resourceType).toBe('OperationOutcome');
   return body.issue[0]!;
 }
@@ -51,6 +54,15 @@ describe('handleFhirProxy — routing and forwarding', () => {
     expect(target.pathname).toBe('/fhir/tenant123/Patient/1/$everything');
     expect(target.searchParams.has('path')).toBe(false);
     expect(target.searchParams.get('_count')).toBe('5');
+  });
+
+  it('handles the Vercel form: original pathname plus the internal path param', async () => {
+    const { fn, calls } = fakeFetch(json({ resourceType: 'Bundle' }));
+    await handleFhirProxy(req('/api/fhir/Patient?_summary=count&path=Patient'), env, fn);
+    const target = new URL(calls[0]!.url);
+    expect(target.pathname).toBe('/fhir/tenant123/Patient');
+    expect(target.searchParams.has('path')).toBe(false);
+    expect(target.searchParams.get('_summary')).toBe('count');
   });
 
   it('forwards root requests (transactions and paging links)', async () => {
@@ -157,13 +169,43 @@ describe('handleFhirProxy — responses', () => {
         'X-Powered-By': 'HAPI',
       }),
     );
-    const res = await handleFhirProxy(req('/api/fhir/Patient', { method: 'POST', body: '{}' }), env, fn);
+    const res = await handleFhirProxy(
+      req('/api/fhir/Patient', { method: 'POST', body: '{}' }),
+      env,
+      fn,
+    );
     expect(res.status).toBe(201);
     expect(res.headers.get('Location')).toBe('/api/fhir/Patient/9/_history/1');
     expect(res.headers.get('Content-Location')).toBe('/api/fhir/Patient/9/_history/1');
     expect(res.headers.get('ETag')).toBe('W/"1"');
     expect(res.headers.get('Last-Modified')).toBeTruthy();
     expect(res.headers.get('X-Powered-By')).toBeNull();
+  });
+
+  it('masks a long tenant id echoed in server messages', async () => {
+    const longBase = 'https://fhir.example.org/fhir/zlakTenantId0123456789';
+    const { fn } = fakeFetch(
+      json(
+        {
+          resourceType: 'OperationOutcome',
+          issue: [
+            {
+              code: 'invalid',
+              diagnostics: 'Unknown search parameter "x" in tenant "zlakTenantId0123456789"',
+            },
+          ],
+        },
+        400,
+      ),
+    );
+    const res = await handleFhirProxy(
+      req('/api/fhir/Patient?x=1'),
+      { ...env, FHIR_BASE_URL: longBase },
+      fn,
+    );
+    const text = await res.text();
+    expect(text).toContain('in tenant \\"[tenant]\\"');
+    expect(text).not.toContain('zlakTenantId0123456789');
   });
 
   it('passes through empty responses', async () => {
@@ -177,7 +219,11 @@ describe('handleFhirProxy — responses', () => {
     const { fn } = fakeFetch(
       json({ resourceType: 'OperationOutcome', issue: [{ code: 'conflict' }] }, 412),
     );
-    const res = await handleFhirProxy(req('/api/fhir/Patient/1', { method: 'PUT', body: '{}' }), env, fn);
+    const res = await handleFhirProxy(
+      req('/api/fhir/Patient/1', { method: 'PUT', body: '{}' }),
+      env,
+      fn,
+    );
     expect(res.status).toBe(412);
   });
 });
@@ -210,7 +256,11 @@ describe('handleFhirProxy — own errors', () => {
           );
         }),
     ) as unknown as typeof fetch;
-    const res = await handleFhirProxy(req('/api/fhir/Patient'), { ...env, FHIR_TIMEOUT_MS: '20' }, slow);
+    const res = await handleFhirProxy(
+      req('/api/fhir/Patient'),
+      { ...env, FHIR_TIMEOUT_MS: '20' },
+      slow,
+    );
     expect(res.status).toBe(504);
     expect((await outcome(res)).code).toBe('timeout');
   });
