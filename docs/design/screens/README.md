@@ -50,7 +50,7 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 | DS31 | Ficha | Menú *More actions*: *Archive patient* y *Delete permanently* deshabilitado con la explicación "Archive the patient first." (D21) |
 | DS32 | Archivado | Alerta `neutral` "This patient is archived" con fecha, hora y motivo; la ficha es de solo lectura. Acciones: **Restore patient** y **Delete permanently** (`danger-outline`) |
 | DS33 | Eliminar | Diálogo: alerta "This cannot be undone" con qué se borra y qué queda (AuditEvent sin datos clínicos ni nombre); escribir el nombre completo; motivo obligatorio (*Duplicate record*, *Created in error*, *Data subject request*, *Other* con detalle); alerta informativa de que el servidor no soporta `$expunge` |
-| DS34 | About | Secciones: propósito, *Decision support only*, *Synthetic data only*, qué hace esta versión, referencias normativas (Ley 16.744, DS 594/1999 mod. DS 28/2012, guía MINSAL 2013, Ley 21.668 y CL Core) y servidor/rendimiento. Pie con versión y URL del servidor |
+| DS34 | About | Secciones: propósito, *Decision support only*, *Synthetic data only*, qué hace esta versión, referencias normativas (Ley 16.744, DS 594/1999 mod. DS 28/2012, guía MINSAL 2013, Ley 21.668 y CL Core) y servidor/rendimiento. Pie con la versión (ver DS37) |
 | DS35 | Eliminar | Los textos de la UI no asumen el género del paciente: "every record linked to this patient" |
 | DS36 | Ficha | Las unidades se muestran en su forma legible y se guardan en UCUM: temperatura `°C` en pantalla, `Cel` en el recurso. Los demás códigos UCUM que ya son legibles (`mmHg`, `kg`, `%`) se muestran tal cual |
 | DS37 | About | No se muestra la URL del servidor FHIR (constitución III). El pie dice "Version [VERSION] · FHIR R4 (4.0.1) · HAPI FHIR server via the app proxy" |
