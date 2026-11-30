@@ -1,0 +1,134 @@
+import { Anchor, Breadcrumbs, Button, Menu, Skeleton, Stack, Text, Tooltip } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import { IconArchive, IconDots, IconPencil, IconRestore, IconTrash } from '@tabler/icons-react';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { StatusAlert } from '@/components/status';
+import { archiveInfo, displayName, isArchived } from '@/domain/patient';
+import { FhirError } from '@/fhir/errors';
+import { usePatient, useRestorePatient } from './api';
+import { ArchiveDialog } from './ArchiveDialog';
+import { DeleteDialog } from './DeleteDialog';
+import { formatDateTime } from './format';
+import { PatientHeader } from './PatientHeader';
+
+/** Minimal patient page (spec 002); spec 003 adds the clinical summary. */
+export function PatientPage() {
+  const { id = '' } = useParams();
+  const patient = usePatient(id);
+  const restore = useRestorePatient();
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  if (patient.isPending) {
+    return (
+      <Stack gap="md" aria-label="Loading patient">
+        <Skeleton height={16} width={200} />
+        <Skeleton height={110} radius="md" />
+      </Stack>
+    );
+  }
+  if (patient.isError) {
+    const notFound = patient.error instanceof FhirError && patient.error.kind === 'not-found';
+    return (
+      <StatusAlert tone={notFound ? 'neutral' : 'unfit'} title={notFound ? 'Patient not found' : 'Could not load the patient'}>
+        <Stack gap="xs" align="flex-start">
+          {!notFound && <Text size="sm">{patient.error.message}</Text>}
+          <Group2>
+            {!notFound && (
+              <Button size="xs" variant="default" onClick={() => void patient.refetch()}>
+                Retry
+              </Button>
+            )}
+            <Anchor component={Link} to="/patients" size="sm">
+              Back to patients
+            </Anchor>
+          </Group2>
+        </Stack>
+      </StatusAlert>
+    );
+  }
+
+  const record = patient.data;
+  const name = displayName(record.resource);
+  const archived = isArchived(record.resource);
+  const info = archiveInfo(record.resource);
+
+  const onRestore = async () => {
+    try {
+      await restore.mutateAsync({ record });
+      notifications.show({ color: 'green', title: 'Patient restored', message: `${name} is back in the list.` });
+    } catch (e) {
+      const conflict = e instanceof FhirError && e.kind === 'conflict';
+      notifications.show({
+        color: 'red',
+        title: 'Could not restore the patient',
+        message: conflict ? 'Someone else changed this patient. Reload and try again.' : (e as Error).message,
+      });
+      if (conflict) void patient.refetch();
+    }
+  };
+
+  const actions = archived ? (
+    <>
+      <Button leftSection={<IconRestore size={16} stroke={1.75} />} onClick={onRestore} loading={restore.isPending}>
+        Restore patient
+      </Button>
+      <Button color="red" variant="outline" leftSection={<IconTrash size={16} stroke={1.75} />} onClick={() => setDeleteOpen(true)}>
+        Delete permanently
+      </Button>
+    </>
+  ) : (
+    <>
+      <Button variant="default" component={Link} to={`/patients/${id}/edit`} leftSection={<IconPencil size={16} stroke={1.75} />}>
+        Edit
+      </Button>
+      <Menu position="bottom-end" withinPortal>
+        <Menu.Target>
+          <Button variant="default" leftSection={<IconDots size={16} stroke={1.75} />}>
+            More actions
+          </Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item leftSection={<IconArchive size={16} />} onClick={() => setArchiveOpen(true)}>
+            Archive patient
+          </Menu.Item>
+          <Tooltip label="Archive the patient first." position="left" withinPortal>
+            <div>
+              <Menu.Item leftSection={<IconTrash size={16} />} disabled>
+                Delete permanently
+              </Menu.Item>
+            </div>
+          </Tooltip>
+        </Menu.Dropdown>
+      </Menu>
+    </>
+  );
+
+  return (
+    <Stack gap="md">
+      <Breadcrumbs>
+        <Anchor component={Link} to="/patients" size="sm">
+          Patients
+        </Anchor>
+        <Text size="sm">{name}</Text>
+      </Breadcrumbs>
+      <PatientHeader patient={record.resource} actions={actions} />
+      {archived && (
+        <StatusAlert tone="neutral" title="This patient is archived">
+          Archived {formatDateTime(info?.date)}
+          {info?.reason ? ` · Reason: ${info.reason}` : ''}. The record is read-only until it is restored.
+        </StatusAlert>
+      )}
+      <Text size="sm" c="dimmed">
+        Clinical summary arrives in the next release.
+      </Text>
+      <ArchiveDialog patientId={id} patientName={name} opened={archiveOpen} onClose={() => setArchiveOpen(false)} />
+      {archived && <DeleteDialog record={record} opened={deleteOpen} onClose={() => setDeleteOpen(false)} />}
+    </Stack>
+  );
+}
+
+const Group2 = ({ children }: { children: React.ReactNode }) => (
+  <div style={{ display: 'flex', gap: 'var(--mantine-spacing-sm)', alignItems: 'center' }}>{children}</div>
+);

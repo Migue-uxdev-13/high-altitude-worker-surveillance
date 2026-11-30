@@ -1,0 +1,166 @@
+import { Button, Group, Progress, Skeleton, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
+import { useDebouncedValue } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
+import { useQueryClient } from '@tanstack/react-query';
+import { IconPlus, IconSearch } from '@tabler/icons-react';
+import type { Patient } from 'fhir/r4';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { StatusAlert } from '@/components/status';
+import { displayName } from '@/domain/patient';
+import { fetchPatientRecord, useActivePatientCount, usePatientsList, useRestorePatient } from './api';
+import { ArchiveDialog } from './ArchiveDialog';
+import { PatientsTable } from './PatientsTable';
+
+const PAGE_SIZE = 20;
+
+/** Patients list (DS23–DS25, contracts/ui-routes.md /patients). */
+export function PatientsPage() {
+  const qc = useQueryClient();
+  const [term, setTerm] = useState('');
+  const [debouncedTerm] = useDebouncedValue(term.trim(), 400);
+  const [showArchived, setShowArchived] = useState(false);
+  const [pageUrl, setPageUrl] = useState<string | undefined>();
+  const [pageIndex, setPageIndex] = useState(0);
+  const [toArchive, setToArchive] = useState<Patient | null>(null);
+  const restore = useRestorePatient();
+
+  // New search or filter → back to the first page.
+  useEffect(() => {
+    setPageUrl(undefined);
+    setPageIndex(0);
+  }, [debouncedTerm, showArchived]);
+
+  const list = usePatientsList({ term: debouncedTerm, showArchived, pageUrl });
+  const activeCount = useActivePatientCount();
+  const page = list.data;
+  const total = page?.total;
+  const from = pageIndex * PAGE_SIZE + 1;
+  const to = pageIndex * PAGE_SIZE + (page?.resources.length ?? 0);
+
+  const onRestore = async (p: Patient) => {
+    try {
+      const record = await fetchPatientRecord(qc, p.id as string);
+      await restore.mutateAsync({ record });
+      notifications.show({ color: 'green', title: 'Patient restored', message: `${displayName(p)} is back in the list.` });
+    } catch (e) {
+      notifications.show({ color: 'red', title: 'Could not restore the patient', message: (e as Error).message });
+    }
+  };
+
+  const summary =
+    activeCount.data !== undefined
+      ? `${activeCount.data} active patient${activeCount.data === 1 ? '' : 's'} on the FHIR server.${showArchived ? '' : ' Archived patients are hidden.'}`
+      : 'Counting patients…';
+
+  return (
+    <Stack gap="md">
+      <Group justify="space-between" align="flex-end" wrap="wrap">
+        <div>
+          <Title order={1}>Patients</Title>
+          <Text size="sm" c="dimmed">
+            {summary}
+          </Text>
+        </div>
+        <Button component={Link} to="/patients/new" leftSection={<IconPlus size={16} stroke={1.75} />}>
+          New patient
+        </Button>
+      </Group>
+
+      <Group gap="md" wrap="wrap" align="center">
+        <TextInput
+          aria-label="Search by name"
+          placeholder="Search by name"
+          leftSection={<IconSearch size={16} stroke={1.75} />}
+          value={term}
+          onChange={(e) => setTerm(e.currentTarget.value)}
+          style={{ flex: '1 1 260px', maxWidth: 420 }}
+        />
+        <Switch label="Show archived" checked={showArchived} onChange={(e) => setShowArchived(e.currentTarget.checked)} />
+      </Group>
+
+      <div style={{ minHeight: 4 }} aria-live="polite">
+        {list.isFetching && page && <Progress value={100} animated size="xs" aria-label="Searching" />}
+      </div>
+
+      {list.isError && (
+        <StatusAlert
+          tone="unfit"
+          title="Could not load patients"
+          children={
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">{list.error.message}</Text>
+              <Button size="xs" variant="default" onClick={() => void list.refetch()}>
+                Retry
+              </Button>
+            </Stack>
+          }
+        />
+      )}
+
+      {!page && list.isPending && (
+        <Stack gap="xs" aria-label="Loading patients">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} height={44} radius="sm" />
+          ))}
+        </Stack>
+      )}
+
+      {page && page.resources.length === 0 && !list.isFetching && (
+        <StatusAlert tone="neutral" title={debouncedTerm ? `No patients match “${debouncedTerm}”` : 'No patients yet'}>
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">
+              {debouncedTerm ? 'Check the spelling or search by family name.' : 'Create the first patient to get started.'}
+            </Text>
+            <Button size="xs" variant="default" component={Link} to="/patients/new">
+              New patient
+            </Button>
+          </Stack>
+        </StatusAlert>
+      )}
+
+      {page && page.resources.length > 0 && (
+        <>
+          <PatientsTable patients={page.resources} onArchive={setToArchive} onRestore={onRestore} />
+          <Group justify="space-between" wrap="wrap">
+            <Text size="sm" c="dimmed" className="haws-num">
+              Showing {from}–{to}
+              {total !== undefined ? ` of ${total}` : ''} · {PAGE_SIZE} per page
+            </Text>
+            <Group gap="xs">
+              <Button
+                variant="default"
+                disabled={!page.prevUrl || pageIndex === 0 || list.isFetching}
+                onClick={() => {
+                  setPageUrl(page.prevUrl);
+                  setPageIndex((i) => Math.max(0, i - 1));
+                }}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="default"
+                disabled={!page.nextUrl || list.isFetching}
+                onClick={() => {
+                  setPageUrl(page.nextUrl);
+                  setPageIndex((i) => i + 1);
+                }}
+              >
+                Next
+              </Button>
+            </Group>
+          </Group>
+        </>
+      )}
+
+      {toArchive && (
+        <ArchiveDialog
+          patientId={toArchive.id as string}
+          patientName={displayName(toArchive)}
+          opened
+          onClose={() => setToArchive(null)}
+        />
+      )}
+    </Stack>
+  );
+}

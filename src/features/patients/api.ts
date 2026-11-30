@@ -1,0 +1,241 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import type { Bundle, Patient } from 'fhir/r4';
+import { isArchived } from '@/domain/patient';
+import type { PatientFormValues } from '@/domain/patientForm';
+import { fhirClient, type SearchPage } from '@/fhir/client';
+import { FhirError } from '@/fhir/errors';
+import { ACTIVE_COUNT_PARAMS, buildPatientSearchParams } from '@/fhir/patientSearch';
+import {
+  buildArchiveTransaction,
+  buildDeleteTransaction,
+  buildRestoreTransaction,
+  planDeletion,
+  type DeleteReason,
+} from '@/fhir/patientTransactions';
+import { applyPatientForm, newPatientFromForm } from '@/fhir/patientWrite';
+import { RUN_SYSTEM } from '@/fhir/profiles';
+import { normalizeRut } from '@/domain/rut';
+
+/** Data layer for patient management (research 002 R6, R10; contracts/fhir-interactions.md). */
+
+export type PatientRecord = { resource: Patient & { id: string }; etag?: string };
+export type ListParams = { term: string; showArchived: boolean; pageUrl?: string };
+
+export const patientKeys = {
+  all: ['patients'] as const,
+  lists: () => ['patients', 'list'] as const,
+  list: (p: ListParams) => ['patients', 'list', p] as const,
+  activeCount: () => ['patients', 'active-count'] as const,
+  detail: (id: string) => ['patient', id] as const,
+};
+
+/** Set once the server rejects `name:contains`; later searches use `name` (prefix match). */
+let containsSupported = true;
+
+async function fetchList(p: ListParams, signal: AbortSignal): Promise<SearchPage<Patient>> {
+  if (p.pageUrl) {
+    const page = await fhirClient.nextPage<Patient>({ resources: [], included: [], nextUrl: p.pageUrl }, { signal });
+    return page ?? { resources: [], included: [] };
+  }
+  const search = (useContains: boolean) =>
+    fhirClient.search<Patient>(
+      'Patient',
+      buildPatientSearchParams({ term: p.term, showArchived: p.showArchived, useContains }),
+      { signal },
+    );
+  if (!p.term.trim() || !containsSupported) return search(containsSupported);
+  try {
+    return await search(true);
+  } catch (error) {
+    if (error instanceof FhirError && error.kind === 'invalid') {
+      containsSupported = false;
+      return search(false);
+    }
+    throw error;
+  }
+}
+
+export function usePatientsList(p: ListParams) {
+  return useQuery({
+    queryKey: patientKeys.list(p),
+    queryFn: ({ signal }) => fetchList(p, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useActivePatientCount() {
+  return useQuery({
+    queryKey: patientKeys.activeCount(),
+    queryFn: async ({ signal }) => (await fhirClient.search<Patient>('Patient', ACTIVE_COUNT_PARAMS, { signal })).total,
+  });
+}
+
+async function readPatient(id: string, signal?: AbortSignal): Promise<PatientRecord> {
+  const { resource, etag } = await fhirClient.read<Patient>('Patient', id, { signal });
+  return { resource: resource as Patient & { id: string }, etag };
+}
+
+/** Reads a patient with its ETag, reusing the cache when fresh (needed before archive/restore from the list). */
+export function fetchPatientRecord(qc: QueryClient, id: string): Promise<PatientRecord> {
+  return qc.fetchQuery({ queryKey: patientKeys.detail(id), queryFn: ({ signal }) => readPatient(id, signal), staleTime: 0 });
+}
+
+export function usePatient(id: string | undefined) {
+  return useQuery({
+    queryKey: patientKeys.detail(id ?? ''),
+    queryFn: ({ signal }) => readPatient(id as string, signal),
+    enabled: !!id,
+    retry: (count, error) => !(error instanceof FhirError && error.kind === 'not-found') && count < 1,
+  });
+}
+
+// ---- cache helpers (research R10) ----
+
+/** Replaces, inserts or removes a patient in every cached list page, without waiting for a refetch. */
+export function upsertPatientInLists(qc: QueryClient, patient: Patient & { id: string }, opts: { isNew?: boolean } = {}) {
+  for (const [key, page] of qc.getQueriesData<SearchPage<Patient>>({ queryKey: patientKeys.lists() })) {
+    if (!page) continue;
+    const params = key[2] as ListParams | undefined;
+    const hideArchived = !params?.showArchived;
+    const exists = page.resources.some((r) => r.id === patient.id);
+    let resources = page.resources;
+    if (exists) {
+      resources =
+        hideArchived && isArchived(patient)
+          ? resources.filter((r) => r.id !== patient.id)
+          : resources.map((r) => (r.id === patient.id ? patient : r));
+    } else if (opts.isNew && params && !params.term && !params.pageUrl) {
+      resources = [patient, ...resources];
+    } else {
+      continue;
+    }
+    qc.setQueryData(key, { ...page, resources });
+  }
+  void qc.invalidateQueries({ queryKey: patientKeys.all, refetchType: 'none' });
+}
+
+export function removePatientFromLists(qc: QueryClient, id: string) {
+  for (const [key, page] of qc.getQueriesData<SearchPage<Patient>>({ queryKey: patientKeys.lists() })) {
+    if (page) qc.setQueryData(key, { ...page, resources: page.resources.filter((r) => r.id !== id) });
+  }
+  void qc.invalidateQueries({ queryKey: patientKeys.all, refetchType: 'none' });
+}
+
+function storeRecord(qc: QueryClient, record: PatientRecord, opts: { isNew?: boolean } = {}) {
+  qc.setQueryData(patientKeys.detail(record.resource.id), record);
+  upsertPatientInLists(qc, record.resource, opts);
+}
+
+// ---- mutations ----
+
+export type CreateResult = { created: true; record: PatientRecord } | { created: false; existingId?: string };
+
+export function useCreatePatient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: PatientFormValues): Promise<CreateResult> => {
+      const rut = values.rut ? normalizeRut(values.rut) : null;
+      const res = await fhirClient.create(newPatientFromForm(values), {
+        ifNoneExist: rut ? `identifier=${RUN_SYSTEM}|${rut}` : undefined,
+      });
+      const resource = res.resource as Patient & { id: string };
+      if (!res.created) return { created: false, existingId: resource.id };
+      return { created: true, record: { resource, etag: res.etag } };
+    },
+    onSuccess: (result) => {
+      if (result.created) {
+        storeRecord(qc, result.record, { isNew: true });
+        void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });
+      }
+    },
+  });
+}
+
+export function useUpdatePatient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ record, values }: { record: PatientRecord; values: PatientFormValues }) => {
+      const updated = applyPatientForm(record.resource, values) as Patient & { id: string };
+      const res = await fhirClient.update(updated, { ifMatch: record.etag });
+      return { resource: res.resource as Patient & { id: string }, etag: res.etag } satisfies PatientRecord;
+    },
+    onSuccess: (record) => storeRecord(qc, record),
+  });
+}
+
+async function runAndReread(id: string, bundle: Bundle): Promise<PatientRecord> {
+  await fhirClient.transaction(bundle);
+  return readPatient(id);
+}
+
+export function useArchivePatient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ record, reason }: { record: PatientRecord; reason?: string }) =>
+      runAndReread(
+        record.resource.id,
+        buildArchiveTransaction({ patient: record.resource, etag: record.etag, reason: reason || undefined, now: new Date() }),
+      ),
+    onSuccess: (record) => {
+      storeRecord(qc, record);
+      void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });
+    },
+  });
+}
+
+export function useRestorePatient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ record }: { record: PatientRecord }) =>
+      runAndReread(record.resource.id, buildRestoreTransaction({ patient: record.resource, etag: record.etag, now: new Date() })),
+    onSuccess: (record) => {
+      storeRecord(qc, record);
+      void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });
+    },
+  });
+}
+
+export class TooManyLinkedRecordsError extends Error {
+  constructor() {
+    super('Too many linked records to delete safely.');
+    this.name = 'TooManyLinkedRecordsError';
+  }
+}
+
+export function useDeletePatient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      record,
+      reason,
+      onPhase,
+    }: {
+      record: PatientRecord;
+      reason: DeleteReason;
+      onPhase?: (phase: 'finding' | 'deleting') => void;
+    }) => {
+      onPhase?.('finding');
+      const page = await fhirClient.search<Patient>('Patient', {
+        _id: record.resource.id,
+        _revinclude: '*',
+        _count: '1',
+      });
+      const bundle: Bundle = {
+        resourceType: 'Bundle',
+        type: 'searchset',
+        link: page.nextUrl ? [{ relation: 'next', url: page.nextUrl }] : [],
+        entry: page.included.map((resource) => ({ resource, search: { mode: 'include' as const } })),
+      };
+      const plan = planDeletion(record.resource, bundle);
+      if (plan.tooMany) throw new TooManyLinkedRecordsError();
+      onPhase?.('deleting');
+      await fhirClient.transaction(buildDeleteTransaction({ plan, reason, now: new Date() }));
+      return { id: record.resource.id, deleted: plan.dependents.length };
+    },
+    onSuccess: ({ id }) => {
+      qc.removeQueries({ queryKey: patientKeys.detail(id) });
+      removePatientFromLists(qc, id);
+      void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });
+    },
+  });
+}
