@@ -44,7 +44,7 @@
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
-| SC-001 Total de pacientes en local, preview y producción | Local ✅ · Preview ✅ · Producción: pendiente del merge del PR #3 (T038) | quickstart §1 y §3 |
+| SC-001 Total de pacientes en local, preview y producción | ✅ Local · Preview · Producción (10 pacientes, 1,1 s) | quickstart §1 y §3 |
 | SC-002 Sin token ni URL base en archivos públicos ni tráfico | ✅ | `check-secrets` en el build de Vercel; reescritura de URLs y enmascarado del tenant con tests |
 | SC-003 Checks y preview en < 10 min | ✅ (CI ~20 s; preview en pocos minutos) | PR #2 y #3 |
 | SC-004 Catálogo validado sin inválidos | ✅ 43/43 válidos; la prueba negativa (9999-9) da `invalid` y sale con 1 | `docs/terminology/001-validation-report.md` |
