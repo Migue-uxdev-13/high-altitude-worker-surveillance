@@ -26,12 +26,12 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **Purpose**: inicializar el proyecto con el stack de la constitución.
 
-- [ ] T001 Inicializar el proyecto Vite (React + TypeScript) en la raíz sin sobrescribir `docs/`, `specs/`, `.specify/`, `.claude/` ni `.gitignore`; definir en `package.json` `"engines": { "node": ">=24" }`, `"type": "module"` y los scripts `dev`, `build`, `preview`, `typecheck` (`tsc -b`), `lint`, `format`, `test` (`vitest run`), `validate-codes`, `spike:delete` y `spike:latency` según [contracts/cli-scripts.md](./contracts/cli-scripts.md)
-- [ ] T002 Instalar dependencias: `@mantine/core`, `@mantine/hooks`, `react-router`, `@tanstack/react-query`; y de desarrollo `@types/fhir`, `vitest`, `tsx`, `eslint`, `typescript-eslint`, `prettier`, `@types/node`, en `package.json`
-- [ ] T003 [P] Configurar TypeScript `strict` con alias `@/` → `src/` en `tsconfig.json`, `tsconfig.app.json` y `tsconfig.node.json` (este último incluye `server/`, `api/`, `scripts/` y `vite.config.ts`)
-- [ ] T004 [P] Configurar ESLint (flat config + typescript-eslint + reglas de hooks de React) en `eslint.config.js` y Prettier en `.prettierrc`
-- [ ] T005 [P] Configurar Vitest (entorno `node` por defecto; alias `@/`) en `vitest.config.ts`
-- [ ] T006 [P] Crear `.env.example` con `FHIR_BASE_URL=`, `FHIR_TOKEN=` y `FHIR_TIMEOUT_MS=55000` comentados, sin valores reales ([data-model.md](./data-model.md) `ProxyEnv.FHIR_BASE_URL`, `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_TIMEOUT_MS`)
+- [X] T001 Inicializar el proyecto Vite (React + TypeScript) en la raíz sin sobrescribir `docs/`, `specs/`, `.specify/`, `.claude/` ni `.gitignore`; definir en `package.json` `"engines": { "node": ">=24" }`, `"type": "module"` y los scripts `dev`, `build`, `preview`, `typecheck` (`tsc -b`), `lint`, `format`, `test` (`vitest run`), `validate-codes`, `spike:delete` y `spike:latency` según [contracts/cli-scripts.md](./contracts/cli-scripts.md)
+- [X] T002 Instalar dependencias: `@mantine/core`, `@mantine/hooks`, `react-router`, `@tanstack/react-query`; y de desarrollo `@types/fhir`, `vitest`, `tsx`, `eslint`, `typescript-eslint`, `prettier`, `@types/node`, en `package.json`
+- [X] T003 [P] Configurar TypeScript `strict` con alias `@/` → `src/` en `tsconfig.json`, `tsconfig.app.json` y `tsconfig.node.json` (este último incluye `server/`, `api/`, `scripts/` y `vite.config.ts`)
+- [X] T004 [P] Configurar ESLint (flat config + typescript-eslint + reglas de hooks de React) en `eslint.config.js` y Prettier en `.prettierrc`
+- [X] T005 [P] Configurar Vitest (entorno `node` por defecto; alias `@/`) en `vitest.config.ts`
+- [X] T006 [P] Crear `.env.example` con `FHIR_BASE_URL=`, `FHIR_TOKEN=` y `FHIR_TIMEOUT_MS=55000` comentados, sin valores reales ([data-model.md](./data-model.md) `ProxyEnv.FHIR_BASE_URL`, `ProxyEnv.FHIR_TOKEN`, `ProxyEnv.FHIR_TIMEOUT_MS`)
 
 ---
 
@@ -41,8 +41,8 @@ requiere tests para el núcleo del proxy y el cliente FHIR. Se escriben antes de
 
 **⚠️ CRITICAL**: ninguna historia comienza antes de terminar esta fase.
 
-- [ ] T007 Crear el shell de la app: `src/main.tsx` y `src/app/App.tsx` con `MantineProvider` (tema base), `QueryClientProvider` (`staleTime` 5 min, `retry` 1) y router; definir rutas en `src/app/routes.tsx` con `/` → página de verificación (placeholder hasta US1)
-- [ ] T008 [P] Crear las constantes de etiqueta del proyecto (`PROJECT_TAG_SYSTEM`, códigos `app`, `seed` y `spike-001`, según research.md R10) en `src/fhir/tags.ts`
+- [X] T007 Crear el shell de la app: `src/main.tsx` y `src/app/App.tsx` con `MantineProvider` (tema base), `QueryClientProvider` (`staleTime` 5 min, `retry` 1) y router; definir rutas en `src/app/routes.tsx` con `/` → página de verificación (placeholder hasta US1)
+- [X] T008 [P] Crear las constantes de etiqueta del proyecto (`PROJECT_TAG_SYSTEM`, códigos `app`, `seed` y `spike-001`, según research.md R10) en `src/fhir/tags.ts`
 
 **Checkpoint**: `npm run dev`, `npm run typecheck`, `npm run lint` y `npm test` funcionan sobre el esqueleto vacío.
 
