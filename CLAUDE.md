@@ -39,6 +39,8 @@ npm run lint
 npm run validate-codes # catálogo src/fhir/codes.ts contra tx.fhir.org
 npm run spike:delete   # experimentos de eliminación (limpia por tag)
 npm run spike:latency  # tiempos de búsqueda
+npm run spike:chart    # latencia de las consultas de la ficha (003)
+npm run spike:chart-survey # inventario de condiciones y medicamentos; --fixtures N guarda fixtures
 ```
 
 ## Reglas que no se negocian

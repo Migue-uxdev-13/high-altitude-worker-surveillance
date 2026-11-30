@@ -249,8 +249,8 @@ muestra un error con *Retry* mientras las otras muestran sus datos.
   midieron el mismo día, el sistema DEBE calcular el IMC (peso / talla², con un decimal) y marcarlo
   "calculated from weight and height" (D14). El cálculo DEBE ser una regla pura con tests
   (constitución IV).
-- **FR-014**: Las unidades DEBEN mostrarse en forma legible según DS36: `Cel` se muestra como `°C`;
-  las unidades UCUM ya legibles (`mmHg`, `kg`, `cm`, `%`, `/min`, `kg/m2`) se muestran tal cual.
+- **FR-014**: Las unidades DEBEN mostrarse en forma legible según DS36: `Cel` se muestra como `°C`
+  y `mm[Hg]` como `mmHg`; las unidades UCUM ya legibles (`mmHg`, `kg`, `cm`, `%`, `/min`, `kg/m2`) se muestran tal cual.
 - **FR-015**: Un indicador cuya medición más reciente tenga más de 12 meses DEBE llevar la marca
   "Over 12 months old" con estilo de revisión. En esta spec no se marcan valores fuera de rango
   clínico: eso corresponde al motor de reglas del Hito B.
