@@ -214,7 +214,7 @@ prueban, en el mismo archivo `*.test.ts`.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T032 [P] Revisar textos de la UI: inglés, sin asumir género (DS35) y coherentes con las pantallas de `docs/design/screens/`. Verificar la vista a 375 px de lista, formulario y página (DS15) y una revisión básica de accesibilidad (WCAG 2.1 AA, recomendada por la constitución): etiquetas de formulario, foco y cierre con teclado en los diálogos, navegación de la tabla con teclado y contraste de los badges
+- [x] T032 [P] Revisar textos de la UI: inglés, sin asumir género (DS35) y coherentes con las pantallas de `docs/design/screens/`. Verificar la vista a 375 px de lista, formulario y página (DS15) y una revisión básica de accesibilidad (WCAG 2.1 AA, recomendada por la constitución): etiquetas de formulario, foco y cierre con teclado en los diálogos, navegación de la tabla con teclado y contraste de los badges
 - [X] T033 Ejecutar quickstart.md completo (§1–§6) contra el servidor, con un paciente de prueba creado desde la app, y registrar el resultado de cada SC en `specs/002-patient-management/checklists/requirements.md` (tabla "Resultado de la implementación")
 - [ ] T034 Abrir el PR `002-patient-management` → `main`, verificar CI y preview, validar en el preview la lista, el alta, la edición, el archivo y la eliminación de un paciente de prueba, y **avisar al responsable cuando el contenido del PR esté completo** antes de que lo integre
 
