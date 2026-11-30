@@ -8,6 +8,7 @@ App web FHIR R4 de vigilancia de salud para trabajadores mineros expuestos a gra
 | Documento | Cuándo |
 |---|---|
 | [.specify/memory/constitution.md](.specify/memory/constitution.md) | **Siempre.** Prevalece sobre todo lo demás (stack, idiomas, quality gates) |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | Al iniciar una sesión: estado actual, siguiente paso y comportamientos medidos del servidor |
 | [docs/PLAN.md](docs/PLAN.md) | Decisiones D1–D22, fases e hitos |
 | [docs/INFORMATION-ARCHITECTURE.md](docs/INFORMATION-ARCHITECTURE.md) | Antes de tocar pantallas, rutas o flujos |
 | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) y [docs/design/screens/](docs/design/screens/README.md) | Antes de implementar UI: tokens, componentes, pantallas de Claude Design y decisiones DS* |
