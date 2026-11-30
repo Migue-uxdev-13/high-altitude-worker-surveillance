@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart · Overview</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / Rodrigo Andrés Muñoz Pérez</nav>
+<header class="haws-ph">
+<div style="min-width: 0;">
+<h1 class="haws-ph-name">Rodrigo Andrés Muñoz Pérez</h1>
+<div class="haws-ph-meta">
+<span>Male</span>
+<span class="haws-num">3 Mar 1988 (38 y)</span>
+<span>RUT <b class="haws-mono">12.345.678-5</b></span>
+</div>
+<div class="haws-ph-badges">
+<x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Active</x-import>
+<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import>
+</div>
+</div>
+<div class="haws-ph-actions" style="position: relative;">
+<x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="pencil">Edit</x-import>
+<x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="dots" aria-label="More actions" aria-expanded="true"></x-import>
+<div role="menu" aria-label="More actions" style="position: absolute; right: 0; top: 44px; z-index: 2; min-width: 220px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: 4px; display: flex; flex-direction: column;">
+<a href="ArchiveDialog.dc.html" role="menuitem" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--radius-sm); color: var(--text); text-decoration: none; font-size: 14px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v4H4z"></path><path d="M5 9v10h14V9"></path><path d="M10 13h4"></path></svg>Archive patient</a>
+<span role="menuitem" aria-disabled="true" title="Archive the patient first" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; color: var(--text-dimmed); font-size: 14px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>Delete permanently</span>
+<span style="padding: 2px 12px 8px 36px; font-size: 12px; line-height: 16px; color: var(--text-muted);">Archive the patient first.</span>
+</div>
+</div>
+</header>
+<x-import component-from-global-scope="HAWS.Tabs" label="Patient chart" items="{{ tabs }}"></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Vital signs">
+<div class="haws-vgrid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+<x-import component-from-global-scope="HAWS.VitalTile" label="SpO₂" value="97" unit="%" date="14 Oct 2026, 09:40" code="2708-6"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Blood pressure" value="128/82" unit="mmHg" date="14 Oct 2026, 09:40" code="85354-9"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Heart rate" value="72" unit="/min" date="14 Oct 2026, 09:40" code="8867-4"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Respiratory rate" code="9279-1"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Temperature" value="36.6" unit="°C" date="14 Oct 2026, 09:40" code="8310-5"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Weight" value="82.4" unit="kg" date="14 Oct 2026, 09:40" code="29463-7"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Height" value="176" unit="cm" date="14 Oct 2026, 09:40" code="8302-2"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="BMI" value="26.6" unit="kg/m2" date="14 Oct 2026 · calculated from weight and height" code="39156-5"></x-import>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+<span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Latest value of each measure. Select a tile to see its history.</span>
+<x-import component-from-global-scope="HAWS.Button" variant="subtle" size="sm" left-icon="clock">View history</x-import>
+</div>
+</x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<x-import component-from-global-scope="HAWS.SectionCard" title="Active conditions">
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;">
+<sc-for list="{{ disorders }}" as="c" hint-placeholder-count="3">
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span style="font-weight: 500;">{{ c.name }}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">{{ c.status }}</span>
+</div>
+<span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since {{ c.onset }}</span>
+</li>
+</sc-for>
+</ul>
+<details style="margin-top: 12px;">
+<summary style="cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--link);">Findings (3) · not diseases</summary>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px;">
+<li style="display: flex; justify-content: space-between; gap: 16px;"><span>Body mass index 25+ - overweight</span><span class="haws-num" style="color: var(--text-muted);">Since 14 Oct 2026</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px;"><span>Stress</span><span class="haws-num" style="color: var(--text-muted);">Since 8 May 2024</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px;"><span>Full-time employment</span><span class="haws-num" style="color: var(--text-muted);">Since 2 Feb 2010</span></li>
+</ul>
+</details>
+</x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Active medications">
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;">
+<sc-for list="{{ meds }}" as="m" hint-placeholder-count="2">
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span style="font-weight: 500;">{{ m.name }}</span>
+<span style="font-size: 13px; line-height: 18px;">{{ m.dose }}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">{{ m.source }}</span>
+</div>
+<span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">{{ m.date }}</span>
+</li>
+</sc-for>
+</ul>
+</x-import>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+no: false,
+tabs: [{ value: 'overview', label: 'Overview' }],
+disorders: [
+{ name: 'Essential hypertension (disorder)', status: 'Active · confirmed', onset: '2 Mar 2019' },
+{ name: 'Chronic sinusitis (disorder)', status: 'Recurrence', onset: '11 Aug 2015' },
+{ name: 'Prediabetes (disorder)', status: 'Active · confirmed', onset: '20 Jan 2023' }
+],
+meds: [
+{ name: 'Lisinopril 10 MG Oral Tablet', dose: 'Take 1 tablet by mouth once daily', source: 'Prescription (MedicationRequest)', date: 'Since 2 Mar 2019' },
+{ name: 'Hydrochlorothiazide 25 MG Oral Tablet', dose: 'No dosage recorded', source: 'Reported (MedicationStatement)', date: 'Since 18 Jun 2024' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

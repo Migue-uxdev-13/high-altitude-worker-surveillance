@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patients</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 32px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">Patients</h1>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">10 active patients on the FHIR server. Archived patients are hidden.</p>
+</div>
+<x-import component-from-global-scope="HAWS.Button" variant="filled" left-icon="plus">New patient</x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;">
+<div style="flex: 1 1 360px; max-width: 480px; display: flex;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Search by name" placeholder="Given or family name" type="search" style="flex: 1;"></x-import>
+</div>
+<label style="display: inline-flex; align-items: center; gap: 8px; height: 36px; font-size: 13px; font-weight: 500; cursor: pointer;">
+<input type="checkbox" role="switch" style="width: 32px; height: 18px; margin: 0; accent-color: var(--primary);">
+Show archived
+</label>
+</div>
+<div class="haws-table-wrap">
+<table class="haws-table">
+<caption style="position: absolute; left: -9999px;">Patients</caption>
+<thead>
+<tr>
+<th scope="col">Name</th>
+<th scope="col" data-hide-sm="">Gender</th>
+<th scope="col" data-hide-sm="">Birth date</th>
+<th scope="col">Surveillance</th>
+<th scope="col" style="width: 48px;"><span style="position: absolute; left: -9999px;">Actions</span></th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{ patients }}" as="p" hint-placeholder-count="10">
+<tr tabindex="0">
+<td>
+<a href="PatientChart.dc.html" class="haws-cell-primary" style="text-decoration: none; display: block;">{{ p.name }}</a>
+<div class="haws-cell-sub haws-mono">{{ p.rut }}</div>
+</td>
+<td data-hide-sm="">{{ p.gender }}</td>
+<td data-hide-sm="" class="haws-num">{{ p.birth }}</td>
+<td><span class="haws-muted">Not enrolled</span></td>
+<td style="padding-top: 4px; padding-bottom: 4px;">
+<x-import component-from-global-scope="HAWS.Button" variant="subtle" size="sm" left-icon="dots" aria-label="More actions" title="More actions"></x-import>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+<span style="font-size: 13px; line-height: 18px; color: var(--text-muted);">Showing 1–10 · 20 per page</span>
+<div style="display: flex; gap: 8px;">
+<x-import component-from-global-scope="HAWS.Button" variant="default" size="sm" disabled="{{ yes }}" title="This is the first page">Previous</x-import>
+<x-import component-from-global-scope="HAWS.Button" variant="default" size="sm" disabled="{{ yes }}" title="No more results">Next</x-import>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+yes: true,
+patients: [
+{ name: 'Luis Alberto Cañete Vera', rut: '9.876.543-3', gender: 'Male', birth: '9 Nov 1975 (51 y)' },
+{ name: 'Jorge Esteban Contreras Silva', rut: '11.223.344-5', gender: 'Male', birth: '17 Apr 1981 (45 y)' },
+{ name: 'Valentina Isidora Díaz Fuentes', rut: '19.234.567-8', gender: 'Female', birth: '30 Sep 2001 (25 y)' },
+{ name: 'Kai Hansen', rut: 'No RUT', gender: 'Unknown', birth: '22 Aug 1997 (29 y)' },
+{ name: 'Francisca Andrea Morales Núñez', rut: '15.678.901-2', gender: 'Female', birth: '8 Feb 1986 (40 y)' },
+{ name: 'Rodrigo Andrés Muñoz Pérez', rut: '12.345.678-5', gender: 'Male', birth: '3 Mar 1988 (38 y)' },
+{ name: 'Ana María Pizarro Lagos', rut: 'No RUT', gender: 'Female', birth: '2 Dec 1958 (67 y)' },
+{ name: 'Camila Fernanda Rojas Tapia', rut: '16.782.904-K', gender: 'Female', birth: '21 Jul 1994 (32 y)' },
+{ name: 'Lorena Tremblay', rut: 'No RUT', gender: 'Female', birth: '5 Jun 1990 (36 y)' },
+{ name: 'Marcus Tremblay', rut: 'No RUT', gender: 'Male', birth: '12 Jan 1962 (64 y)' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

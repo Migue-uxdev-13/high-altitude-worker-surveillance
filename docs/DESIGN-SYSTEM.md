@@ -12,12 +12,13 @@
 
 | Archivo | Contenido | Idioma |
 | --- | --- | --- |
-| `docs/DESIGN-SYSTEM.md` | Este documento: principios y decisiones DS1–DS20 | Español |
+| `docs/DESIGN-SYSTEM.md` | Este documento: principios y decisiones DS1–DS20 (DS21+ en `docs/design/screens/README.md`) | Español |
 | `docs/design/brand-book.md` | Brand book completo (contenido, color, tipografía, layout, estados, íconos) | Inglés (original) |
 | `docs/design/tokens.json` | Tokens: escalas de color, colores semánticos claro/oscuro, espaciado, radios, tipografía, sombras, breakpoints | — |
 | `docs/design/theme.ts` | Tema de Mantine listo para copiar a `src/theme.ts` (`createTheme` + `cssVariablesResolver`) | — |
 | `docs/design/mantine.md` | Cómo conectar el tema, `global.css` y la tabla token → Mantine | Inglés (original) |
 | `docs/design/components/*.md` | Guía de cada uno de los 12 componentes, con las piezas de Mantine a usar | Inglés (original) |
+| `docs/design/screens/` | Pantallas del Hito A (prototipos de Claude Design) y decisiones DS21–DS37 | Español (README) + fuentes |
 
 Los archivos de `docs/design/` se conservan tal como los entregó Claude Design (salvo un título
 agregado). Están en inglés porque contienen los textos exactos de la UI, que la constitución

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart · archived</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / Patricia Soto Mella</nav>
+<header class="haws-ph">
+<div style="min-width: 0;">
+<h1 class="haws-ph-name">Patricia Soto Mella</h1>
+<div class="haws-ph-meta">
+<span>Female</span>
+<span class="haws-num">14 Feb 1969 (57 y)</span>
+<span>No RUT</span>
+</div>
+<div class="haws-ph-badges">
+<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="archive">Archived</x-import>
+<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import>
+</div>
+</div>
+<div class="haws-ph-actions">
+<x-import component-from-global-scope="HAWS.Button" variant="filled" left-icon="refresh">Restore patient</x-import>
+<a href="DeleteDialog.dc.html" class="haws-btn haws-btn-danger-outline" style="text-decoration: none;">Delete permanently</a>
+</div>
+<div class="haws-ph-banner">
+<x-import component-from-global-scope="HAWS.Alert" tone="neutral" icon="archive" title="This patient is archived">Archived on 27 Nov 2026, 11:12 · reason: “Worker left the company”. The chart is read-only. Restore the patient to make changes.</x-import>
+</div>
+</header>
+<x-import component-from-global-scope="HAWS.Tabs" label="Patient chart" items="{{ tabs }}"></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Vital signs">
+<div class="haws-vgrid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+<x-import component-from-global-scope="HAWS.VitalTile" label="SpO₂" value="95" unit="%" date="3 Sep 2026, 10:15" code="59408-5"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Blood pressure" value="134/86" unit="mmHg" date="3 Sep 2026, 10:15" code="85354-9"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Heart rate" value="78" unit="/min" date="3 Sep 2026, 10:15" code="8867-4"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Respiratory rate" value="15" unit="/min" date="3 Sep 2026, 10:15" code="9279-1"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Temperature" value="36.8" unit="°C" date="3 Sep 2026, 10:15" code="8310-5"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Weight" value="68.0" unit="kg" date="3 Sep 2026, 10:15" code="29463-7"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Height" value="158" unit="cm" date="3 Sep 2026, 10:15" code="8302-2"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="BMI" value="27.2" unit="kg/m2" date="3 Sep 2026, 10:15" code="39156-5"></x-import>
+</div>
+</x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<x-import component-from-global-scope="HAWS.SectionCard" title="Active conditions">
+<ul style="list-style: none; margin: 0; padding: 0;">
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">Hypothyroidism (disorder)</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Active · confirmed</span></div>
+<span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 6 Sep 2012</span>
+</li>
+</ul>
+</x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Active medications">
+<ul style="list-style: none; margin: 0; padding: 0;">
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">Levothyroxine Sodium 0.075 MG Oral Tablet</span><span style="font-size: 13px; line-height: 18px;">Take 1 tablet before breakfast</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Prescription (MedicationRequest)</span></div>
+<span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 6 Sep 2012</span>
+</li>
+</ul>
+</x-import>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() { return { no: false, tabs: [{ value: 'overview', label: 'Overview' }] }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New patient</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / New patient</nav>
+<div style="max-width: 760px; width: 100%; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">New patient</h1>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Fields marked * are required. The patient is created on the FHIR server when you save.</p>
+</div>
+<form style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column;">
+<div style="padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px;">
+<h2 style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Identity</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Given name(s)" required="{{ yes }}" default-value="Matías Ignacio"></x-import>
+<x-import component-from-global-scope="HAWS.TextInput" label="Family name(s)" required="{{ yes }}" default-value=" " error="Enter at least one family name."></x-import>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
+<legend style="padding: 0; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500;">Gender<span aria-hidden="true" style="color: var(--error-text); margin-left: 2px;">*</span></legend>
+<div style="display: flex; gap: 24px; height: 36px; align-items: center;">
+<label style="display: inline-flex; gap: 8px; align-items: center; cursor: pointer;"><input type="radio" name="gender" value="male" checked style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">Male</label>
+<label style="display: inline-flex; gap: 8px; align-items: center; cursor: pointer;"><input type="radio" name="gender" value="female" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">Female</label>
+</div>
+</fieldset>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Birth date" required="{{ yes }}" description="Day, month and year, e.g. 3 Mar 1988." default-value="14 Mar 2027" error="Birth date cannot be in the future."></x-import>
+<x-import component-from-global-scope="HAWS.TextInput" label="RUT" mono="{{ yes }}" description="Optional. Checked against the verifier digit." default-value="17.456.892-1" error="Enter a valid RUT, for example 12.345.678-5."></x-import>
+</div>
+</div>
+<div style="border-top: 1px solid var(--border); padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px;">
+<h2 style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Contact</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<x-import component-from-global-scope="HAWS.TextInput" label="Phone" type="tel" description="Optional." placeholder="+56 9 1234 5678"></x-import>
+<x-import component-from-global-scope="HAWS.TextInput" label="Email" type="email" description="Optional." default-value="matias.rios@" error="Enter a valid email, for example name@domain.cl."></x-import>
+</div>
+</div>
+<div style="border-top: 1px solid var(--border); padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface-muted); border-radius: 0 0 var(--radius-md) var(--radius-md);">
+<span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">If a patient with this RUT already exists, you will be offered the existing record.</span>
+<div style="display: flex; gap: 8px;">
+<x-import component-from-global-scope="HAWS.Button" variant="default">Cancel</x-import>
+<x-import component-from-global-scope="HAWS.Button" variant="filled">Save patient</x-import>
+</div>
+</div>
+</form>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

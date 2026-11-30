@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart · section states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / Camila Fernanda Rojas Tapia</nav>
+<header class="haws-ph">
+<div style="min-width: 0;">
+<h1 class="haws-ph-name">Camila Fernanda Rojas Tapia</h1>
+<div class="haws-ph-meta">
+<span>Female</span>
+<span class="haws-num">21 Jul 1994 (32 y)</span>
+<span>RUT <b class="haws-mono">16.782.904-K</b></span>
+</div>
+<div class="haws-ph-badges">
+<x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Active</x-import>
+<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import>
+</div>
+</div>
+<div class="haws-ph-actions">
+<x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="pencil">Edit</x-import>
+<x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="dots" aria-label="More actions"></x-import>
+</div>
+</header>
+<x-import component-from-global-scope="HAWS.Tabs" label="Patient chart" items="{{ tabs }}"></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Vital signs" state="loading" slow="{{ yes }}"></x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<x-import component-from-global-scope="HAWS.SectionCard" title="Active conditions" state="error" error-title="Could not load conditions" error-text="The FHIR server did not respond after 40 s. Other sections are not affected."></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Active medications" state="empty" empty-text="No active medications recorded."></x-import>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--text-muted);">Each section runs its own FHIR search. The header renders first (about 0.4 s); vital signs, conditions and medications load, fail and retry independently.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, tabs: [{ value: 'overview', label: 'Overview' }] }; }
+}
+</script>
+</body>
+</html>
