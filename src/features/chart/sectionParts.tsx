@@ -17,13 +17,32 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-export function ListRow({ title, children }: { title: string; children?: ReactNode }) {
+export function ListRow({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
-    <li style={{ padding: 'var(--mantine-spacing-xs) 0', borderBottom: '1px solid var(--haws-border)' }}>
-      <Text size="sm" fw={500}>
-        {title}
-      </Text>
-      {children}
+    <li
+      style={{
+        padding: 'var(--mantine-spacing-xs) 0',
+        borderBottom: '1px solid var(--haws-border)',
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 8,
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <Text size="sm" fw={500}>
+          {title}
+        </Text>
+        {children}
+      </div>
+      {action}
     </li>
   );
 }

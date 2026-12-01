@@ -1,9 +1,23 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from '@tanstack/react-query';
 import type { DiagnosticReport, Encounter, Observation } from 'fhir/r4';
 import { useRef } from 'react';
 import type { EvaluationFormValues } from '@/domain/evaluationValues';
 import { mergeLatestVitals, type LatestVitals } from '@/domain/vitals';
-import { chartKeys } from '@/features/chart/api';
+import { chartKeys, setConditions, setStatements, type HistoryPage } from '@/features/chart/api';
+import { latestObservationParams } from '@/fhir/chartSearch';
+import {
+  buildAnnulEvaluationTransaction,
+  buildAnnulTransaction,
+  isEnteredInError,
+  type AnnullableResource,
+} from '@/fhir/enteredInError';
+import type { EnteredInErrorReason } from '@/fhir/profiles';
 import { fhirClient } from '@/fhir/client';
 import { FhirError } from '@/fhir/errors';
 import {
@@ -172,6 +186,131 @@ export function useSaveEvaluation(patientId: string) {
     onSuccess: ({ encounter, groups }) => {
       checkFirst.current = false;
       storeSavedEvaluation(qc, patientId, encounter, groups);
+    },
+  });
+}
+
+// ---- Mark as entered in error (spec 005 US4, research R5, R13) ----
+
+type HistoryData = InfiniteData<HistoryPage>;
+
+/** Removes annulled records from every cached view and fixes the newest values they held. */
+async function forgetRecords(qc: QueryClient, patientId: string, ids: Set<string>) {
+  // Evaluation detail groups
+  for (const [key, list] of qc.getQueriesData<EvaluationRecord[]>({ queryKey: ['evaluation'] })) {
+    if (key.length === 3 && Array.isArray(list) && list.some((r) => ids.has(r.id as string))) {
+      qc.setQueryData(
+        key,
+        list.filter((r) => !ids.has(r.id as string)),
+      );
+    }
+  }
+  // Vital history pages
+  for (const [key, data] of qc.getQueriesData<HistoryData>({
+    queryKey: [...chartKeys.all(patientId), 'vital-history'],
+  })) {
+    if (!data) continue;
+    qc.setQueryData<HistoryData>(key, {
+      ...data,
+      pages: data.pages.map((p) => ({
+        ...p,
+        readings: p.readings.filter((r) => !ids.has(r.sourceId)),
+        observations: p.observations.filter((o) => !ids.has(o.id as string)),
+        total: p.total - p.observations.filter((o) => ids.has(o.id as string)).length,
+      })),
+    });
+  }
+  // Conditions and reported medications
+  setConditions(qc, patientId, (list) => list.filter((c) => !ids.has(c.id as string)));
+  setStatements(qc, patientId, (list) => list.filter((s) => !ids.has(s.id as string)));
+
+  // Newest values: take the previous one from the cached history; otherwise ask for that concept
+  // only (the one read after a write, justified in plan.md Complexity Tracking).
+  const latest = qc.getQueryData<LatestVitals>(chartKeys.vitalsLatest(patientId));
+  if (!latest) return;
+  const next: LatestVitals = { ...latest };
+  const refetch: (keyof LatestVitals)[] = [];
+  for (const [slot, obs] of Object.entries(latest) as [
+    keyof LatestVitals,
+    Observation | undefined,
+  ][]) {
+    if (!obs?.id || !ids.has(obs.id)) continue;
+    const history = qc.getQueryData<HistoryData>(chartKeys.vitalHistory(patientId, slot));
+    const previous = history?.pages
+      .flatMap((p) => p.observations)
+      .find((o) => !ids.has(o.id as string));
+    if (history && (previous || history.pages[0]?.total === 0)) next[slot] = previous;
+    else refetch.push(slot);
+  }
+  if (refetch.length) {
+    const found = await Promise.all(
+      refetch.map(async (slot) => {
+        const page = await fhirClient.search<Observation>(
+          'Observation',
+          latestObservationParams(patientId, slot),
+          FAST,
+        );
+        return [slot, page.resources[0]] as const;
+      }),
+    );
+    for (const [slot, obs] of found) next[slot] = obs;
+  }
+  qc.setQueryData(chartKeys.vitalsLatest(patientId), next);
+}
+
+export type AnnulResult = { alreadyAnnulled: boolean };
+
+/** Marks one record entered-in-error with its AuditEvent; a 409 tells "already annulled" from a real conflict. */
+export function useMarkEnteredInError(patientId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      resource,
+      reason,
+    }: {
+      resource: AnnullableResource & { id: string };
+      reason: EnteredInErrorReason;
+    }): Promise<AnnulResult> => {
+      try {
+        await fhirClient.transaction(
+          buildAnnulTransaction({ resource, reason, patientId, now: new Date() }),
+          { prefer: 'representation' },
+        );
+        return { alreadyAnnulled: false };
+      } catch (e) {
+        if (e instanceof FhirError && e.kind === 'conflict') {
+          const current = (
+            await fhirClient.read<AnnullableResource>(resource.resourceType, resource.id)
+          ).resource;
+          if (isEnteredInError(current)) return { alreadyAnnulled: true };
+        }
+        throw e;
+      }
+    },
+    onSuccess: (_result, { resource }) => forgetRecords(qc, patientId, new Set([resource.id])),
+  });
+}
+
+/** Marks a whole evaluation and its records entered-in-error in one transaction (FR-026b). */
+export function useMarkEvaluationEnteredInError(patientId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (o: {
+      encounter: SavedEncounter;
+      items: (EvaluationRecord & { id: string })[];
+      reason: EnteredInErrorReason;
+    }) => {
+      await fhirClient.transaction(
+        buildAnnulEvaluationTransaction({ ...o, patientId, now: new Date() }),
+        { prefer: 'representation' },
+      );
+    },
+    onSuccess: async (_r, { encounter, items }) => {
+      qc.setQueryData<SavedEncounter[]>(evaluationKeys.list(patientId), (list) =>
+        list?.filter((e) => e.id !== encounter.id),
+      );
+      await forgetRecords(qc, patientId, new Set(items.map((i) => i.id)));
+      qc.removeQueries({ queryKey: evaluationKeys.detail(encounter.id) });
     },
   });
 }

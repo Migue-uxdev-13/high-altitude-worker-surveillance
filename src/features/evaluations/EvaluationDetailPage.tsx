@@ -21,7 +21,8 @@ import { formatRut } from '@/domain/rut';
 import { FhirError } from '@/fhir/errors';
 import { EVALUATION_GROUPS, type EvaluationGroup } from '@/fhir/evaluationSearch';
 import { usePatient } from '@/features/patients/api';
-import { formatDate, formatDateTime } from '@/features/patients/format';
+import { formatDate, formatDateTime, formatWhen } from '@/features/patients/format';
+import { AnnulEvaluationAction, AnnulRecordAction } from './AnnulActions';
 import { useEvaluation, useEvaluationGroup, type EvaluationRecord } from './api';
 import './p4.css';
 
@@ -83,7 +84,7 @@ export function GroupCard({
     query,
     (rows: EvaluationRecord[]) => rows.length === 0,
   );
-  const items = evaluationItems(group, query.data ?? [], formatDateTime);
+  const items = evaluationItems(group, query.data ?? [], formatWhen);
   const sample = group === 'laboratory' ? items[0]?.date : undefined;
   return (
     <SectionCard
@@ -150,6 +151,29 @@ export function EvaluationDetailPage({
   const name = p ? displayName(p) : '…';
   const rut = p ? patientRut(p) : undefined;
   const annulled = evaluation.data?.status === 'entered-in-error';
+  const context = summary
+    ? [summary.typeLabel, summary.professional].filter(Boolean).join(' · ')
+    : undefined;
+  const header =
+    headerAction ??
+    (evaluation.data && summary ? (
+      <AnnulEvaluationAction
+        patientId={id}
+        encounter={evaluation.data}
+        description={`${summary.typeLabel} · ${formatDateTime(summary.date)}`}
+      />
+    ) : null);
+  const rows: RowAction =
+    rowAction ??
+    ((item) => (
+      <AnnulRecordAction
+        patientId={id}
+        resource={item.target.resource}
+        label={item.label}
+        description={item.target.description}
+        context={context}
+      />
+    ));
 
   return (
     <Stack gap="md">
@@ -193,7 +217,7 @@ export function EvaluationDetailPage({
                 </Text>
               </Text>
             </Stack>
-            {p && !isArchived(p) && !annulled && headerAction}
+            {p && !isArchived(p) && !annulled && header}
           </Group>
         ) : (
           <Skeleton height={80} />
@@ -210,7 +234,7 @@ export function EvaluationDetailPage({
             key={g}
             encounterId={encId}
             group={g}
-            rowAction={p && !isArchived(p) && !annulled ? rowAction : undefined}
+            rowAction={p && !isArchived(p) && !annulled ? rows : undefined}
           />
         ))}
       </SimpleGrid>

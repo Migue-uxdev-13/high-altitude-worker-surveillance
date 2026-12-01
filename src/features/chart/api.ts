@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import type { Condition, MedicationRequest, MedicationStatement, Observation } from 'fhir/r4';
 import { groupConditions, type ConditionGroups } from '@/domain/conditions';
 import { activeMedications, type MedicationItem } from '@/domain/medications';
@@ -21,6 +27,7 @@ import {
   SECTION_MAX,
 } from '@/fhir/chartSearch';
 import { fhirClient } from '@/fhir/client';
+import { buildCondition, buildMedicationStatement } from '@/fhir/clinicalItems';
 import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
 import { searchByOffset } from '@/fhir/offsetSearch';
 
@@ -110,12 +117,17 @@ export function useVitalHistory(patientId: string, key: VitalKey, enabled: boole
 
 /** A section list with how many records the server has (the section shows at most SECTION_MAX). */
 export type Capped<T> = { items: T; shown: number; total: number };
+export type ConditionsData = Capped<ConditionGroups> & { resources: Condition[] };
+export type MedicationsData = Capped<MedicationItem[]> & {
+  requests: MedicationRequest[];
+  statements: MedicationStatement[];
+};
 
 /** Active conditions, split into diseases and findings (research R5, R6). */
 export function useConditions(patientId: string) {
   return useQuery({
     queryKey: chartKeys.conditions(patientId),
-    queryFn: async ({ signal }): Promise<Capped<ConditionGroups>> => {
+    queryFn: async ({ signal }): Promise<ConditionsData> => {
       const { resources, total } = await searchByOffset<Condition>(
         fhirClient,
         'Condition',
@@ -127,7 +139,7 @@ export function useConditions(patientId: string) {
           ...FAST,
         },
       );
-      return { items: groupConditions(resources), shown: resources.length, total };
+      return { items: groupConditions(resources), shown: resources.length, total, resources };
     },
   });
 }
@@ -136,7 +148,7 @@ export function useConditions(patientId: string) {
 export function useMedications(patientId: string) {
   return useQuery({
     queryKey: chartKeys.medications(patientId),
-    queryFn: async ({ signal }): Promise<Capped<MedicationItem[]>> => {
+    queryFn: async ({ signal }): Promise<MedicationsData> => {
       const opts = { sort: BY_ID, max: SECTION_MAX, signal, ...FAST };
       const filter = activeMedicationFilter(patientId);
       const [requests, statements] = await Promise.all([
@@ -147,7 +159,71 @@ export function useMedications(patientId: string) {
         items: activeMedications(requests.resources, statements.resources),
         shown: requests.resources.length + statements.resources.length,
         total: requests.total + statements.total,
+        requests: requests.resources,
+        statements: statements.resources,
       };
     },
+  });
+}
+
+// ---- writes (spec 005 US3): the server's response goes into the cache, no new search (R13) ----
+
+export function setConditions(
+  qc: QueryClient,
+  patientId: string,
+  update: (list: Condition[]) => Condition[],
+) {
+  qc.setQueryData<ConditionsData>(chartKeys.conditions(patientId), (old) => {
+    if (!old) return old;
+    const resources = update(old.resources);
+    const delta = resources.length - old.resources.length;
+    return {
+      ...old,
+      resources,
+      items: groupConditions(resources),
+      shown: old.shown + delta,
+      total: old.total + delta,
+    };
+  });
+}
+
+export function setStatements(
+  qc: QueryClient,
+  patientId: string,
+  update: (list: MedicationStatement[]) => MedicationStatement[],
+) {
+  qc.setQueryData<MedicationsData>(chartKeys.medications(patientId), (old) => {
+    if (!old) return old;
+    const statements = update(old.statements);
+    const delta = statements.length - old.statements.length;
+    return {
+      ...old,
+      statements,
+      items: activeMedications(old.requests, statements),
+      shown: old.shown + delta,
+      total: old.total + delta,
+    };
+  });
+}
+
+export function useAddCondition(patientId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Omit<Parameters<typeof buildCondition>[0], 'patientId' | 'now'>) =>
+      (await fhirClient.create(buildCondition({ ...input, patientId, now: new Date() })))
+        .resource as Condition,
+    onSuccess: (condition) => setConditions(qc, patientId, (list) => [condition, ...list]),
+  });
+}
+
+export function useAddMedication(patientId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      input: Omit<Parameters<typeof buildMedicationStatement>[0], 'patientId' | 'now'>,
+    ) =>
+      (await fhirClient.create(buildMedicationStatement({ ...input, patientId, now: new Date() })))
+        .resource as MedicationStatement,
+    onSuccess: (statement) => setStatements(qc, patientId, (list) => [statement, ...list]),
   });
 }

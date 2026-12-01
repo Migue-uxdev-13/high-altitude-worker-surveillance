@@ -5,11 +5,18 @@ import { SectionCard } from '@/components/SectionCard';
 import { sectionState } from '@/components/sectionState';
 import { VITAL_LABELS, type VitalKey } from '@/domain/vitals';
 import { useVitalsLatest } from './api';
+import { AnnulRecordAction } from '@/features/evaluations/AnnulActions';
 import { VitalHistoryModal } from './VitalHistoryModal';
 import { VitalTile } from './VitalTile';
 
 /** Vital signs: 8 tiles with the latest value, unit and date, and their history (DS29, FR-009 to FR-019). */
-export function VitalSignsSection({ patientId }: { patientId: string }) {
+export function VitalSignsSection({
+  patientId,
+  editable = false,
+}: {
+  patientId: string;
+  editable?: boolean;
+}) {
   const query = useVitalsLatest(patientId);
   // The section is never "empty": tiles without data say "Not recorded" (FR-010).
   const { state, refreshing } = sectionState(query, () => false);
@@ -22,7 +29,12 @@ export function VitalSignsSection({ patientId }: { patientId: string }) {
         state={state}
         refreshing={refreshing}
         actions={
-          <Button variant="subtle" size="xs" leftSection={<IconClock size={14} stroke={1.75} />} onClick={() => setHistoryKey('spo2')}>
+          <Button
+            variant="subtle"
+            size="xs"
+            leftSection={<IconClock size={14} stroke={1.75} />}
+            onClick={() => setHistoryKey('spo2')}
+          >
             View history
           </Button>
         }
@@ -53,7 +65,25 @@ export function VitalSignsSection({ patientId }: { patientId: string }) {
           </Text>
         </Stack>
       </SectionCard>
-      <VitalHistoryModal patientId={patientId} vitalKey={historyKey} onChange={setHistoryKey} onClose={() => setHistoryKey(null)} />
+      <VitalHistoryModal
+        patientId={patientId}
+        vitalKey={historyKey}
+        onChange={setHistoryKey}
+        onClose={() => setHistoryKey(null)}
+        rowAction={
+          editable
+            ? (observation, description) => (
+                <AnnulRecordAction
+                  patientId={patientId}
+                  resource={observation}
+                  label={description}
+                  description={description}
+                  context="Vital signs"
+                />
+              )
+            : undefined
+        }
+      />
     </>
   );
 }
