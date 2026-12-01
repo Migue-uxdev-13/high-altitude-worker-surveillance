@@ -87,7 +87,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 **Independent Test**: la etiqueta existe sobre el commit del merge y About en producción dice `Version 0.1.0`.
 
-- [ ] T015 [US4] Tras el merge del PR de esta spec: crear y publicar la etiqueta anotada [data-model.md](./data-model.md) `ReleaseVersion.tag` sobre el commit del merge (research R7). Si la sesión no tiene permiso, entregar al responsable el comando exacto para `! <comando>`
+- [x] T015 [US4] Tras el merge del PR de esta spec: crear y publicar la etiqueta anotada [data-model.md](./data-model.md) `ReleaseVersion.tag` sobre el commit del merge (research R7). Si la sesión no tiene permiso, entregar al responsable el comando exacto para `! <comando>`
 - [x] T016 [US4] Verificar en producción que About muestra `Version 0.1.0` (SC-005) y registrar el cierre en `checklists/verification.md` (vía un PR corto de documentación)
 
 ---

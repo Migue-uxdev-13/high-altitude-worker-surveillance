@@ -20,14 +20,12 @@
 | `001-foundations` | ✅ 38/38 | Proxy seguro, cliente FHIR, CI, catálogo de 43 códigos validados, spikes |
 | `002-patient-management` | ✅ 34/34 | T032 revisado a mano por el responsable |
 | `003-patient-chart` | ✅ 27/27 | Ficha clínica: signos vitales con historial, condiciones y medicamentos |
-| `004-challenge-delivery` | ✅ 18/19 | Verificación en producción, README en inglés (D24), About completa, versión 0.1.0. Falta solo la etiqueta `v0.1.0-challenge` (T015) |
+| `004-challenge-delivery` | ✅ 19/19 | Verificación en producción, README en inglés (D24), About completa, versión 0.1.0. Etiqueta `v0.1.0-challenge` sobre `d610d96` |
 | Home (PR #11, sin spec) | ✅ | Pantalla de inicio (DS38–DS41) con perfil de demostración fijo, *Recently opened* en `localStorage`, logo → Home, botón × en la búsqueda |
 
-## 2. Siguiente paso: etiqueta de entrega y luego Hito B
+## 2. Siguiente paso: Hito B
 
-1. **Etiqueta `v0.1.0-challenge` (T015), a cargo del responsable:** el modo automático bloquea
-   que Claude la cree. `git tag -a v0.1.0-challenge d610d96 -m "Medblocks FHIR App Challenge delivery"`
-   y `git push origin v0.1.0-challenge`. About en producción ya muestra `Version 0.1.0`.
+1. ✅ Etiqueta `v0.1.0-challenge` publicada sobre `d610d96`; About en producción muestra `Version 0.1.0`.
 2. Pendiente sin bloquear: que una persona externa siga el README (SC-003 de la 004).
 3. Después, el **Hito B** (constitución I lo permite con el Hito A entregado): Fase 4 de
    `docs/PLAN.md` (registro de datos clínicos) con Spec Kit.
@@ -84,5 +82,5 @@ Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-manageme
 ## 6. Para empezar la próxima sesión
 
 > Lee `CLAUDE.md` y `docs/HANDOFF.md`. El Hito A está entregado (specs 001–004) y la Home está en
-> `main`. Si falta, pide al responsable la etiqueta `v0.1.0-challenge`. Luego empieza el Hito B con la Fase 4 de `docs/PLAN.md` usando Spec
+> `main`. Luego empieza el Hito B con la Fase 4 de `docs/PLAN.md` usando Spec
 > Kit. Para leer listas del servidor usa `searchByOffset` (`src/fhir/offsetSearch.ts`, PLAN D23).
