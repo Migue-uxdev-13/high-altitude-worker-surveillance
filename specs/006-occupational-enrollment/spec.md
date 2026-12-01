@@ -27,6 +27,13 @@ pacientes. Decisiones del responsable: seed + solo lectura de faenas; sin pesta�
 docs/fhir-modeling-decisions.md §B. Aceptación del plan: inscribir un paciente adulto lo muestra
 con faena y altitud en la lista; no se puede inscribir a un menor de 18 años."
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: ¿Con qué recurso se registra la asignación laboral (trabajador ↔ faena ↔ empleador ↔ periodo)? → A: Observation estilo ODH, con la faena en `focus` (buscable por faena) y además en la extensión local; un recurso por asignación. Se descartan EpisodeOfCare (sin campos para faena, turno y altitud, que irían en extensiones no buscables) y la combinación EpisodeOfCare + Observation (dos recursos por asignación).
+- Q: ¿Cómo se elige el empleador respecto de la faena? → A: Lista única con todas las empresas del seed (mandantes y contratistas), sin relación con la faena; si el trabajador es de la mandante, se elige la mandante.
+
 ## User Scenarios & Testing *(mandatory)*
 
 > **Actor:** el clínico (médico o enfermera de policlínico de faena o de mutualidad). Un solo rol,
@@ -242,7 +249,8 @@ enlace a su ficha.
 **Codificación y calidad**
 
 - **FR-017**: La asignación laboral DEBE seguir el modelado de `docs/fhir-modeling-decisions.md` §B
-  (patrón ODH *Past or Present Job*, sin declarar conformidad), con códigos validados en el catálogo
+  (patrón ODH *Past or Present Job*, sin declarar conformidad), con la faena referenciada en `focus`
+  para poder buscar las asignaciones por faena (además de la extensión local), con códigos validados en el catálogo
   (`validate-codes`) y CodeSystems/extensiones locales con URL canónica documentados en
   `docs/fhir-profiles.md` (constitución II).
 - **FR-018**: La construcción de la asignación, el cierre de periodos, la elección de la asignación
@@ -299,7 +307,8 @@ enlace a su ficha.
 - **Datos ficticios**: nombres de empresas y faenas inventados, con RUT de empresa ficticio; el
   sistema de identificador de RUT de empresa no está verificado (riesgo de §B).
 - **Rendimiento**: el número de inscritos por faena y la columna de la lista requieren consultas
-  extra; el plan define cómo acotarlas (patrón D23) y cómo buscar asignaciones por faena.
+  extra; el plan define cómo acotarlas (patrón D23). La búsqueda por faena usa `focus` (aclaración
+  2026-12-01).
 - **Diseño**: las pantallas (diálogo de inscripción, cambio de faena, término, sección *Occupational
   exposure*, badge, columna, *Worksites* y su detalle) se diseñan en Claude Design antes de
   `/speckit-plan`. Los textos de esta spec son provisionales hasta entonces.

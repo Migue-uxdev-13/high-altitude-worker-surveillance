@@ -36,5 +36,5 @@
 - Sin marcadores [NEEDS CLARIFICATION]: las decisiones de alcance las tomó el responsable antes de
   la spec (seed + solo lectura, sin pestaña Surveillance, End exposure incluido, flujo con Claude
   Design). Los supuestos restantes quedan en Assumptions para `/speckit-clarify`.
-- Para el plan: buscar asignaciones por faena (la referencia a la faena va en una extensión, que el
-  servidor no indexa) y acotar las consultas de la columna de la lista.
+- Para el plan: acotar las consultas de la columna de la lista y del conteo por faena (la búsqueda
+  por faena usa `focus`, aclaración 2026-12-01).
