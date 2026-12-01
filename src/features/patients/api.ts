@@ -4,7 +4,9 @@ import { isArchived } from '@/domain/patient';
 import type { PatientFormValues } from '@/domain/patientForm';
 import { fhirClient, type SearchPage } from '@/fhir/client';
 import { FhirError } from '@/fhir/errors';
-import { ACTIVE_COUNT_PARAMS, buildPatientSearchParams } from '@/fhir/patientSearch';
+import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
+import { isDefaultListKey, loadStoredList } from './listStorage';
+import { ACTIVE_COUNT_PARAMS, buildPatientCountParams, buildPatientRowParams, pageOffsets } from '@/fhir/patientSearch';
 import {
   buildArchiveTransaction,
   buildDeleteTransaction,
@@ -21,7 +23,8 @@ import { normalizeRut } from '@/domain/rut';
 /** Data layer for patient management (research 002 R6, R10; contracts/fhir-interactions.md). */
 
 export type PatientRecord = { resource: Patient & { id: string }; etag?: string };
-export type ListParams = { term: string; showArchived: boolean; pageUrl?: string };
+/** `page` is 0-based; rows are fetched by offset, not through server paging links (PLAN D23). */
+export type ListParams = { term: string; showArchived: boolean; page: number };
 
 export const patientKeys = {
   all: ['patients'] as const,
@@ -31,31 +34,49 @@ export const patientKeys = {
   detail: (id: string) => ['patient', id] as const,
 };
 
+// Patient reads answer in ~0.14 s unless the server stalls them: duplicate after 2 s (hedge.ts).
+const FAST = { hedgeAfterMs: FAST_READ_HEDGE_MS };
+
+/**
+ * One page of the list: the count, then one single-row search per position, in parallel. The
+ * server charges ~1 s per returned resource, so 20 one-row searches (~0.2 s each, concurrent) beat
+ * one 20-row search (~15 s). Rows that vanished between the count and the fetch are skipped.
+ */
 async function fetchList(p: ListParams, signal: AbortSignal): Promise<SearchPage<Patient>> {
-  if (p.pageUrl) {
-    const page = await fhirClient.nextPage<Patient>({ resources: [], included: [], nextUrl: p.pageUrl }, { signal });
-    return page ?? { resources: [], included: [] };
-  }
-  return fhirClient.search<Patient>('Patient', buildPatientSearchParams({ term: p.term, showArchived: p.showArchived }), { signal });
+  const filter = { term: p.term, showArchived: p.showArchived };
+  const total = (await fhirClient.search<Patient>('Patient', buildPatientCountParams(filter), { signal, ...FAST })).total ?? 0;
+  const rows = await Promise.all(
+    pageOffsets(total, p.page).map((offset) =>
+      fhirClient.search<Patient>('Patient', buildPatientRowParams(filter, offset), { signal, ...FAST }),
+    ),
+  );
+  return { resources: rows.flatMap((r) => r.resources.slice(0, 1)), included: [], total };
 }
 
 export function usePatientsList(p: ListParams) {
+  const key = patientKeys.list(p);
   return useQuery({
-    queryKey: patientKeys.list(p),
+    queryKey: key,
     queryFn: ({ signal }) => fetchList(p, signal),
     placeholderData: keepPreviousData,
+    // Default list: show the copy saved in the browser at once; updatedAt 0 makes it stale, so it
+    // is refreshed in the background right away (listStorage.ts, D23).
+    initialData: () => (isDefaultListKey(key) ? loadStoredList()?.list : undefined),
+    initialDataUpdatedAt: 0,
   });
 }
 
 export function useActivePatientCount() {
   return useQuery({
     queryKey: patientKeys.activeCount(),
-    queryFn: async ({ signal }) => (await fhirClient.search<Patient>('Patient', ACTIVE_COUNT_PARAMS, { signal })).total,
+    queryFn: async ({ signal }) => (await fhirClient.search<Patient>('Patient', ACTIVE_COUNT_PARAMS, { signal, ...FAST })).total,
+    initialData: () => loadStoredList()?.activeCount,
+    initialDataUpdatedAt: 0,
   });
 }
 
 async function readPatient(id: string, signal?: AbortSignal): Promise<PatientRecord> {
-  const { resource, etag } = await fhirClient.read<Patient>('Patient', id, { signal });
+  const { resource, etag } = await fhirClient.read<Patient>('Patient', id, { signal, ...FAST });
   return { resource: resource as Patient & { id: string }, etag };
 }
 
@@ -88,7 +109,7 @@ export function upsertPatientInLists(qc: QueryClient, patient: Patient & { id: s
         hideArchived && isArchived(patient)
           ? resources.filter((r) => r.id !== patient.id)
           : resources.map((r) => (r.id === patient.id ? patient : r));
-    } else if (opts.isNew && params && !params.term && !params.pageUrl) {
+    } else if (opts.isNew && params && !params.term && params.page === 0) {
       resources = [patient, ...resources];
     } else {
       continue;

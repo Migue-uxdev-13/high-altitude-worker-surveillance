@@ -291,3 +291,42 @@ describe('handleFhirProxy — own errors', () => {
     }
   });
 });
+
+describe('handleFhirProxy client cancellation', () => {
+  const hanging = () => {
+    const upstream: { signal?: AbortSignal } = {};
+    const fn = vi.fn(
+      (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          upstream.signal = init?.signal ?? undefined;
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        }),
+    ) as unknown as typeof fetch;
+    return { fn, upstream };
+  };
+
+  it('aborts the upstream GET when the browser cancels and answers 499', async () => {
+    const { fn, upstream } = hanging();
+    const client = new AbortController();
+    const pending = handleFhirProxy(req('/api/fhir/Patient', { signal: client.signal }), { ...env, FHIR_TIMEOUT_MS: '60000' }, fn);
+    await vi.waitFor(() => expect(upstream.signal).toBeDefined());
+    client.abort();
+    const res = await pending;
+    expect(upstream.signal!.aborted).toBe(true);
+    expect(res.status).toBe(499);
+  });
+
+  it('does not cut a write short when the browser cancels', async () => {
+    const { fn, upstream } = hanging();
+    const client = new AbortController();
+    void handleFhirProxy(
+      req('/api/fhir/Patient', { method: 'POST', body: '{}', signal: client.signal }),
+      { ...env, FHIR_TIMEOUT_MS: '60000' },
+      fn,
+    );
+    await vi.waitFor(() => expect(upstream.signal).toBeDefined());
+    client.abort();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(upstream.signal!.aborted).toBe(false);
+  });
+});

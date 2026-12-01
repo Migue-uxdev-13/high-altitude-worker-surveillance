@@ -12,7 +12,7 @@ async function readBody(req: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-async function toRequest(req: IncomingMessage): Promise<Request> {
+async function toRequest(req: IncomingMessage, signal: AbortSignal): Promise<Request> {
   // Connect strips the mount path from req.url; originalUrl keeps it.
   const url = new URL((req as IncomingMessage & { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
   const headers = new Headers();
@@ -22,7 +22,7 @@ async function toRequest(req: IncomingMessage): Promise<Request> {
   }
   const method = (req.method ?? 'GET').toUpperCase();
   const body = method === 'GET' || method === 'HEAD' ? undefined : new Uint8Array(await readBody(req));
-  return new Request(url, { method, headers, body });
+  return new Request(url, { method, headers, body, signal });
 }
 
 async function writeResponse(res: ServerResponse, response: Response): Promise<void> {
@@ -37,7 +37,12 @@ export function fhirProxyPlugin(env: ProxyEnv): Plugin {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/api/fhir', (req, res) => {
-        toRequest(req)
+        // The browser closed the connection before the answer (e.g. the losing copy of a hedged read).
+        const clientGone = new AbortController();
+        res.on('close', () => {
+          if (!res.writableEnded) clientGone.abort();
+        });
+        toRequest(req, clientGone.signal)
           .then((request) => handleFhirProxy(request, env))
           .then((response) => writeResponse(res, response))
           .catch(() => {

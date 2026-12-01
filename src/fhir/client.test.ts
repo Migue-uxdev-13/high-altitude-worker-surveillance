@@ -173,3 +173,41 @@ describe('createFhirClient', () => {
     expect(calls[0]).toBe('http://test/api/fhir/Patient/1');
   });
 });
+
+describe('createFhirClient hedging', () => {
+  it('search with hedgeAfterMs sends a duplicate GET when the first stalls and uses the faster one', async () => {
+    vi.useFakeTimers();
+    try {
+      const signals: AbortSignal[] = [];
+      const fetchImpl = vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+        signals.push(init!.signal as AbortSignal);
+        // First call stalls forever; the duplicate answers.
+        return signals.length === 1
+          ? new Promise<Response>(() => {})
+          : Promise.resolve(json({ resourceType: 'Bundle', type: 'searchset', total: 1, entry: [{ resource: patient }] }));
+      }) as unknown as typeof fetch;
+      const client = createFhirClient({ fetch: fetchImpl });
+      const p = client.search<Patient>('Patient', { _count: '20' }, { hedgeAfterMs: 2000 });
+      await vi.advanceTimersByTimeAsync(2000);
+      const page = await p;
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      expect(page.resources.map((r) => r.id)).toEqual(['1']);
+      expect(signals[0]!.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('without hedgeAfterMs a stalled read is never duplicated', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchImpl = vi.fn(() => new Promise<Response>(() => {})) as unknown as typeof fetch;
+      const client = createFhirClient({ fetch: fetchImpl });
+      void client.read<Patient>('Patient', '1');
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

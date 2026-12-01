@@ -1,5 +1,6 @@
 import type { Bundle, FhirResource, Resource } from 'fhir/r4';
 import { toFhirError } from './errors';
+import { hedge } from './hedge';
 
 /** Thin typed FHIR R4 client over fetch (contracts/fhir-client.md). */
 
@@ -13,6 +14,8 @@ export interface SearchPage<T extends Resource> {
 
 type Params = Record<string, string | string[]>;
 type Opts = { signal?: AbortSignal };
+/** Reads only: start a duplicate request when the first has not answered after this many ms (hedge.ts). */
+type ReadOpts = Opts & { hedgeAfterMs?: number };
 
 const FHIR_JSON = 'application/fhir+json';
 
@@ -34,13 +37,20 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
   const baseUrl = (options.baseUrl ?? '/api/fhir').replace(/\/+$/, '');
   const fetchImpl: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init));
 
-  async function send(url: string, init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> } = {}) {
+  async function send(
+    url: string,
+    init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string>; hedgeAfterMs?: number } = {},
+  ) {
+    const { hedgeAfterMs, ...rest } = init;
     // HAPI reuses identical search results for up to 60 s; no-cache makes reads reflect recent writes.
-    const headers: Record<string, string> = { Accept: FHIR_JSON, 'Cache-Control': 'no-cache', ...init.headers };
-    if (init.body !== undefined) headers['Content-Type'] = FHIR_JSON;
+    const headers: Record<string, string> = { Accept: FHIR_JSON, 'Cache-Control': 'no-cache', ...rest.headers };
+    if (rest.body !== undefined) headers['Content-Type'] = FHIR_JSON;
+    const attempt = (signal?: AbortSignal | null) => fetchImpl(url, { ...rest, headers, signal });
+    // Never hedge writes: a duplicate POST/PUT/DELETE would be applied twice.
+    const canHedge = hedgeAfterMs !== undefined && (rest.method ?? 'GET') === 'GET';
     let response: Response;
     try {
-      response = await fetchImpl(url, { ...init, headers });
+      response = canHedge ? await hedge(attempt, hedgeAfterMs, rest.signal) : await attempt(rest.signal);
     } catch (error) {
       if (isAbort(error)) throw error;
       throw await toFhirError(error);
@@ -68,25 +78,25 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
   }
 
   return {
-    async read<T extends Resource>(type: T['resourceType'], id: string, opts: Opts = {}) {
-      const res = await send(`${baseUrl}/${type}/${encodeURIComponent(id)}`, { signal: opts.signal });
+    async read<T extends Resource>(type: T['resourceType'], id: string, opts: ReadOpts = {}) {
+      const res = await send(`${baseUrl}/${type}/${encodeURIComponent(id)}`, opts);
       return { resource: (await body<T>(res)) as T, etag: res.headers.get('ETag') ?? undefined };
     },
 
-    async search<T extends Resource>(type: T['resourceType'], params?: Params, opts: Opts = {}) {
-      const res = await send(`${baseUrl}/${type}${toQuery(params)}`, { signal: opts.signal });
+    async search<T extends Resource>(type: T['resourceType'], params?: Params, opts: ReadOpts = {}) {
+      const res = await send(`${baseUrl}/${type}${toQuery(params)}`, opts);
       return toPage<T>(await body<Bundle>(res));
     },
 
-    async nextPage<T extends Resource>(page: SearchPage<T>, opts: Opts = {}): Promise<SearchPage<T> | null> {
+    async nextPage<T extends Resource>(page: SearchPage<T>, opts: ReadOpts = {}): Promise<SearchPage<T> | null> {
       if (!page.nextUrl) return null;
-      const res = await send(page.nextUrl, { signal: opts.signal });
+      const res = await send(page.nextUrl, opts);
       return toPage<T>(await body<Bundle>(res));
     },
 
-    async prevPage<T extends Resource>(page: SearchPage<T>, opts: Opts = {}): Promise<SearchPage<T> | null> {
+    async prevPage<T extends Resource>(page: SearchPage<T>, opts: ReadOpts = {}): Promise<SearchPage<T> | null> {
       if (!page.prevUrl) return null;
-      const res = await send(page.prevUrl, { signal: opts.signal });
+      const res = await send(page.prevUrl, opts);
       return toPage<T>(await body<Bundle>(res));
     },
 
