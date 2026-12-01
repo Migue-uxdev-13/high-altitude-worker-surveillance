@@ -58,4 +58,6 @@
 | Historial y teclado | ✅ | Modal de peso (4 filas), Escape devuelve el foco al tile |
 | Vista a 375 px | ✅ | Iframe de 375 px: tiles en 2 columnas, secciones apiladas, sin scroll horizontal |
 
-Pendiente: repetir §3 y §5 del quickstart en el preview de Vercel (protegido; lo revisa el responsable).
+**Producción (2026-12-01, tras el merge del PR #7):** primera visita sin caché a un paciente Synthea en
+https://high-altitude-worker-surveillance.vercel.app: las tres secciones listas a los 2,2 s desde la navegación
+(incluye el arranque de la función), con los mismos datos que en localhost. El responsable revisó la ficha en localhost.
