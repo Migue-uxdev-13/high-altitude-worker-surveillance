@@ -121,7 +121,7 @@ la función que prueban, en el mismo `*.test.ts`, table-driven y con los bordes 
 - [X] T036 [P] Actualizar documentación: `docs/INFORMATION-ARCHITECTURE.md` §5.7 (pasos como rutas, sin preview de semáforo, guardado → detalle), `docs/design/screens/README.md` (observaciones de la Fase 4 resueltas: tachado descartado, menú por dato, texto del diálogo de evaluación, historial modal), `docs/PLAN.md` Fase 4 (casillas de aceptación), `docs/HANDOFF.md` (estado de la 005 y comportamientos medidos del spike 005)
 - [X] T037 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes` y `npm run build`, revisando el código de salida de cada uno; todo en verde
 - [X] T038 Validar el quickstart completo contra el servidor real en localhost (§1–§12, con un paciente de prueba que se elimina al final) y `npm run e2e:patients` (11/11); registrar los resultados por criterio de éxito (SC-001 a SC-009) en `specs/005-clinical-data-entry/checklists/verification.md`
-- [ ] T039 Push y PR con la descripción completa; pedir al responsable que revise el preview de Vercel; avisar explícitamente cuando el PR esté completo para el merge (acuerdo de trabajo, `docs/HANDOFF.md` §4)
+- [X] T039 Push y PR con la descripción completa; pedir al responsable que revise el preview de Vercel; avisar explícitamente cuando el PR esté completo para el merge (acuerdo de trabajo, `docs/HANDOFF.md` §4)
 
 ---
 
