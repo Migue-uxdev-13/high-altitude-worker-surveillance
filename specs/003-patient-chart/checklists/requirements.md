@@ -41,3 +41,21 @@
   por separado.
 - Lista para `/speckit-plan` (o `/speckit-clarify` si el responsable quiere revisar alguna de esas
   decisiones).
+
+## Verificación de la implementación (2026-11-30, localhost contra el servidor real)
+
+| Criterio | Resultado | Evidencia |
+|---|---|---|
+| SC-001 Cuatro partes, ninguna en blanco | ✅ | Paciente Synthea con datos y paciente creado en la app (8 × "Not recorded" + estados vacíos) |
+| SC-002 Encabezado < 2 s | ✅ | Lectura de Patient con duplicación a los 2 s (D23) |
+| SC-003 Una sección falla, las demás cargan, *Retry* la recupera | ✅ | Condition bloqueada: error + *Retry*; vitales y medicamentos visibles; *Retry* recupera en 1,6 s |
+| SC-004 Hallazgos sociales fuera de la lista principal | ✅ | 6–7 hallazgos en "Findings (n) · not diseases"; Prediabetes, Chronic pain y Chronic neck pain como enfermedades |
+| SC-005 Prescripción activa de Synthea con su origen | ✅ | 5 filas "Prescription (MedicationRequest)" |
+| SC-006 PA como `sist/diast mmHg` | ✅ | `138/99 mmHg`, `109/84 mmHg` desde los componentes |
+| SC-007 Reapertura < 1 s | ✅ | Secciones listas en 0,0–0,3 s desde caché |
+| SC-008 Encontrar SpO₂/PA en < 10 s | ✅ (equipo) | Primeros tiles de la grilla; pendiente de un usuario nuevo |
+| Aviso de lentitud a los 5 s | ✅ | Condition retrasada 7 s: "Still loading — FHIR searches can take up to 40 s." |
+| Historial y teclado | ✅ | Modal de peso (4 filas), Escape devuelve el foco al tile |
+| Vista a 375 px | ✅ | Iframe de 375 px: tiles en 2 columnas, secciones apiladas, sin scroll horizontal |
+
+Pendiente: repetir §3 y §5 del quickstart en el preview de Vercel (protegido; lo revisa el responsable).

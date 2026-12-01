@@ -1,6 +1,6 @@
 # Handoff: estado del proyecto y cómo continuar
 
-> **Fecha:** 2026-11-30 · **Último merge:** PR #5 (`002-patient-management`) en `main`.
+> **Fecha:** 2026-11-30 · **Último merge:** PR #8 (`fix/patient-list-latency`) en `main`; la spec 003 está en PR.
 > Es un traspaso para retomar en una sesión nueva. Las reglas y el mapa de documentos están en
 > [`CLAUDE.md`](../CLAUDE.md); aquí solo va el **estado**, lo **aprendido** y el **siguiente paso**.
 
@@ -19,7 +19,7 @@
 |---|---|---|
 | `001-foundations` | ✅ 38/38 | Proxy seguro, cliente FHIR, CI, catálogo de 43 códigos validados, spikes |
 | `002-patient-management` | ✅ 33/34 | Pendiente **T032**: revisar la vista a 375 px y la accesibilidad básica (el redimensionado automático de Chrome no funcionó) |
-| `003-patient-chart` | ⏭ siguiente | Semana 2 del challenge; con ella se cierra el **Hito A** |
+| `003-patient-chart` | 🔄 en PR | Ficha clínica: signos vitales con historial, condiciones y medicamentos. Cierra el **Hito A** al integrarse |
 
 ## 2. Siguiente paso: spec 003 (ficha del paciente)
 
@@ -91,6 +91,7 @@ Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-manageme
 
 ## 6. Para empezar la próxima sesión
 
-> Lee `CLAUDE.md` y `docs/HANDOFF.md`. Continúa con la spec `003-patient-chart` usando Spec Kit
-> (`/speckit-specify`), según `docs/PLAN.md` Fase 2 y las pantallas `PatientChart*.dc.html`.
-> Antes, revisa T032 de la 002 (vista a 375 px) si el responsable no lo hizo.
+> Lee `CLAUDE.md` y `docs/HANDOFF.md`. Si el PR de `003-patient-chart` está integrado, el Hito A
+> está completo: sigue con la Fase 3 de `docs/PLAN.md` (entrega del challenge: About, revisión de
+> estados transversales y despliegue verificado) antes de cualquier spec del Hito B (constitución I).
+> Para leer listas del servidor usa `searchByOffset` (`src/fhir/offsetSearch.ts`, PLAN D23).
