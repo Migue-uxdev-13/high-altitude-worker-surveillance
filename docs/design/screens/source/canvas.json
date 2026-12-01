@@ -102,6 +102,282 @@
 "h": 900,
 "title": "Home",
 "expand": "fill"
+},
+"Phase4Components.dc.html": {
+"x": 0,
+"y": 6400,
+"w": 1440,
+"h": 1800,
+"title": "Phase 4 components (sheet)",
+"expand": "fill"
+},
+"Stepper.dc.html": {
+"x": 1520,
+"y": 6400,
+"w": 1200,
+"h": 88,
+"title": "Stepper (component)"
+},
+"ChartHeader.dc.html": {
+"x": 2800,
+"y": 6400,
+"w": 1440,
+"h": 200,
+"title": "Chart header + tabs (component)"
+},
+"WizardFooter.dc.html": {
+"x": 4320,
+"y": 6400,
+"w": 1440,
+"h": 64,
+"title": "Wizard footer (component)"
+},
+"Toast.dc.html": {
+"x": 5840,
+"y": 6400,
+"w": 360,
+"h": 56,
+"title": "Toast (component)"
+},
+"NumberField.dc.html": {
+"x": 1520,
+"y": 6720,
+"w": 320,
+"h": 150,
+"title": "NumberInput with unit (component)"
+},
+"BPField.dc.html": {
+"x": 1920,
+"y": 6720,
+"w": 320,
+"h": 100,
+"title": "Blood pressure input (component)"
+},
+"CalcField.dc.html": {
+"x": 2320,
+"y": 6720,
+"w": 320,
+"h": 110,
+"title": "Calculated field (component)"
+},
+"ScoreSegment.dc.html": {
+"x": 2720,
+"y": 6720,
+"w": 520,
+"h": 64,
+"title": "Lake Louise 0–3 (component)"
+},
+"ResultSegment.dc.html": {
+"x": 3320,
+"y": 6720,
+"w": 420,
+"h": 64,
+"title": "Study result (component)"
+},
+"DateTimeField.dc.html": {
+"x": 3820,
+"y": 6720,
+"w": 320,
+"h": 100,
+"title": "Date and time (component)"
+},
+"TextareaField.dc.html": {
+"x": 4220,
+"y": 6720,
+"w": 480,
+"h": 150,
+"title": "Textarea with counter (component)"
+},
+"RadioGroupField.dc.html": {
+"x": 4780,
+"y": 6720,
+"w": 480,
+"h": 100,
+"title": "Radio group (component)"
+},
+"MedicationSelect.dc.html": {
+"x": 5340,
+"y": 6720,
+"w": 480,
+"h": 440,
+"title": "Grouped search select (component)"
+},
+"ChartOverviewEvaluations.dc.html": {
+"x": 0,
+"y": 8560,
+"w": 1440,
+"h": 1240,
+"title": "Patient chart · Overview with evaluations",
+"expand": "fill"
+},
+"VitalSignHistory.dc.html": {
+"x": 1520,
+"y": 8560,
+"w": 1440,
+"h": 900,
+"title": "Vital sign history",
+"expand": "fill"
+},
+"EvaluationsTab.dc.html": {
+"x": 3040,
+"y": 8560,
+"w": 1440,
+"h": 640,
+"title": "Evaluations tab",
+"expand": "fill"
+},
+"EvaluationsTabEmpty.dc.html": {
+"x": 4560,
+"y": 8560,
+"w": 1440,
+"h": 640,
+"title": "Evaluations tab · empty",
+"expand": "fill"
+},
+"EvaluationWizardType.dc.html": {
+"x": 0,
+"y": 10160,
+"w": 1440,
+"h": 760,
+"title": "Wizard · Type & date",
+"expand": "fill"
+},
+"EvaluationWizardTypeErrors.dc.html": {
+"x": 1520,
+"y": 10160,
+"w": 1440,
+"h": 860,
+"title": "Wizard · Type & date errors",
+"expand": "fill"
+},
+"EvaluationWizardVitals.dc.html": {
+"x": 3040,
+"y": 10160,
+"w": 1440,
+"h": 760,
+"title": "Wizard · Vital signs",
+"expand": "fill"
+},
+"EvaluationWizardVitalsError.dc.html": {
+"x": 4560,
+"y": 10160,
+"w": 1440,
+"h": 780,
+"title": "Wizard · Vital signs error",
+"expand": "fill"
+},
+"EvaluationWizardLab.dc.html": {
+"x": 6080,
+"y": 10160,
+"w": 1440,
+"h": 960,
+"title": "Wizard · Laboratory",
+"expand": "fill"
+},
+"EvaluationWizardLabValidation.dc.html": {
+"x": 7600,
+"y": 10160,
+"w": 1440,
+"h": 1040,
+"title": "Wizard · Laboratory validation",
+"expand": "fill"
+},
+"EvaluationWizardScores.dc.html": {
+"x": 0,
+"y": 11540,
+"w": 1440,
+"h": 1000,
+"title": "Wizard · Scores",
+"expand": "fill"
+},
+"EvaluationWizardStudies.dc.html": {
+"x": 1520,
+"y": 11540,
+"w": 1440,
+"h": 1000,
+"title": "Wizard · Studies",
+"expand": "fill"
+},
+"EvaluationWizardReview.dc.html": {
+"x": 3040,
+"y": 11540,
+"w": 1440,
+"h": 1100,
+"title": "Wizard · Review",
+"expand": "fill"
+},
+"EvaluationWizardReviewStates.dc.html": {
+"x": 4560,
+"y": 11540,
+"w": 1440,
+"h": 2900,
+"title": "Wizard · Review states",
+"expand": "fill"
+},
+"DiscardEvaluationDialog.dc.html": {
+"x": 6080,
+"y": 11540,
+"w": 720,
+"h": 440,
+"title": "Discard this evaluation? (dialog)"
+},
+"EvaluationDetail.dc.html": {
+"x": 0,
+"y": 14800,
+"w": 1440,
+"h": 980,
+"title": "Evaluation detail",
+"expand": "fill"
+},
+"EvaluationDetailStates.dc.html": {
+"x": 1520,
+"y": 14800,
+"w": 1440,
+"h": 720,
+"title": "Evaluation detail · group states",
+"expand": "fill"
+},
+"AddConditionDialog.dc.html": {
+"x": 3040,
+"y": 14800,
+"w": 720,
+"h": 820,
+"title": "Add condition (dialog)"
+},
+"AddConditionDuplicateDialog.dc.html": {
+"x": 3840,
+"y": 14800,
+"w": 720,
+"h": 900,
+"title": "Add condition · already active (dialog)"
+},
+"AddMedicationDialog.dc.html": {
+"x": 4640,
+"y": 14800,
+"w": 720,
+"h": 760,
+"title": "Add medication (dialog)"
+},
+"MarkEnteredInErrorDialog.dc.html": {
+"x": 5440,
+"y": 14800,
+"w": 720,
+"h": 720,
+"title": "Mark as entered in error (dialog)"
+},
+"MarkEvaluationEnteredInErrorDialog.dc.html": {
+"x": 6240,
+"y": 14800,
+"w": 720,
+"h": 760,
+"title": "Mark evaluation as entered in error (dialog)"
+},
+"MarkEnteredInErrorConflictDialog.dc.html": {
+"x": 7040,
+"y": 14800,
+"w": 720,
+"h": 780,
+"title": "Mark as entered in error · conflict (dialog)"
 }
 },
 "order": [
@@ -116,7 +392,44 @@
 "PatientChartArchived.dc.html",
 "ArchiveDialog.dc.html",
 "DeleteDialog.dc.html",
-"About.dc.html"
+"About.dc.html",
+"Phase4Components.dc.html",
+"Stepper.dc.html",
+"ChartHeader.dc.html",
+"WizardFooter.dc.html",
+"Toast.dc.html",
+"NumberField.dc.html",
+"BPField.dc.html",
+"CalcField.dc.html",
+"ScoreSegment.dc.html",
+"ResultSegment.dc.html",
+"DateTimeField.dc.html",
+"TextareaField.dc.html",
+"RadioGroupField.dc.html",
+"MedicationSelect.dc.html",
+"ChartOverviewEvaluations.dc.html",
+"VitalSignHistory.dc.html",
+"EvaluationsTab.dc.html",
+"EvaluationsTabEmpty.dc.html",
+"EvaluationWizardType.dc.html",
+"EvaluationWizardTypeErrors.dc.html",
+"EvaluationWizardVitals.dc.html",
+"EvaluationWizardVitalsError.dc.html",
+"EvaluationWizardLab.dc.html",
+"EvaluationWizardLabValidation.dc.html",
+"EvaluationWizardScores.dc.html",
+"EvaluationWizardStudies.dc.html",
+"EvaluationWizardReview.dc.html",
+"EvaluationWizardReviewStates.dc.html",
+"DiscardEvaluationDialog.dc.html",
+"EvaluationDetail.dc.html",
+"EvaluationDetailStates.dc.html",
+"AddConditionDialog.dc.html",
+"AddConditionDuplicateDialog.dc.html",
+"AddMedicationDialog.dc.html",
+"MarkEnteredInErrorDialog.dc.html",
+"MarkEvaluationEnteredInErrorDialog.dc.html",
+"MarkEnteredInErrorConflictDialog.dc.html"
 ],
 "notes": {
 "t_components": {
@@ -153,6 +466,56 @@
 "text": "Phase 1 · Archive, delete · Phase 3 · About",
 "kind": "title1",
 "maxW": 3040
+},
+"t_p4": {
+"x": 0,
+"y": 5900,
+"text": "Phase 4 · Clinical data entry",
+"kind": "title1",
+"maxW": 6200,
+"size": "xxl"
+},
+"t_p4_comp": {
+"x": 0,
+"y": 6140,
+"text": "Phase 4 · Components",
+"kind": "title1",
+"maxW": 6200
+},
+"t_p4_chart": {
+"x": 0,
+"y": 8300,
+"text": "Phase 4 · Chart and evaluations",
+"kind": "title1",
+"maxW": 6000
+},
+"t_p4_wiz": {
+"x": 0,
+"y": 9900,
+"text": "Phase 4 · New evaluation wizard",
+"kind": "title1",
+"maxW": 9040
+},
+"t_p4_det": {
+"x": 0,
+"y": 14540,
+"text": "Phase 4 · Evaluation detail and dialogs",
+"kind": "title1",
+"maxW": 7760
+},
+"n_p4_archived": {
+"x": 6080,
+"y": 8560,
+"w": 360,
+"text": "Archived patient: the chart hides New evaluation, Add condition, Add medication and every Mark … as entered in error action. Restore is the only write action (same rule as Phase 1).",
+"fill": "orange"
+},
+"n_p4_cond": {
+"x": 6880,
+"y": 11540,
+"w": 360,
+"text": "Add condition: the closed list hides Pregnancy when the patient is male, so it does not appear for Rodrigo. Mark as entered in error applies to every condition and to reported medications, never to prescriptions (MedicationRequest).",
+"fill": "orange"
 }
 },
 "designSystems": [

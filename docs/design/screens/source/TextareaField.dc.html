@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Textarea with counter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-field" data-state="normal">
+<div class="p4-label" style="justify-content: space-between;"><label for="{{ id }}">{{ label }}</label><span class="p4-counter" aria-live="polite">{{ count }}</span></div>
+<textarea class="p4-textarea" id="{{ id }}" rows="{{ rows }}" maxlength="{{ max }}" placeholder="{{ placeholder }}" aria-describedby="{{ id }}-h" value="{{ value }}" onChange="{{ noop }}"></textarea>
+<sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}"><div class="p4-msg p4-msg-review" id="{{ id }}-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg><span>{{ note }}</span></div></sc-if>
+<sc-if value="{{ isMuted }}" hint-placeholder-val="{{ true }}"><div class="p4-desc" id="{{ id }}-h">{{ note }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "Conclusion"}, "value": {"editor": "text", "default": "Sinus rhythm, no abnormalities."}, "max": {"editor": "int", "default": 500}, "note": {"editor": "text", "default": "Recommended when the result is abnormal."}, "noteTone": {"editor": "enum", "options": ["muted", "review"], "default": "muted"}, "rows": {"editor": "int", "default": 3}, "placeholder": {"editor": "text", "default": ""}, "fieldId": {"editor": null}, "$preview": {"width": 480, "height": 150}}'>
+class Component extends DCLogic {
+renderVals() {
+const label = this.props.label ?? 'Conclusion';
+const value = this.props.value ?? '';
+const max = Number(this.props.max ?? 500);
+const tone = this.props.noteTone ?? 'muted';
+const note = this.props.note ?? '';
+return { label, value, max, rows: Number(this.props.rows ?? 3), placeholder: this.props.placeholder ?? '', id: this.props.fieldId ?? ('ta-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-')),
+count: value.length + ' / ' + max, note, isReview: tone === 'review' && !!note, isMuted: tone !== 'review' && !!note, noop: () => {} };
+}
+}
+</script>
+</body>
+</html>

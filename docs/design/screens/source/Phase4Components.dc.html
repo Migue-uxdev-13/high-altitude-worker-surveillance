@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phase 4 components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;"><main style="max-width: 1320px; margin: 0 auto; padding: 32px; box-sizing: border-box;"><div style="display: flex; flex-direction: column; gap: 4px;"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600;">Phase 4 components</h1><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Defined once on this canvas and reused in every Phase 4 screen. Built from HAWS tokens.</p></div>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">1 · Stepper</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Six steps, each a link. Current: filled petrol. Completed: check. Has data: tinted number and value count. No data: outline. Error: red outline, alert icon and issue count. Below 768 px it collapses to “Step 2 of 6”.</p></div>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;"><dc-import name="Stepper" states="done|current|data|empty|error|empty" captions="Completed|Editing|7 values|No data|1 issue|Check and save" hint-size="100%,56px"></dc-import></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">2 · NumberInput with unit</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Fixed unit as a suffix. Errors block saving. An unusual value asks for confirmation and is kept as “confirmed unusual value”.</p></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: start;"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Normal</span><dc-import name="NumberField" label="Hemoglobin" value="17.2" unit="g/dL" field-id="k1" hint-size="100%,58px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Error</span><dc-import name="NumberField" label="Glucose" value="0" unit="mg/dL" state="error" message="Not a valid value. Must be greater than 0 mg/dL." field-id="k2" hint-size="100%,78px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Unusual value</span><dc-import name="NumberField" label="Hemoglobin" value="26" unit="g/dL" state="unusual" message="Unusual value (plausible range 3–25 g/dL)." field-id="k3" hint-size="100%,124px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Confirmed</span><dc-import name="NumberField" label="Hemoglobin" value="26" unit="g/dL" state="confirmed" message="Unusual value (plausible range 3–25 g/dL)." field-id="k4" hint-size="100%,124px"></dc-import></div></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">3 · Blood pressure · 4 · Calculated field</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Systolic and diastolic share one mmHg suffix; one without the other is an error. BMI is read-only with “calculated”; Override makes it editable and shows Recalculate.</p></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: start;"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Blood pressure</span><dc-import name="BPField" sys="128" dia="82" hint-size="100%,58px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Blood pressure · error</span><dc-import name="BPField" sys="128" dia="" state="error" message="Enter the diastolic value too, or clear both." hint-size="100%,80px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">BMI · calculated</span><dc-import name="CalcField" value="26.1" hint-size="100%,82px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">BMI · overridden</span><dc-import name="CalcField" value="25.8" calc-value="26.1" overridden="true" hint-size="100%,82px"></dc-import></div></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">5 · Lake Louise 0–3 · 6 · Study result</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Segmented radios: arrow keys move between options. The selected level is described under the symptom.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start;"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Symptom</span><dc-import name="ScoreSegment" label="Headache" value="1" desc="1 · Mild headache" group="k-ll" hint-size="100%,58px"></dc-import><dc-import name="ScoreSegment" label="Functional score (optional)" value="" desc="Not answered · Not added to the total" group="k-ll2" hint-size="100%,58px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Result</span><dc-import name="ResultSegment" value="normal" group="k-r1" hint-size="100%,58px"></dc-import><dc-import name="ResultSegment" value="" group="k-r2" label="Result · not answered" hint-size="100%,58px"></dc-import></div></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">7 · Grouped search select · 8 · Date, textarea, radios</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">The medication list opens as a floating listbox with class groups.</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start;"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Medication</span><div style="height: 420px;"><dc-import name="MedicationSelect" open="true" hint-size="100%,58px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Date and time</span><dc-import name="DateTimeField" value="1 Dec 2026, 09:40" hint-size="100%,78px"></dc-import><dc-import name="DateTimeField" label="Date" value="3 Dec 2026" date-only="true" error="Cannot be in the future." field-id="k-dt2" hint-size="100%,78px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><span class="p4-overline">Textarea and radios</span><dc-import name="TextareaField" value="Sinus rhythm, no abnormalities." hint-size="100%,140px"></dc-import><dc-import name="RadioGroupField" value="Wrong value" dir="column" group="k-rg" hint-size="100%,170px"></dc-import></div></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Toasts</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Bottom right, shadow-xl, one at a time.</p></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: start;"><dc-import name="Toast" text="Evaluation saved" hint-size="100%,56px"></dc-import>
+<dc-import name="Toast" text="Condition added" hint-size="100%,56px"></dc-import>
+<dc-import name="Toast" text="Medication added" hint-size="100%,56px"></dc-import>
+<dc-import name="Toast" text="Marked as entered in error" hint-size="100%,56px"></dc-import></div>
+</section></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1800}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

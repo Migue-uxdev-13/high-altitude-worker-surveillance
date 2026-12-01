@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Date and time input</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-field" data-state="{{ st }}">
+<label class="p4-label" for="{{ id }}"><span>{{ label }}<sc-if value="{{ req }}" hint-placeholder-val="{{ false }}"><span class="p4-req" aria-hidden="true">*</span></sc-if></span></label>
+<div class="p4-box"><input id="{{ id }}" value="{{ value }}" placeholder="{{ placeholder }}" aria-invalid="{{ invalid }}" aria-describedby="{{ id }}-h" onChange="{{ noop }}"><span class="p4-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"></path><path d="M4 10h16"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg></span></div>
+<sc-if value="{{ isErr }}" hint-placeholder-val="{{ false }}"><div class="p4-msg p4-msg-error" id="{{ id }}-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg><span>{{ error }}</span></div></sc-if>
+<sc-if value="{{ showHint }}" hint-placeholder-val="{{ true }}"><div class="p4-desc" id="{{ id }}-h">{{ hint }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "Date and time"}, "value": {"editor": "text", "default": "1 Dec 2026, 09:40"}, "hint": {"editor": "text", "default": "Cannot be in the future."}, "error": {"editor": "text", "default": ""}, "required": {"editor": "boolean", "default": true}, "dateOnly": {"editor": "boolean", "default": false}, "fieldId": {"editor": null}, "$preview": {"width": 320, "height": 100}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = (v) => v === true || v === 'true';
+const label = this.props.label ?? 'Date and time';
+const err = this.props.error ?? '';
+const dateOnly = t(this.props.dateOnly);
+return { label, id: this.props.fieldId ?? ('dt-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-')), value: this.props.value ?? '', req: t(this.props.required),
+st: err ? 'error' : 'normal', isErr: !!err, error: err, invalid: err ? 'true' : 'false', hint: this.props.hint ?? '', showHint: !err && !!(this.props.hint ?? ''),
+placeholder: dateOnly ? 'DD MMM YYYY' : 'DD MMM YYYY, HH:MM', noop: () => {} };
+}
+}
+</script>
+</body>
+</html>

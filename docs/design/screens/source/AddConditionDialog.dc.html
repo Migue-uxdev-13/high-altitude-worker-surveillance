@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add condition</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="haws-overlay" style="width: 720px; height: 820px; box-sizing: border-box; align-items: center; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text);">
+<div class="haws-modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="max-width: 520px;">
+<div class="haws-modal-head">
+<h2 class="haws-modal-title" id="dlg-title">Add condition</h2>
+<button class="haws-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+</div>
+<div class="haws-modal-body">
+<div class="p4-field"><label class="p4-label" for="cond"><span>Condition<span class="p4-req" aria-hidden="true">*</span></span></label><select class="p4-select" id="cond" onChange="{{ noop }}"><option value="">Select a condition</option><option>Hypertension</option><option>Diabetes mellitus</option><option selected>Sleep apnea</option><option>Heart failure</option><option>Cardiac arrhythmia</option><option>Epilepsy</option><option>HAPE</option><option>HACE</option><option>Anemia</option><option>Polycythemia</option><option>Obesity</option></select></div>
+
+<dc-import name="RadioGroupField" label="Clinical status" options="Active|Recurrence|Remission|Resolved" value="Active" required="true" group="cs" hint-size="100%,58px"></dc-import>
+<dc-import name="RadioGroupField" label="Verification status" options="Confirmed|Provisional|Unconfirmed" value="Confirmed" required="true" group="vs" hint-size="100%,58px"></dc-import>
+<dc-import name="DateTimeField" label="Onset date" value="" date-only="true" hint="Optional. Cannot be in the future." field-id="onset" hint-size="100%,78px"></dc-import>
+<dc-import name="TextareaField" label="Note" value="" max="500" rows="3" note="Optional." field-id="cond-note" hint-size="100%,140px"></dc-import>
+</div>
+<div class="haws-modal-foot">
+<x-import component-from-global-scope="HAWS.Button" variant="default">Cancel</x-import>
+<x-import component-from-global-scope="HAWS.Button" variant="filled">Add condition</x-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 720, "height": 820}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

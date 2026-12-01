@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wizard footer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-footer" style="font-family: var(--font-sans); width: 100%;">
+<div class="p4-footer-in">
+<a href="DiscardEvaluationDialog.dc.html" class="haws-btn haws-btn-default" aria-disabled="{{ savingStr }}">Cancel</a>
+<span style="flex: 1;"></span>
+<sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted);"><span class="haws-spinner" aria-hidden="true"></span>Saving can take up to 40 s. Keep this page open.</span></sc-if>
+<sc-if value="{{ hasBack }}" hint-placeholder-val="{{ true }}"><a href="{{ back }}" class="haws-btn haws-btn-default" aria-disabled="{{ savingStr }}">Back</a></sc-if>
+<sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}"><a href="{{ next }}" class="haws-btn haws-btn-filled">Next<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg></a></sc-if>
+<sc-if value="{{ last }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><button type="button" class="haws-btn haws-btn-filled" disabled title="Saving the evaluation"><span class="haws-spinner" aria-hidden="true" style="border-color: rgba(255,255,255,.4); border-top-color: var(--on-primary);"></span>Saving…</button></sc-if>
+<sc-if value="{{ canSave }}" hint-placeholder-val="{{ true }}"><a href="EvaluationDetail.dc.html" class="haws-btn haws-btn-filled">Save evaluation</a></sc-if>
+<sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}"><span title="{{ blockedReason }}" tabindex="0" style="display: inline-flex; border-radius: var(--radius-sm);"><button type="button" class="haws-btn haws-btn-filled" disabled aria-describedby="save-why">Save evaluation</button></span><span id="save-why" style="position: absolute; left: -9999px;">{{ blockedReason }}</span></sc-if>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"back": {"editor": "text", "default": "EvaluationWizardType.dc.html"}, "next": {"editor": "text", "default": "EvaluationWizardLab.dc.html"}, "last": {"editor": "boolean", "default": false}, "saving": {"editor": "boolean", "default": false}, "blockedReason": {"editor": "text", "default": ""}, "$preview": {"width": 1440, "height": 64}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = (v) => v === true || v === 'true';
+const last = t(this.props.last), saving = t(this.props.saving), blocked = !!(this.props.blockedReason ?? '');
+const back = this.props.back ?? '';
+return { last, notLast: !last, saving, savingStr: saving ? 'true' : 'false', back, hasBack: !!back, next: this.props.next ?? '#',
+canSave: last && !saving && !blocked, blocked: last && !saving && blocked, blockedReason: this.props.blockedReason ?? '' };
+}
+}
+</script>
+</body>
+</html>

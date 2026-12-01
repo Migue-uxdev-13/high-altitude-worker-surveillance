@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stepper</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<nav aria-label="Evaluation steps" style="width: 100%; font-family: var(--font-sans); color: var(--text);">
+<ol class="p4-steps">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="6">
+<li class="p4-step" data-s="{{ it.s }}">
+<a class="p4-step-link" href="{{ it.href }}" aria-current="{{ it.aria }}" aria-label="{{ it.sr }}">
+<span class="p4-dot"><sc-if value="{{ it.isDone }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ it.isErr }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg></sc-if><sc-if value="{{ it.isNum }}" hint-placeholder-val="{{ true }}">{{ it.n }}</sc-if></span>
+<span class="p4-step-text"><span class="p4-step-label">{{ it.label }}</span><span class="p4-step-cap">{{ it.cap }}</span></span>
+</a>
+</li>
+</sc-for>
+</ol>
+<div class="p4-steps-compact">
+<span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">{{ compactText }}</span>
+<span style="font-size: 15px; line-height: 22px; font-weight: 600;">{{ compactLabel }}</span>
+<div style="display: flex; gap: 4px;" aria-hidden="true">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="6"><span style="flex: 1; height: 4px; border-radius: 2px; background: {{ it.bar }};"></span></sc-for>
+</div>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"states": {"editor": "text", "default": "done|current|data|empty|error|empty"}, "captions": {"editor": "text", "default": "Completed|Editing|2 values|No data|1 issue|Check and save"}, "$preview": {"width": 1200, "height": 88}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = ['Type & date', 'Vital signs', 'Laboratory', 'Scores', 'Studies', 'Review'];
+const H = ['EvaluationWizardType.dc.html', 'EvaluationWizardVitals.dc.html', 'EvaluationWizardLab.dc.html', 'EvaluationWizardScores.dc.html', 'EvaluationWizardStudies.dc.html', 'EvaluationWizardReview.dc.html'];
+const N = { current: 'current step', done: 'completed', data: 'has data', empty: 'no data', error: 'has errors' };
+const B = { current: 'var(--primary)', done: 'var(--primary)', data: 'var(--petrol-2)', empty: 'var(--border-control)', error: 'var(--unfit-border)' };
+const s = (this.props.states ?? 'current|empty|empty|empty|empty|empty').split('|');
+const c = (this.props.captions ?? 'Required|No data|No data|No data|No data|Check and save').split('|');
+const items = L.map((l, i) => { const st = s[i] || 'empty'; return { label: l, href: H[i], n: i + 1, s: st, cap: c[i] || '', isDone: st === 'done', isErr: st === 'error', isNum: st !== 'done' && st !== 'error', aria: st === 'current' ? 'step' : 'false', sr: 'Step ' + (i + 1) + ', ' + l + ', ' + N[st] + (c[i] ? ', ' + c[i] : ''), bar: B[st] }; });
+const idx = Math.max(0, s.indexOf('current'));
+return { items, compactText: 'Step ' + (idx + 1) + ' of 6', compactLabel: L[idx] };
+}
+}
+</script>
+</body>
+</html>

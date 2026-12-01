@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evaluation detail · group states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / <a href="ChartOverviewEvaluations.dc.html">Rodrigo Andrés Muñoz Pérez</a> / <a href="EvaluationsTab.dc.html">Evaluations</a> / Periodic occupational</nav>
+<header class="haws-card" style="padding: 16px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-start;">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+<span class="p4-overline">Evaluation</span>
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">Periodic occupational</h1>
+<div class="haws-ph-meta" style="margin-top: 0;"><span class="haws-num">1 Dec 2026, 09:40</span><span>Dr. Paula Vergara</span><span>Rodrigo Andrés Muñoz Pérez · RUT <b class="haws-mono">12.345.678-5</b></span><span>Encounter <span class="haws-mono" style="font-size: 12px;">enc-7f3a91c2</span></span></div>
+</div>
+<a href="MarkEvaluationEnteredInErrorDialog.dc.html" class="haws-btn haws-btn-danger-outline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path><path d="M5.7 5.7l12.6 12.6"></path></svg>Mark evaluation as entered in error</a>
+</header>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;"><x-import component-from-global-scope="HAWS.SectionCard" title="Vital signs" state="loading"></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Laboratory" state="loading" slow="{{ yes }}"></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Scores" state="empty" empty-text="No scores recorded in this evaluation."></x-import>
+<x-import component-from-global-scope="HAWS.SectionCard" title="Studies" state="error" error-title="Could not load studies" error-text="The FHIR server did not respond after 40 s. Other groups are not affected."></x-import></div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 720}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart · Evaluations</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / Rodrigo Andrés Muñoz Pérez</nav>
+<dc-import name="ChartHeader" tab="evaluations" hint-size="100%,170px"></dc-import>
+<section aria-labelledby="ev-title" style="display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: baseline;"><h2 id="ev-title" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Evaluations</h2><span style="font-size: 13px; color: var(--text-muted);">2 evaluations · newest first</span></div>
+<div class="haws-table-wrap"><table class="haws-table"><caption style="position: absolute; left: -9999px;">Evaluations, newest first</caption>
+<thead><tr><th scope="col">Date and time</th><th scope="col">Evaluation type</th><th scope="col">Professional</th><th scope="col"><span style="position: absolute; left: -9999px;">Open</span></th></tr></thead>
+<tbody><tr tabindex="0"><td class="haws-num">1 Dec 2026, 09:40</td><td><a href="EvaluationDetail.dc.html" class="haws-cell-primary" style="text-decoration: none;">Periodic occupational</a></td><td>Dr. Paula Vergara</td><td style="width: 40px; color: var(--text-muted);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg></td></tr>
+<tr tabindex="0"><td class="haws-num">14 Oct 2026, 08:15</td><td><a href="EvaluationDetail.dc.html" class="haws-cell-primary" style="text-decoration: none;">Acclimatization · 24 h</a></td><td>Enf. Daniela Soto</td><td style="width: 40px; color: var(--text-muted);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg></td></tr></tbody></table></div>
+</section>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 640}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>
