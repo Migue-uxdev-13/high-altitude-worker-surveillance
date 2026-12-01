@@ -228,3 +228,11 @@ export function summarizeVitals(latest: LatestVitals, today: Date = new Date()):
     }
   });
 }
+
+/** History of one measure: counted readings, newest first (blood pressure from its panels). */
+export function historyReadings(observations: Observation[], key: VitalKey): VitalReading[] {
+  return observations
+    .map((o) => vitalReadingFrom(o, key))
+    .filter((r): r is VitalReading => r !== null)
+    .sort((a, b) => time(b.date) - time(a.date));
+}

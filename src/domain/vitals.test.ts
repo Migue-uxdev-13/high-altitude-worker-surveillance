@@ -5,6 +5,7 @@ import {
   bmiSummary,
   displayUnit,
   formatVitalValue,
+  historyReadings,
   isOlderThanMonths,
   latestBloodPressure,
   summarizeVitals,
@@ -186,5 +187,22 @@ describe('displayUnit', () => {
     [undefined, undefined],
   ])('%s → %s', (ucum, expected) => {
     expect(displayUnit(ucum)).toBe(expected);
+  });
+});
+
+describe('historyReadings', () => {
+  it('lists the fixture weights newest first, with their source ids', () => {
+    const weights = observations.filter((o) => o.code.coding?.some((c) => c.code === '29463-7'));
+    const history = historyReadings([...weights].reverse(), 'body-weight');
+    expect(history).toHaveLength(weights.length);
+    expect(history[0]!.value).toBe(77.4);
+    for (let i = 1; i < history.length; i++) expect(history[i - 1]!.date >= history[i]!.date).toBe(true);
+  });
+
+  it('reads blood pressure panels and drops readings that do not count', () => {
+    const panels = observations.filter((o) => o.code.coding?.some((c) => c.code === '85354-9'));
+    const history = historyReadings([...panels, obs('85354-9', undefined, '2027-01-01', { status: 'entered-in-error' })], 'blood-pressure');
+    expect(history).toHaveLength(panels.length);
+    expect(formatVitalValue(history[0]!)).toBe('138/99');
   });
 });

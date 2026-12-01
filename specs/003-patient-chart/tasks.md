@@ -74,10 +74,10 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 
 **Independent Test**: seleccionar el tile *Weight* → modal con filas fecha/valor; Escape devuelve el foco al tile.
 
-- [ ] T012 [P] [US2] Agregar a `src/domain/vitals.ts` `historyReadings(observations, key)`: `VitalReading[]` ordenadas por `VitalReading.date` descendente ([data-model.md](./data-model.md)), PA desde el panel; tests en `src/domain/vitals.test.ts`
-- [ ] T013 [US2] Agregar `useVitalHistory(patientId, key)` en `src/features/chart/api.ts`: `useInfiniteQuery` con `searchByOffset` en páginas de 10 (`offsets` = 10 posiciones siguientes, `_sort=-date`), habilitado solo con el modal abierto, `getNextPageParam` mientras queden filas (research R4; depende de T002, T005, T012)
-- [ ] T014 [US2] Crear `src/features/chart/VitalHistoryModal.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §VitalHistoryModal: título "`{label}` history", `Select` de medida, tabla Date · Value, estados de carga/vacío ("No `{label}` measurements recorded.")/error con **Retry**, "Show older measurements" (depende de T013)
-- [ ] T015 [US2] Conectar en `src/features/chart/VitalSignsSection.tsx`: clic o Enter en un tile abre el modal con esa medida; acción *View history* (`subtle`) en el encabezado abre el modal en SpO₂; el foco vuelve al elemento que lo abrió (FR-019)
+- [X] T012 [P] [US2] Agregar a `src/domain/vitals.ts` `historyReadings(observations, key)`: `VitalReading[]` ordenadas por `VitalReading.date` descendente ([data-model.md](./data-model.md)), PA desde el panel; tests en `src/domain/vitals.test.ts`
+- [X] T013 [US2] Agregar `useVitalHistory(patientId, key)` en `src/features/chart/api.ts`: `useInfiniteQuery` con `searchByOffset` en páginas de 10 (`offsets` = 10 posiciones siguientes, `_sort=-date`), habilitado solo con el modal abierto, `getNextPageParam` mientras queden filas (research R4; depende de T002, T005, T012)
+- [X] T014 [US2] Crear `src/features/chart/VitalHistoryModal.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §VitalHistoryModal: título "`{label}` history", `Select` de medida, tabla Date · Value, estados de carga/vacío ("No `{label}` measurements recorded.")/error con **Retry**, "Show older measurements" (depende de T013)
+- [X] T015 [US2] Conectar en `src/features/chart/VitalSignsSection.tsx`: clic o Enter en un tile abre el modal con esa medida; acción *View history* (`subtle`) en el encabezado abre el modal en SpO₂; el foco vuelve al elemento que lo abrió (FR-019)
 
 **Checkpoint**: US1 + US2 funcionales.
 
