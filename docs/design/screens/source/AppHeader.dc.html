@@ -31,6 +31,12 @@ body{margin:0}
 <sc-if value="{{ offPatients }}" hint-placeholder-val="{{ false }}">
 <a href="Main.dc.html" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent;">Patients</a>
 </sc-if>
+<sc-if value="{{ onWorksites }}" hint-placeholder-val="{{ false }}">
+<a href="Worksites.dc.html" aria-current="page" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; border-bottom: 2px solid var(--primary);">Worksites</a>
+</sc-if>
+<sc-if value="{{ offWorksites }}" hint-placeholder-val="{{ true }}">
+<a href="Worksites.dc.html" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent;">Worksites</a>
+</sc-if>
 <sc-if value="{{ onAbout }}" hint-placeholder-val="{{ false }}">
 <a href="About.dc.html" aria-current="page" style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; border-bottom: 2px solid var(--primary);">About</a>
 </sc-if>
@@ -42,11 +48,11 @@ body{margin:0}
 </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","patients","about"],"default":"patients"},"$preview":{"width":1440,"height":56}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","patients","worksites","about"],"default":"patients"},"$preview":{"width":1440,"height":56}}'>
 class Component extends DCLogic {
 renderVals() {
 const a = this.props.active ?? 'patients';
-return { onHome: a === 'home', offHome: a !== 'home', onPatients: a === 'patients', offPatients: a !== 'patients', onAbout: a === 'about', offAbout: a !== 'about' };
+return { onHome: a === 'home', offHome: a !== 'home', onPatients: a === 'patients', offPatients: a !== 'patients', onWorksites: a === 'worksites', offWorksites: a !== 'worksites', onAbout: a === 'about', offAbout: a !== 'about' };
 }
 }
 </script>

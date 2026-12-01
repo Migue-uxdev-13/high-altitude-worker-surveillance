@@ -2,7 +2,9 @@
 
 > **Estado:** v1, generadas con Claude Design el 2026-11-30 a partir de `docs/DESIGN-SYSTEM.md`.
 > *Home* y el header con *Home* se agregaron el 2026-12-01. Las pantallas de la **Fase 4 · spec 005**
-> (registro de datos clínicos) se agregaron el 2026-12-01 y usan además `haws-p4.css`.
+> (registro de datos clínicos) se agregaron el 2026-12-01 y usan además `haws-p4.css`. Las de la
+> **Fase 5 · spec 006** (exposición ocupacional e inscripción) se agregaron el 2026-12-01, junto con
+> la puesta al día de *Review* y *Scores* de la Fase 4 a lo implementado.
 > **Previews en vivo:** canvas "HAWS · Hito A screens"
 > <https://claude.ai/code/artifact/5289ce78-1a78-467e-97f1-45307209c7d1>.
 > **Fuentes:** `source/` guarda una copia exacta de cada artboard (`*.dc.html`), el índice del
@@ -22,8 +24,8 @@ spec las traduce a componentes React + Mantine según `docs/design/components/` 
 
 | Pantalla | Archivo | Fase / spec | Estado que muestra |
 | --- | --- | --- | --- |
-| Header de la app (componente) | `AppHeader.dc.html` | Fase 0–1 | Navegación Home · Patients · About, activo marcado (DS38) |
-| Home | `Home.dc.html` | Pantalla de inicio (sin spec aún) | Saludo, accesos a Patients, New patient y About, *Recently opened* y panel *Signed in as* |
+| Header de la app (componente) | `AppHeader.dc.html` | Fase 0–1 · Fase 5 | Navegación Home · Patients · Worksites · About, activo marcado (DS57) |
+| Home | `Home.dc.html` | Pantalla de inicio · Fase 5 | Saludo, accesos a Patients, New patient, Worksites y About, *Recently opened* y panel *Signed in as* |
 | Lista de pacientes | `Main.dc.html` | Fase 1 · spec 002 | 10 pacientes, búsqueda, *Show archived*, paginación |
 | Lista · sin resultados | `PatientsSearch.dc.html` | Fase 1 · spec 002 | Sin resultados, buscando (lento) y error con *Retry* |
 | Nuevo paciente | `NewPatient.dc.html` | Fase 1 · spec 002 | Formulario con errores de validación |
@@ -76,6 +78,36 @@ spec las traduce a componentes React + Mantine según `docs/design/components/` 
 | Anular un dato (diálogo) | `MarkEnteredInErrorDialog.dc.html` | Dato nombrado, motivo obligatorio, aviso de que queda en el historial |
 | Anular la evaluación (diálogo) | `MarkEvaluationEnteredInErrorDialog.dc.html` | "This evaluation and its 14 records will be marked", todo o nada |
 | Anular · conflicto (diálogo) | `MarkEnteredInErrorConflictDialog.dc.html` | "Someone else changed this record" con *Reload* |
+| Asistente · Scores sin datos para Framingham | `EvaluationWizardScoresMissing.dc.html` | "To suggest a value, the app needs: …" con el paso donde falta cada dato |
+
+`EvaluationWizardReview`, `EvaluationWizardReviewStates` y `EvaluationWizardScores` se actualizaron el
+2026-12-01 a lo implementado en la spec 005 (tiles compactos, *Smoking status*, Framingham sugerido).
+
+### Fase 5 · spec 006 (exposición ocupacional e inscripción)
+
+| Pantalla | Archivo | Estado que muestra |
+| --- | --- | --- |
+| Encabezado de ficha (componente, actualizado) | `ChartHeader.dc.html` | Variantes: no inscrito, *Enroll* deshabilitado, inscrito en Cerro Alto y en Cumbre Andina (extrema) |
+| Select de faena (componente) | `WorksiteSelect.dc.html` | Cada opción con altitud y mandante; la faena extrema marcada |
+| Toast (componente, actualizado) | `Toast.dc.html` | Agrega "Enrolled in surveillance", "Worksite changed", "Exposure ended" |
+| Ficha · no inscrito | `ChartNotEnrolled.dc.html` | Sección *Occupational exposure* con *Enroll in surveillance* e historial con una asignación terminada |
+| Ficha · inscrito | `ChartEnrolled.dc.html` | Asignación vigente, *Change worksite* · *End exposure*, historial, toast |
+| Ficha · inscrito en altitud extrema | `ChartEnrolledExtreme.dc.html` | Alerta SEREMI en la sección, badge *Extreme altitude*, historial de 3 asignaciones |
+| Sección · estados | `ExposureSectionStates.dc.html` | *Enroll* deshabilitado (menor, sin fecha de nacimiento), vacío, cargando lento, error, más de una asignación abierta |
+| Inscribir (diálogo) | `EnrollDialog.dc.html` | Faena → empleador → turno → tipo de exposición → cargo → inicio |
+| Inscribir · sin RUT | `EnrollDialogNoRut.dc.html` | Campo RUT primero, "Required to enroll. Saved to the patient record." |
+| Inscribir · altitud extrema | `EnrollDialogExtreme.dc.html` | Alerta "Verify SEREMI authorization (MINSAL responsibility)", no bloquea |
+| Inscribir · errores | `EnrollDialogErrors.dc.html` | RUT de otro paciente (con *Open chart*) y menor de 18 en la fecha de inicio |
+| Inscribir · conflicto | `EnrollDialogConflict.dc.html` | "Someone else changed this patient" con *Reload*, conserva lo ingresado |
+| Cambiar de faena (diálogo) | `ChangeWorksiteDialog.dc.html` | Asignación actual resumida, campos nuevos y *Change date* |
+| Cambiar de faena · error | `ChangeWorksiteDialogError.dc.html` | Fecha anterior al inicio de la asignación vigente |
+| Terminar exposición (diálogo) | `EndExposureDialog.dc.html` | *End date* y confirmación, botón `danger-outline` |
+| Lista · columna Surveillance | `PatientsSurveillance.dc.html` | Faena y altitud, marca extrema, "Not enrolled", dos celdas cargando |
+| Lista · Surveillance no disponible | `PatientsSurveillanceError.dc.html` | Una alerta sobre la tabla con *Retry* y "Unavailable" por celda |
+| Worksites | `Worksites.dc.html` | 4 faenas con altitud, mandante e inscritos (conteos cargando por su cuenta) |
+| Worksites · vacío | `WorksitesEmpty.dc.html` | "No worksites loaded yet." |
+| Detalle de faena | `WorksiteDetail.dc.html` | Datos, coordenadas en texto y 3 inscritos con enlace a la ficha |
+| Detalle de faena · sin inscritos | `WorksiteDetailEmpty.dc.html` | "No patients enrolled at this worksite." |
 
 ## Decisiones nuevas que aparecen en las pantallas
 
@@ -113,14 +145,37 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 | DS48 | IMC | Calculado: solo lectura, fondo `surface-muted`, etiqueta "calculated" y acción *Override*. Sobrescrito: etiqueta "entered manually", "Calculated value: 26.1 kg/m²" y *Recalculate* |
 | DS49 | Scores | Lake Louise con control segmentado 0–3 por síntoma y la descripción del nivel elegido debajo ("1 · Mild headache"). Total "1 / 12" de solo lectura en la cabecera del bloque. El puntaje funcional dice "Not answered · Not added to the total" |
 | DS50 | Studies | Un bloque por estudio con fecha, resultado segmentado y conclusión. Si el resultado es *Abnormal* sin conclusión, la nota pasa a ámbar: "A conclusion is recommended because the result is abnormal." Un estudio sin fecha ni resultado no se registra |
-| DS51 | Review | Una tarjeta por paso con *Edit*; filas etiqueta/valor con unidad; los campos vacíos se agrupan en una fila "Not recorded"; los pasos sin datos dicen "Nothing recorded". Guardando: alerta `info` y pasos no editables. Error: alerta `unfit` "Nothing was saved" con *Retry* |
+| DS51 | Review | Encabezado con tipo, fecha y profesional + *Edit*. Una tarjeta por grupo con *Edit* y **tiles compactos** (etiqueta, valor grande, unidad, nota "confirmed unusual" / "calculated" / "entered manually"); los campos vacíos se ocultan y un grupo sin datos dice "Nothing recorded". *Vital signs* a todo el ancho; *Laboratory* y *Scores* en dos columnas; Lake Louise en un tile ancho con el detalle. Guardando: alerta `info` y pasos no editables. Error: alerta `unfit` "Nothing was saved" con *Retry* (actualizado 2026-12-01 a lo implementado) |
 | DS52 | Evaluaciones | La pestaña es una tabla con fecha y hora, tipo, profesional y *Open*, de la más reciente a la más antigua, con el conteo arriba. El detalle tiene breadcrumb `Patients / <nombre> / Evaluations / <tipo>`, encabezado con tipo, fecha, profesional, paciente y el id del Encounter en mono, y la acción **Mark evaluation as entered in error** (`danger-outline`) |
 | DS53 | Anulación | Cada dato anulable tiene un botón `dots` con el menú *Mark as entered in error*. Las prescripciones no lo tienen y la sección lo explica: "Prescriptions come from the prescribing system and cannot be marked as entered in error here." Las condiciones agregadas en la app dicen "added in this app" |
 | DS54 | Diálogos | Anular: nombra el dato ("Hemoglobin 17.2 g/dL · 1 Dec 2026, 09:40") y su contexto, motivos en radios en columna, alerta `neutral` "The record stays in the server history". Anular la evaluación: alerta `unfit` con el número de datos por grupo. Condición duplicada: alerta `review` y el botón cambia a *Add condition anyway* |
 | DS55 | Historial | El historial de un signo vital se abre bajo los tiles con el código LOINC, de la medición más reciente a la más antigua; cada fila indica el origen (tipo de evaluación y profesional, o "Imported record") |
 | DS56 | Toasts | Abajo a la derecha, `shadow-xl`, uno a la vez, con ícono de check: "Evaluation saved", "Condition added", "Medication added", "Marked as entered in error" |
+| DS57 | Header y Home | La navegación pasa a **Home · Patients · Worksites · About** (reemplaza DS38). La Home suma una tarjeta *Worksites* (ícono `mountain`, número de faenas y de inscritos) |
+| DS58 | Ficha | El encabezado muestra "Not enrolled" o el badge `neutral` con ícono `mountain` "Enrolled · <faena> · <altitud> m"; si la faena es extrema, un segundo badge `review` **Extreme altitude**. *Enroll in surveillance* va como `default` en el encabezado (*New evaluation* sigue como botón principal) y como `filled` en la sección |
+| DS59 | Sección *Occupational exposure* | Va en *Overview*, antes de los signos vitales. No inscrito: "Not enrolled in high-altitude surveillance." + *Enroll in surveillance*. Inscrito: *Change worksite* y *End exposure* en la cabecera (`subtle`), *Current assignment* en una lista de 4 columnas (employer con "· Contractor/Principal", worksite, altitude, principal company, shift, exposure type, job title, since) y *Assignment history* en tabla (worksite, altitude, period, status *Current* / *Ended*) |
+| DS60 | *Enroll* deshabilitado | En la sección, el motivo va como texto: "Only adults (18 or older) can be enrolled." o "Add the birth date to enroll." con enlace *Edit patient*. En el encabezado, el botón deshabilitado lleva el motivo como tooltip |
+| DS61 | Altitud extrema | En la ficha, alerta `review` con ícono `mountain` "Extreme altitude (5,520 m)" + "Verify SEREMI authorization (MINSAL responsibility)." En el diálogo, la misma alerta explica que se puede inscribir y que la autorización se verifica fuera de la app. Nunca bloquea |
+| DS62 | Diálogos de inscripción | Subtítulo con nombre y fecha de nacimiento del paciente. Orden: (RUT si falta) → worksite (select con altitud y mandante) → employer (lista única alfabética con "· Principal" / "· Contractor") → shift y exposure type en radios → job title con contador → start date. *Change worksite* y *End exposure* resumen arriba la asignación actual y explican que queda en el historial |
+| DS63 | Lista de pacientes | Columna *Surveillance* con badge `neutral` `mountain` "<faena> · <altitud> m", más el badge *Extreme altitude* si corresponde, o "Not enrolled"; skeleton por celda. Si la consulta falla: una alerta `unfit` sobre la tabla con *Retry* y "Unavailable" en cada celda |
+| DS64 | Worksites | Tabla de solo lectura (worksite, altitude, principal company, enrolled) con la nota "Enrolled counts load separately." La faena extrema lleva el badge y "Verify SEREMI authorization". El detalle tiene breadcrumb `Worksites / <faena>`, datos en lista (con coordenadas en texto, sin mapa) y la tabla de inscritos con enlace a la ficha |
+| DS65 | Más de una asignación abierta | Alerta `review` "Open period" sobre el historial y badge "Open period" en cada asignación sin fin; la más reciente se muestra como vigente |
 
 ## Observaciones pendientes
+
+- **Fase 5** (revisar antes de `/speckit-plan` de la 006):
+  - **Smoking status no coincide con la app:** el canvas muestra *Non-smoker* / *Smoker*; la app
+    implementada (spec 005) usa *Current smoker* / *Former smoker* / *Never smoked* (LOINC 72166-2).
+    Manda la app.
+  - **"Open period" sugiere algo que la app no hace:** la alerta dice "End the older one with End
+    exposure", pero *End exposure* cierra la asignación vigente, que es la más reciente (FR-013).
+    Hay que cambiar el texto (por ejemplo "Correct the older one at the source") o decidir cómo
+    cerrar la antigua.
+  - En `ChangeWorksiteDialog` la fecha de ejemplo (15 Dec 2026) es futura respecto del día de
+    ejemplo (1 Dec 2026); la regla "no futura" de FR-012 se mantiene.
+  - Los conteos de inscritos de la Home y de *Worksites* requieren consultas extra (Assumptions de
+    la spec): el plan debe acotarlas y mostrarlos con su propio estado de carga.
+  - El paciente archivado (sección de solo lectura) y los toasts quedan como notas del canvas.
 
 - **Fase 4** (implementada en la spec 005, 2026-12-01):
   - Los datos anulados **no aparecen** en el detalle (manda la spec; la nota de "struck through"
@@ -144,7 +199,7 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
     RUT y hora de los 3 últimos pacientes abiertos; se borra el paciente al eliminarlo.
   - El conteo de pacientes activos reutiliza la consulta (y la copia guardada) de la lista y
     carga por su cuenta.
-  - *Worksites* (Hito B) no aparece; habrá que agregarle una tarjeta cuando exista.
+  - La tarjeta *Worksites* ya está diseñada (DS57) y se implementa con la spec 006.
 
 - **Lista**: la columna *Gender* muestra "Unknown" para registros externos (D6). Es correcto,
   pero conviene confirmar el texto exacto.

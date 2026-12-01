@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Worksites</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="worksites" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 4px;"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">Worksites</h1><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">4 worksites · read-only. Enrolled counts load separately.</p></div>
+<div class="haws-table-wrap"><table class="haws-table"><caption style="position: absolute; left: -9999px;">Worksites</caption><thead><tr><th scope="col">Worksite</th><th scope="col" data-numeric="">Altitude</th><th scope="col">Principal company</th><th scope="col" data-numeric="">Enrolled</th></tr></thead><tbody><tr tabindex="0"><td><a href="WorksiteDetail.dc.html" class="haws-cell-primary" style="text-decoration: none;">Cerro Alto</a></td><td data-numeric="" class="haws-num">4,200 m</td><td>Minera Altiplano</td><td data-numeric=""><span class="haws-num">3</span></td></tr>
+<tr tabindex="0"><td><a href="WorksiteDetail.dc.html" class="haws-cell-primary" style="text-decoration: none;">Cumbre Andina</a><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center;"><x-import component-from-global-scope="HAWS.Badge" tone="review" icon="mountain">Extreme altitude</x-import><span style="font-size: 12px; color: var(--review-text);">Verify SEREMI authorization</span></div></td><td data-numeric="" class="haws-num">5,520 m</td><td>Compañía Minera del Salar</td><td data-numeric=""><span class="haws-num">1</span></td></tr>
+<tr tabindex="0"><td><a href="WorksiteDetail.dc.html" class="haws-cell-primary" style="text-decoration: none;">Pampa Norte</a></td><td data-numeric="" class="haws-num">3,100 m</td><td>Minera Altiplano</td><td data-numeric=""><div class="haws-skel" style="width: 32px; margin-left: auto;" aria-label="Loading enrolled count"></div></td></tr>
+<tr tabindex="0"><td><a href="WorksiteDetail.dc.html" class="haws-cell-primary" style="text-decoration: none;">Salar Blanco</a></td><td data-numeric="" class="haws-num">3,800 m</td><td>Compañía Minera del Salar</td><td data-numeric=""><div class="haws-skel" style="width: 32px; margin-left: auto;" aria-label="Loading enrolled count"></div></td></tr></tbody></table></div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 640}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

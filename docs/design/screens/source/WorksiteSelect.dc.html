@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Worksite select</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-field" data-state="{{ st }}" style="position: relative;">
+<div class="p4-label"><label for="{{ fid }}"><span>{{ label }}<span class="p4-req" aria-hidden="true">*</span></span></label><sc-if value="{{ selExtreme }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="review" icon="mountain">Extreme altitude</x-import></sc-if></div>
+<div class="p4-box"><span class="p4-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6.5-11l3.5 6l2-3l6 8z"></path><path d="M8 11.5l1.5 1.5l1.5-1.5"></path></svg></span><input id="{{ fid }}" role="combobox" aria-expanded="{{ expanded }}" aria-controls="{{ fid }}-list" readonly value="{{ display }}" placeholder="Select a worksite" style="padding-left: 0;"><span class="p4-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></span></div>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div id="{{ fid }}-list" role="listbox" aria-label="Worksites" style="position: absolute; top: 64px; left: 0; right: 0; z-index: 5; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: 4px 0;">
+<sc-for list="{{ sites }}" as="o" hint-placeholder-count="4">
+<div role="option" aria-selected="{{ o.sel }}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 12px; cursor: pointer; background: {{ o.bg }};">
+<span style="display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 500;">{{ o.n }}</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">{{ o.p }}</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px;"><sc-if value="{{ o.ext }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; color: var(--review-text);">Extreme</span></sc-if><span class="haws-num" style="font-size: 13px; color: var(--text-muted);">{{ o.a }}</span></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "Worksite"}, "selected": {"editor": "enum", "options": ["", "Cerro Alto", "Cumbre Andina", "Pampa Norte", "Salar Blanco"], "default": "Cerro Alto"}, "open": {"editor": "boolean", "default": true}, "fieldId": {"editor": null}, "$preview": {"width": 480, "height": 300}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = (v) => v === true || v === 'true';
+const S = [['Cerro Alto', '4,200 m', 'Minera Altiplano', false], ['Cumbre Andina', '5,520 m', 'Compañía Minera del Salar', true], ['Pampa Norte', '3,100 m', 'Minera Altiplano', false], ['Salar Blanco', '3,800 m', 'Compañía Minera del Salar', false]];
+const sel = this.props.selected ?? 'Cerro Alto';
+const cur = S.find((x) => x[0] === sel);
+const open = t(this.props.open);
+return { label: this.props.label ?? 'Worksite', fid: this.props.fieldId ?? 'ws', open, expanded: open ? 'true' : 'false', st: 'normal',
+display: cur ? cur[0] + ' · ' + cur[1] + ' · ' + cur[2] : '', selExtreme: !!(cur && cur[3]),
+sites: S.map((x) => ({ n: x[0], a: x[1], p: 'Principal: ' + x[2], ext: x[3], sel: x[0] === sel ? 'true' : 'false', bg: x[0] === sel ? 'var(--primary-soft)' : 'transparent' })) };
+}
+}
+</script>
+</body>
+</html>

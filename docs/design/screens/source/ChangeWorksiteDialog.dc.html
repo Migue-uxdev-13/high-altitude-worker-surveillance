@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Change worksite</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="haws-overlay" style="width: 720px; height: 1120px; box-sizing: border-box; align-items: center; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text);">
+<div class="haws-modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="max-width: 520px;">
+<div class="haws-modal-head">
+<h2 class="haws-modal-title" id="dlg-title">Change worksite</h2>
+<button class="haws-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+</div>
+<div class="haws-modal-body">
+<div style="background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px;"><span class="p4-tile-label">Current assignment</span><span style="font-weight: 600;">Cerro Alto · <span class="haws-num">4,200 m</span> · Servicios Andinos · 7x7</span><span class="haws-num" style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Since 1 Dec 2026</span></div>
+<div style="position: relative; z-index: 2;"><dc-import name="WorksiteSelect" selected="Salar Blanco" open="false" hint-size="100%,58px"></dc-import></div>
+<div class="p4-field"><label class="p4-label" for="emp"><span>Employer<span class="p4-req" aria-hidden="true">*</span></span></label><select class="p4-select" id="emp" aria-describedby="emp-h" onChange="{{ noop }}"><option value="">Select an employer</option><option>Compañía Minera del Salar · Principal</option><option>Minera Altiplano · Principal</option><option>Servicios Andinos · Contractor</option><option selected>Transportes Puna · Contractor</option></select><div class="p4-desc" id="emp-h">All companies, in alphabetical order.</div></div>
+<dc-import name="RadioGroupField" label="Shift" options="7x7|4x3|14x14|10x10|5x2|Other" value="7x7" required="true" group="shift" hint-size="100%,58px"></dc-import>
+<dc-import name="RadioGroupField" label="Exposure type" options="Chronic intermittent|Sporadic" value="Chronic intermittent" required="true" group="exp" hint-size="100%,58px"></dc-import>
+<div class="p4-field"><div class="p4-label" style="justify-content: space-between;"><label for="job">Job title</label><span class="p4-counter">19 / 100</span></div><input class="p4-text" id="job" maxlength="100" value="Haul truck operator" placeholder="Optional" onChange="{{ noop }}"></div>
+<dc-import name="DateTimeField" label="Change date" value="15 Dec 2026" date-only="true" required="true" hint="Cannot be before the current assignment started." field-id="chg" hint-size="100%,78px"></dc-import>
+<div class="p4-msg p4-msg-muted" style="font-size: 13px; line-height: 18px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg><span>The current assignment closes on the change date. It stays in the assignment history.</span></div>
+</div>
+<div class="haws-modal-foot">
+<x-import component-from-global-scope="HAWS.Button" variant="default">Cancel</x-import>
+<a href="ChartEnrolled.dc.html" class="haws-btn haws-btn-filled">Change worksite</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 720, "height": 1120}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>
