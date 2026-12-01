@@ -30,12 +30,22 @@ abierto: verificar si Framingham 65853-4 corresponde a la tabla MINSAL; Lake Lou
 confirmado (CodeSystem local). Aceptación del plan: evaluación completa en una transacción que
 aparece en la ficha; validate-codes cubre SNOMED, RxNorm y ATC; tests de builders."
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: Si una evaluación completa se registró por error (p. ej., en el paciente equivocado), ¿cómo se anula? → A: *Mark evaluation as entered in error* en el detalle anula la evaluación y todos sus datos vigentes en una sola operación todo o nada, con motivo y un registro de auditoría. La anulación dato por dato de US4 se mantiene.
+- Q: Cuando un valor queda fuera del rango plausible, ¿qué hace la app? → A: Dos niveles. Fuera del rango plausible se pide confirmar el valor ("Confirm unusual value") y se permite guardar; fuera de un límite absoluto (valor ≤ 0, porcentaje > 100, puntaje fuera de su escala, sistólica ≤ diastólica) se bloquea.
+- Q: ¿Se pueden anular los datos de otros sistemas (p. ej. Synthea) o solo los registrados por la app? → A: Cualquier dato del paciente de los tipos permitidos, propio o de otro sistema, excepto las prescripciones (MedicationRequest).
+- Q: ¿El total de Lake Louise lo calcula la app o lo ingresa el clínico? → A: La app lo calcula como la suma de los 4 síntomas (no editable); es una excepción documentada a D14.
+
 ## User Scenarios & Testing *(mandatory)*
 
 > **Actor:** el clínico (médico o enfermera de policlínico de faena o de mutualidad). Un solo rol,
 > sin login. Los textos de la interfaz están en inglés (constitución) y no asumen el género del
 > paciente. Esta spec **no** calcula ni muestra el semáforo de aptitud ni sugiere vigencias: eso es
-> de la Fase 6 (decisión del responsable, 2026-12-01). Los puntajes los ingresa el clínico (D14).
+> de la Fase 6 (decisión del responsable, 2026-12-01). Los puntajes los ingresa el clínico (D14),
+> salvo el total de Lake Louise, que es la suma de los síntomas y lo calcula la app.
 
 ### User Story 1 - Registrar una evaluación completa en un solo guardado (Priority: P1)
 
@@ -63,9 +73,13 @@ vitales muestran esos valores con la fecha de la evaluación.
    **Then** no puede avanzar y el campo indica qué falta.
 3. **Given** peso 80 kg y talla 175 cm, **When** el clínico completa ambos, **Then** el IMC se
    completa como 26.1 kg/m², marcado "calculated", y el clínico puede sobrescribirlo.
-4. **Given** un valor fuera del rango plausible (p. ej. SpO₂ 930 o Hb 172), **When** el clínico sale
-   del campo o intenta avanzar, **Then** el campo muestra "Out of plausible range (min–max unit)" y
-   la evaluación no puede guardarse hasta corregirlo.
+4. **Given** un valor fuera del rango plausible pero posible (p. ej. Hb 26 g/dL), **When** el clínico
+   sale del campo, **Then** el campo muestra "Unusual value (plausible range min–max unit)" y la
+   casilla *Confirm unusual value*; sin confirmarlo, la evaluación no puede guardarse, y una vez
+   confirmado, *Review* lo muestra marcado como "confirmed unusual value".
+4b. **Given** un valor fuera de un límite absoluto (p. ej. SpO₂ 930 %, Hb 0 o un síntoma de Lake
+   Louise igual a 4), **When** el clínico sale del campo, **Then** el campo muestra "Not a valid
+   value" con el límite y la evaluación no puede guardarse hasta corregirlo.
 5. **Given** una evaluación con datos en varios pasos, **When** el clínico llega a *Review*, **Then**
    ve un resumen agrupado por paso con cada valor y su unidad, puede volver a cualquier paso desde el
    resumen, y los pasos sin datos dicen "Nothing recorded".
@@ -174,10 +188,14 @@ paciente ni el valor.
    del paciente ni valores clínicos (constitución VI).
 4. **Given** que alguien modificó el dato desde que se cargó, **When** el clínico confirma la
    anulación, **Then** se informa el conflicto, no se anula nada y se ofrece recargar.
-5. **Given** un medicamento que viene de una prescripción de otro sistema, **When** se muestra en la
+5. **Given** el detalle de una evaluación registrada por error, **When** el clínico elige *Mark
+   evaluation as entered in error* y un motivo, **Then** la evaluación y todos sus datos vigentes
+   quedan anulados en una sola operación todo o nada, con un registro de auditoría; la evaluación
+   desaparece de la lista y sus datos de *Overview*. Si falla, no se anula nada.
+6. **Given** un medicamento que viene de una prescripción de otro sistema, **When** se muestra en la
    lista, **Then** no ofrece *Mark as entered in error* (solo los medicamentos declarados).
-6. **Given** un paciente archivado, **When** se muestra su ficha o una evaluación, **Then** no se
-   ofrece *Mark as entered in error*.
+7. **Given** un paciente archivado, **When** se muestra su ficha o una evaluación, **Then** no se
+   ofrece *Mark as entered in error* ni *Mark evaluation as entered in error*.
 
 ---
 
@@ -240,11 +258,20 @@ paciente ni el valor.
   colesterol total, HDL, LDL y TG, cada uno con su unidad fija, y la fecha de toma de muestra (por
   defecto la fecha de la evaluación, no futura).
 - **FR-007**: El paso *Scores* DEBE permitir ingresar Lake Louise (cuatro síntomas 0–3 —headache,
-  gastrointestinal, fatigue, dizziness—, total calculado 0–12 y puntaje funcional opcional, versión
-  2018), PSQI global (entero 0–21) y Framingham (porcentaje 0–100, un decimal).
-- **FR-008**: Cada valor numérico DEBE validarse contra un rango de plausibilidad (no clínico, solo
-  para evitar errores de tipeo). Un valor fuera de rango DEBE bloquear el guardado con el mensaje
-  "Out of plausible range (min–max unit)". Rangos iniciales:
+  gastrointestinal, fatigue, dizziness— y puntaje funcional opcional, versión 2018), PSQI global
+  (entero 0–21) y Framingham (porcentaje 0–100, un decimal). El total de Lake Louise (0–12) DEBE
+  calcularse como la suma de los cuatro síntomas y no es editable; es una excepción a D14 que el plan
+  DEBE registrar en `docs/PLAN.md`.
+- **FR-008**: Cada valor numérico DEBE validarse en dos niveles (no clínicos, solo para evitar errores
+  de tipeo):
+  - **Límite absoluto** (bloquea, mensaje "Not a valid value"): valor ≤ 0 en mediciones y
+    resultados; porcentajes (SpO₂, Hct, HbA1c, Framingham) > 100; puntajes fuera de su escala (Lake
+    Louise por síntoma 0–3, PSQI 0–21, enteros); sistólica ≤ diastólica.
+  - **Rango plausible** (pide confirmar, mensaje "Unusual value (plausible range min–max unit)"): un
+    valor dentro del límite absoluto pero fuera del rango de la tabla solo puede guardarse si el
+    clínico marca *Confirm unusual value* en ese campo; *Review* lo muestra marcado.
+
+  Rangos plausibles iniciales:
 
   | Dato | Unidad | Rango |
   |---|---|---|
@@ -318,7 +345,8 @@ paciente ni el valor.
 
 - **FR-023**: DEBE ofrecerse *Mark as entered in error* en: cada medición del historial de signos
   vitales, cada dato del detalle de una evaluación, cada condición y cada medicamento declarado, solo
-  en pacientes activos. Las prescripciones de otros sistemas NO DEBEN ofrecerlo.
+  en pacientes activos, sin importar si el dato lo creó esta app u otro sistema (p. ej. Synthea). Las
+  prescripciones NO DEBEN ofrecerlo.
 - **FR-024**: El diálogo DEBE nombrar el dato (concepto, valor y fecha), exigir un motivo de la lista
   cerrada (*Wrong patient*, *Wrong value*, *Duplicate*, *Other*) y advertir que el dato queda en el
   historial del servidor pero deja de mostrarse y de usarse.
@@ -328,8 +356,14 @@ paciente ni el valor.
 - **FR-026**: Cada anulación DEBE generar en la misma operación un registro de auditoría con la
   acción, el tipo e identificador del dato, el motivo y la fecha, sin nombre del paciente ni valores
   clínicos (constitución VI).
+- **FR-026b**: El detalle de una evaluación de un paciente activo DEBE ofrecer *Mark evaluation as
+  entered in error*: con el mismo diálogo y la misma lista de motivos, anula en **una sola operación
+  todo o nada** la evaluación y todos sus datos vigentes (los ya anulados no se tocan), con un único
+  registro de auditoría que identifica la evaluación y el número de datos anulados, sin datos
+  clínicos ni nombre. Si alguno de los datos cambió desde que se cargó, NO DEBE anularse nada.
 - **FR-027**: El dato anulado DEBE desaparecer de inmediato de *Overview*, del historial, de la lista
-  de condiciones o medicamentos y del detalle de la evaluación, sin recargar.
+  de condiciones o medicamentos y del detalle de la evaluación, sin recargar. Una evaluación anulada
+  DEBE desaparecer de la lista de evaluaciones.
 
 **Codificación y datos (constitución II)**
 
@@ -376,8 +410,8 @@ paciente ni el valor.
   verificación, inicio y nota.
 - **Medicamento declarado**: un fármaco de la lista curada que el paciente declara usar, con dosis en
   texto y fecha de inicio.
-- **Registro de auditoría de anulación**: acción, dato afectado, motivo y fecha, sin datos clínicos
-  ni nombre.
+- **Registro de auditoría de anulación**: acción, dato afectado (o evaluación y número de datos
+  anulados), motivo y fecha, sin datos clínicos ni nombre.
 
 ## Success Criteria *(mandatory)*
 
@@ -393,7 +427,8 @@ paciente ni el valor.
 - **SC-004**: Un clínico registra una evaluación periódica con signos vitales, Hb y un ECG en menos de
   3 minutos.
 - **SC-005**: En pruebas con valores de tipeo típicos (un cero de más, coma mal puesta), el 100 % de
-  los valores fuera de rango se detecta antes de guardar.
+  los valores fuera del rango plausible se detecta antes de guardar (bloqueado o con confirmación
+  explícita), y un valor extremo real confirmado se guarda sin tener que alterarlo.
 - **SC-006**: `validate-codes` pasa con todos los códigos nuevos (condiciones, medicamentos, Hct,
   estudios y resultados) y no hay códigos clínicos en formularios fuera del catálogo.
 - **SC-007**: Un dato anulado deja de verse en todas las vistas de inmediato y existe su registro de
@@ -409,8 +444,7 @@ paciente ni el valor.
   aptitud y no se sugieren vencimientos; todo eso es de las Fases 6 y 7. Tras guardar se abre el
   detalle de la evaluación (la pestaña *Surveillance* aún no existe).
 - **Sin edición de datos clínicos**: lo guardado no se edita; se corrige anulándolo y registrándolo
-  de nuevo (D21). La anulación de una evaluación completa (el encuentro) queda fuera de alcance:
-  se anulan sus datos uno por uno.
+  de nuevo (D21). Una evaluación completa se puede anular de una vez (FR-026b).
 - **Sin inscripción**: registrar evaluaciones no exige que el paciente esté inscrito en vigilancia
   (la inscripción es de la Fase 5). Sí exige que el paciente esté activo.
 - **Profesional en texto**: no hay registro de profesionales ni login; el nombre se escribe a mano.
@@ -420,7 +454,8 @@ paciente ni el valor.
   plan define los fármacos exactos.
 - **Embarazo**: se oculta para sexo masculino registrado; para otros valores de sexo se ofrece.
 - **Rangos de plausibilidad**: los de FR-008 son un punto de partida para detectar errores de tipeo,
-  no valores clínicos; pueden ajustarse en el plan con justificación.
+  no valores clínicos; pueden ajustarse en el plan con justificación. La confirmación de un valor
+  inusual no se guarda como dato clínico: solo habilita el guardado.
 - **Unidades fijas**: no se ofrece conversión de unidades (p. ej. mmol/L); el clínico ingresa en la
   unidad indicada.
 - **Datos de otros sistemas**: los datos Synthea pueden anularse igual que los propios; las
