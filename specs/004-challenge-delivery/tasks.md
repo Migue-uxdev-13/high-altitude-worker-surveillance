@@ -45,9 +45,9 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 - [X] T004 [US1] En producción (extensión de Chrome): lista, búsqueda por nombre, paginación y validación del formulario de alta **sin guardar** (W1-1, W1-2 parcial, W1-4); registrar en `checklists/verification.md`
 - [X] T005 [US1] Abrir la ficha de los 10 pacientes Synthea en producción y registrar por paciente [data-model.md](./data-model.md) `SamplePatient.name`, `SamplePatient.vitals`, `SamplePatient.conditions`, `SamplePatient.medications` y `SamplePatient.result` (SC-002); abrir al menos un historial (W2-1 a W2-12)
-- [ ] T006 [US1] Estados transversales (FR-003), uno por fila de [data-model.md](./data-model.md) `CrossCuttingState`: cargando por sección, vacío y error con *Retry* (petición bloqueada en la página) en producción; guardando y confirmación en producción si T007 se autoriza, y si no en localhost contra el mismo servidor; registrar dónde se verificó cada uno
-- [ ] T007 [US1] Escrituras (W1-2 guardado, W1-3 editar, archivo y eliminación): **pedir confirmación explícita al responsable** antes de enviar formularios en producción con un paciente ficticio de prueba, que se archiva y elimina al terminar (FR-005). Sin confirmación: correr `npm run e2e:patients` y registrar esos requisitos como cubiertos por el e2e (research R6)
-- [ ] T008 [US1] Corregir dentro de la spec los defectos que impidan un requisito del challenge; registrar el resto como `pending` con motivo (FR-004)
+- [X] T006 [US1] Estados transversales (FR-003), uno por fila de [data-model.md](./data-model.md) `CrossCuttingState`: cargando por sección, vacío y error con *Retry* (petición bloqueada en la página) en producción; guardando y confirmación en producción si T007 se autoriza, y si no en localhost contra el mismo servidor; registrar dónde se verificó cada uno
+- [X] T007 [US1] Escrituras (W1-2 guardado, W1-3 editar, archivo y eliminación): **pedir confirmación explícita al responsable** antes de enviar formularios en producción con un paciente ficticio de prueba, que se archiva y elimina al terminar (FR-005). Sin confirmación: correr `npm run e2e:patients` y registrar esos requisitos como cubiertos por el e2e (research R6)
+- [X] T008 [US1] Corregir dentro de la spec los defectos que impidan un requisito del challenge; registrar el resto como `pending` con motivo (FR-004)
 
 **Checkpoint**: producción verificada.
 
@@ -59,10 +59,10 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 **Independent Test**: un tercero sigue solo el README y ve la lista de pacientes en local.
 
-- [ ] T009 [P] [US2] Tomar las tres capturas de research R4 en producción a 1440 px, sin herramientas de desarrollo, y guardarlas en `docs/screenshots/` (`patients-list.jpg`, `patient-chart.jpg`, `new-patient-validation.jpg`)
-- [ ] T010 [US2] Reescribir `README.md` en inglés con las 12 secciones de [contracts/deliverables.md](./contracts/deliverables.md) §README, incluidas las capturas de T009, la tabla de scripts actual de `package.json` y la URL de producción; sin la URL del servidor, el host del challenge, el tenant ni tokens (FR-006 a FR-016; depende de T009)
-- [ ] T011 [US2] Correr `node scripts/check-secrets.mjs README.md docs/screenshots` y, con los valores reales cargados, `node --env-file=.env.local scripts/check-secrets.mjs README.md docs/screenshots`; ambos `OK` (SC-004; depende de T002, T010)
-- [ ] T012 [US2] Pedir al responsable que una persona externa siga el README (quickstart §3, SC-003); registrar el resultado y el tiempo en `checklists/verification.md`, o `pending` con motivo si no es posible antes de la entrega
+- [X] T009 [P] [US2] Tomar las tres capturas de research R4 en producción a 1440 px, sin herramientas de desarrollo, y guardarlas en `docs/screenshots/` (`patients-list.jpg`, `patient-chart.jpg`, `new-patient-validation.jpg`)
+- [X] T010 [US2] Reescribir `README.md` en inglés con las 12 secciones de [contracts/deliverables.md](./contracts/deliverables.md) §README, incluidas las capturas de T009, la tabla de scripts actual de `package.json` y la URL de producción; sin la URL del servidor, el host del challenge, el tenant ni tokens (FR-006 a FR-016; depende de T009)
+- [X] T011 [US2] Correr `node scripts/check-secrets.mjs README.md docs/screenshots` y, con los valores reales cargados, `node --env-file=.env.local scripts/check-secrets.mjs README.md docs/screenshots`; ambos `OK` (SC-004; depende de T002, T010)
+- [X] T012 [US2] Pedir al responsable que una persona externa siga el README (quickstart §3, SC-003); registrar el resultado y el tiempo en `checklists/verification.md`, o `pending` con motivo si no es posible antes de la entrega
 
 **Checkpoint**: README listo.
 
@@ -94,8 +94,8 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T017 [P] Documentación: agregar **D24** (README en inglés, 2026-12-01) a la tabla de decisiones de `docs/PLAN.md`, marcar la aceptación de la Fase 3 y actualizar `docs/HANDOFF.md` (Hito A entregado; siguiente paso: Hito B) (FR-023, FR-024)
-- [ ] T018 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs`; todo en verde
+- [X] T017 [P] Documentación: agregar **D24** (README en inglés, 2026-12-01) a la tabla de decisiones de `docs/PLAN.md`, marcar la aceptación de la Fase 3 y actualizar `docs/HANDOFF.md` (Hito A entregado; siguiente paso: Hito B) (FR-023, FR-024)
+- [X] T018 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs`; todo en verde
 - [ ] T019 Push y PR con la descripción completa; pedir al responsable que revise el preview de Vercel (`/about`, protegido) y el README renderizado en GitHub (definición de terminado de la constitución); avisar cuando esté completo para el merge
 
 ---

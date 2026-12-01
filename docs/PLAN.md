@@ -45,6 +45,7 @@ Construir una app web para médicos y enfermeras de policlínico de faena o de m
 | D21 | Eliminación | Dos niveles. **Archivar** (reversible, queda registro): `Patient.active = false`; los datos clínicos se marcan como `entered-in-error`. **Eliminar definitivamente** (solo pacientes): exige archivar antes, escribir el nombre completo para confirmar y dar un motivo obligatorio. Borra todos los recursos del paciente y deja un `AuditEvent` sin datos clínicos. **Spike 001:** el servidor no protege referencias, ignora `_cascade` y bloquea `$everything` y `$expunge`; la app lista los dependientes por tipo y los borra en una transacción, y avisa que el historial se conserva |
 | D22 | Contacto | Teléfono y email opcionales en el formulario de paciente, con validación de formato |
 | D23 | Latencia de la lista | Medido el 2026-11-30: toda búsqueda cuesta ~1 s por resultado (11 pacientes ≈ 12 s, también con `_elements=id`), mientras que una búsqueda de 0–1 resultados o una lectura por id tarda ~0,13 s; además ~7 % de las peticiones se quedan pegadas 10–24 s al azar. La lista se carga como `_summary=count` + una búsqueda `_count=1&_offset=k` por fila, en paralelo (0,3–1 s). Las lecturas rápidas se **duplican si no responden en 2 s** (`src/fhir/hedge.ts`, solo GET) y el proxy corta la petición perdedora (`supportsCancellation`). La lista sin búsqueda y el conteo se guardan en `localStorage` 24 h para mostrarse al instante y refrescarse en segundo plano; no se guardan búsquedas ni datos clínicos. Aceptable porque solo hay datos ficticios (principio VI); con datos reales requiere revisión de privacidad |
+| D24 | Idioma del README | `README.md` en **inglés** para los evaluadores del Medblocks FHIR App Challenge (decisión del responsable, 2026-12-01). Es la única excepción a la regla de idioma de la constitución: specs, planes y `docs/` siguen en español. Justificada en `specs/004-challenge-delivery/plan.md` (Complexity Tracking) |
 
 ---
 
@@ -201,8 +202,9 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - Tag `v0.1.0-challenge`.
 
 **Aceptación:**
-- [ ] La URL de producción cumple todos los puntos del challenge.
-- [ ] El README permite a un tercero correr la app en local.
+- [x] La URL de producción cumple todos los puntos del challenge (`specs/004-challenge-delivery/checklists/verification.md`).
+- [x] El README permite a un tercero correr la app en local (README en inglés, D24; la prueba con una persona externa quedó pendiente).
+- [ ] Tag `v0.1.0-challenge` (tras el merge de la spec 004).
 
 ---
 

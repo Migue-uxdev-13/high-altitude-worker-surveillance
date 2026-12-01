@@ -1,83 +1,171 @@
-# Vigilancia de salud para trabajadores mineros en gran altitud
+# High-Altitude Worker Surveillance
 
-Aplicación web FHIR R4 para la vigilancia de la salud de trabajadores mineros expuestos a gran
-altitud, desarrollada para el Medblocks FHIR App Challenge. Es una herramienta de **apoyo a la
-decisión clínica, no de diagnóstico**: el semáforo de riesgo orienta al profesional, que decide.
+A web app built on HL7 **FHIR R4** for occupational health clinicians who follow mine workers
+exposed to high altitude. It was built for the **Medblocks FHIR App Challenge**: patients are listed,
+created, edited and searched on a FHIR server, and each patient has a chart with demographics, vital
+signs, active conditions and active medications.
 
-**Stack:** React 19 + TypeScript + Vite · Mantine · TanStack Query · React Router · Vitest ·
-despliegue en Vercel.
+> **Decision support only, synthetic data only.** The app organizes clinical data; a physician
+> decides. Every patient on the challenge server is fictitious (Synthea or test data). Never enter
+> real patient data.
 
-> **Aviso:** este proyecto usa **únicamente datos ficticios o sintéticos** (Synthea y datos
-> semilla propios). Nunca cargar datos reales de pacientes.
+## Live app
 
-## Requisitos
+<https://high-altitude-worker-surveillance.vercel.app>
 
-- Node 24 y npm.
-- Acceso a un servidor FHIR R4 del challenge (URL base y token).
+## What it does
 
-## Ejecución local
+**Week 1: patients**
+- List patients with pagination and an active-patient count; archived patients are hidden by default.
+- Search by name (prefix of any name part).
+- Create a patient with validation: required names, gender (male/female), birth date not in the
+  future, optional Chilean RUT with check-digit validation, phone and email format. A duplicate RUT
+  offers the existing record.
+- Edit a patient on top of the original resource, keeping identifiers and extensions the app does
+  not manage, with optimistic concurrency (`If-Match`).
+
+**Week 2: patient chart**
+- Demographic header.
+- **Vital signs**: SpO₂, blood pressure, heart rate, respiratory rate, temperature, weight, height
+  and BMI, each with its latest value, unit and date. BP comes from the panel components; BMI is
+  calculated from same-day weight and height when none is recorded; values older than 12 months are
+  flagged. Select a tile to see the full history.
+- **Active conditions**: diseases first; social and administrative findings collapsed apart.
+- **Active medications**: prescriptions (MedicationRequest) and reported use (MedicationStatement)
+  in one list, with dose, date and origin.
+
+**Beyond the challenge**
+- Archive and restore patients, and permanently delete archived ones (typed full name and a reason
+  required). Each action writes an `AuditEvent` without clinical data or the patient's name.
+
+## Screenshots
+
+| Patients (search by name) | Patient chart | New patient (validation) |
+|---|---|---|
+| ![Patient list filtered by name](docs/screenshots/patients-list.jpg) | ![Patient chart](docs/screenshots/patient-chart.jpg) | ![New patient form with validation errors](docs/screenshots/new-patient-validation.jpg) |
+
+## Run it locally
+
+**Requirements:** Node 24 and npm, plus access to a FHIR R4 server (the challenge gives each
+participant a base URL and a bearer token).
 
 ```bash
+git clone https://github.com/Migue-uxdev-13/high-altitude-worker-surveillance.git
+cd high-altitude-worker-surveillance
 npm ci
-cp .env.example .env.local   # en PowerShell: Copy-Item .env.example .env.local
-# editar .env.local y completar FHIR_BASE_URL (p. ej. https://<servidor>/fhir/<tenant>) y FHIR_TOKEN
+cp .env.example .env.local      # PowerShell: Copy-Item .env.example .env.local
+# edit .env.local (see below)
 npm run dev
 ```
 
-Abrir <http://localhost:5173>: la página de verificación muestra el total de pacientes del
-servidor. Las búsquedas por paciente (Observation, Condition) pueden tardar de 10 a 25 s.
+Open <http://localhost:5173>. The first page lists the patients on your server.
+
+| Variable (`.env.local`) | Description |
+|---|---|
+| `FHIR_BASE_URL` | Base URL of your FHIR R4 server, without a trailing slash, e.g. `https://<your-fhir-server>/fhir/<tenant>` |
+| `FHIR_TOKEN` | Bearer token for that server |
+| `FHIR_TIMEOUT_MS` | Proxy timeout in ms (default `55000`) |
+
+These variables are read **only by the server-side proxy**. They have no `VITE_` prefix, so they
+never reach the browser bundle. `.env.local` is git-ignored.
 
 ## Scripts
 
-| Script | Descripción |
+| Script | Description |
 |---|---|
-| `npm run dev` | SPA + proxy `/api/fhir` (lee `.env.local`) |
-| `npm run build` | Typecheck y build de producción en `dist/` |
-| `npm run typecheck` | `tsc -b` |
+| `npm run dev` | Dev server with the `/api/fhir` proxy (reads `.env.local`) |
+| `npm run build` | Typecheck and production build in `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run typecheck` | TypeScript project check |
 | `npm run lint` | ESLint |
-| `npm test` | Pruebas con Vitest |
-| `npm run validate-codes` | Valida el catálogo `src/fhir/codes.ts` contra tx.fhir.org |
-| `npm run spike:delete` | Experimentos de eliminación (limpia por tag) |
-| `npm run spike:latency` | Tiempos de búsqueda; con `-- --via-proxy http://localhost:5173/api/fhir` mide también el costo del proxy |
+| `npm run format` | Prettier |
+| `npm test` / `npm run test:watch` | Unit tests (Vitest) |
+| `npm run validate-codes` | Validate the clinical code catalog against tx.fhir.org |
+| `npm run e2e:patients` | End-to-end patient flow against the real server (needs `npm run dev`; cleans up after itself) |
+| `npm run spike:latency` / `spike:chart` | Measure search latency |
+| `npm run spike:chart-survey` | Survey the clinical data on the server; `-- --fixtures N` saves test fixtures |
+| `npm run spike:delete` | Deletion experiments (cleans up by tag) |
 
-Detalle de entradas, salidas y códigos de salida en
-[specs/001-foundations/contracts/cli-scripts.md](specs/001-foundations/contracts/cli-scripts.md).
-
-## Arquitectura del proxy
+## Architecture
 
 ```
-Navegador ──► /api/fhir/* ──► Función Vercel (api/fhir.ts)      ──┐
-                              Plugin Vite en dev                 ├─► server/fhirProxy.ts ──► Servidor FHIR
-                              (server/viteFhirProxyPlugin.ts)  ──┘   (+ Bearer token)
+Browser (React SPA) ──► /api/fhir/* ──► Vercel function (api/fhir.ts)      ──┐
+                                        Vite plugin in dev                   ├─► server/fhirProxy.ts ──► FHIR server
+                                                                            ──┘   (+ Bearer token)
 ```
 
-La función de Vercel y el plugin de desarrollo comparten `server/fhirProxy.ts`, que agrega el
-token `Authorization: Bearer`, aplica el tiempo límite (`FHIR_TIMEOUT_MS`) y reescribe las URLs
-absolutas de las respuestas (`Bundle.link`, `fullUrl`) para que apunten al proxy. **El token
-nunca llega al navegador**: `FHIR_TOKEN` no lleva prefijo `VITE_`.
+- **Stack:** React 19, TypeScript (strict), Vite, Mantine, TanStack Query, React Router,
+  react-hook-form + zod, Vitest. Deployed on Vercel.
+- **Secrets stay server-side.** The proxy adds the bearer token, applies a timeout, rewrites absolute
+  server URLs in responses and masks the tenant id in error messages. The build fails if the token or
+  the server URL appears in the public bundle (`scripts/check-secrets.mjs`).
+- **Thin FHIR client** (`src/fhir/client.ts`): typed read, search, create, update and transaction
+  calls, with `Cache-Control: no-cache` so reads reflect recent writes.
+- **Clinical rules are pure functions** in `src/domain/` (vital-sign summaries, condition
+  classification, medication merge, RUT), tested against real Synthea fixtures.
+- **Built for a slow server.** The challenge server charges about 1 s per resource a search returns,
+  while a search with 0–1 results answers in ~0.13 s, and about 7% of requests stall for 10–24 s.
+  So the app:
+  - reads lists **by position**: one `_summary=count`, then one `_count=1&_offset=k` search per row,
+    in parallel (`src/fhir/offsetSearch.ts`). The patient list and each chart section answer in
+    under 1 s instead of 10–25 s;
+  - **hedges reads**: a GET that has not answered after 2 s is sent again and the first answer wins
+    (`src/fhir/hedge.ts`); the proxy cancels the losing request;
+  - loads each chart section on its own, with its own loading, empty and error states and a Retry;
+  - keeps the default patient list in the browser for 24 h, so it shows at once on reload and
+    refreshes in the background.
 
-Hallazgos técnicos (eliminación, latencia, costo del proxy) en
-[docs/spikes/001-delete-and-latency.md](docs/spikes/001-delete-and-latency.md).
+## FHIR model
 
-## Despliegue
+| Resource | Use |
+|---|---|
+| `Patient` | Demographics; RUT as `identifier` (CL Core); `active` + a local extension for archiving |
+| `Observation` | Vital signs (R4 Vital Signs profile); BP as the 85354-9 panel |
+| `Condition` | Active conditions (`clinicalStatus` active, recurrence or relapse) |
+| `MedicationRequest`, `MedicationStatement` | Active medications |
+| `AuditEvent` | Archive, restore and delete actions |
+| `Bundle` (transaction) | Atomic archive, restore and delete with their audit record |
 
-Integración Git de Vercel: cada push genera un despliegue (Preview en ramas y PR, Production
-en `main`). Definir las variables `FHIR_BASE_URL` y `FHIR_TOKEN` en los entornos **Production**
-y **Preview**. El build ejecuta `scripts/check-secrets.mjs` sobre `dist/` y **falla si el token
-o la URL del servidor aparecen en el bundle público**.
+Code systems: **LOINC** (observations, each concept read through a set of equivalent codes, e.g.
+SpO₂ = 2708-6 or 59408-5), **SNOMED CT** (conditions), **RxNorm + ATC** (medications), **UCUM**
+(units). Every code in `src/fhir/codes.ts` is validated against tx.fhir.org. Local extensions and
+code systems are documented in [docs/fhir-profiles.md](docs/fhir-profiles.md).
 
-## Flujo de trabajo
+## Known server limitations
 
-- Se usa [Spec Kit](https://github.com/github/spec-kit): `specify` → `clarify` → `plan` →
-  `tasks` → `analyze` → `implement`.
-- Una rama por spec (`NNN-nombre`), integrada mediante PR a `main`.
-- `main` está protegida: la CI (`ci`: typecheck, lint, test, build y check-secrets) es
-  obligatoria y no hay push directo.
+Measured on the challenge server (HAPI FHIR 8.8.1, R4 4.0.1):
 
-## Documentación
+- Searches cost about 1 s per returned resource, and some requests stall at random (handled as
+  described above).
+- `$everything`, `$expunge` and `$lastn` are not available, `:contains` is disabled and `_cascade` is
+  ignored. Deleting a patient therefore finds the linked records type by type and deletes them in one
+  transaction.
+- The server does not enforce referential integrity, and it keeps old versions of deleted resources
+  in `_history` (there is no physical purge). The delete dialog says so.
 
-- [docs/PLAN.md](docs/PLAN.md): decisiones, fases e hitos.
-- [docs/INFORMATION-ARCHITECTURE.md](docs/INFORMATION-ARCHITECTURE.md): pantallas, rutas y flujos.
-- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): tokens y componentes.
-- [.specify/memory/constitution.md](.specify/memory/constitution.md): principios y quality gates.
-- [specs/001-foundations/](specs/001-foundations/): spec, plan, tareas y quickstart de la base técnica.
+Details: [docs/spikes/001-delete-and-latency.md](docs/spikes/001-delete-and-latency.md) and
+[docs/HANDOFF.md](docs/HANDOFF.md) §3.
+
+## Key decisions & docs
+
+- [docs/PLAN.md](docs/PLAN.md): decisions D1–D24, phases and milestones.
+- [.specify/memory/constitution.md](.specify/memory/constitution.md): principles and quality gates.
+- [docs/INFORMATION-ARCHITECTURE.md](docs/INFORMATION-ARCHITECTURE.md): screens, routes and flows.
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) and [docs/design/screens/](docs/design/screens/README.md): tokens, components and screen designs.
+- [docs/fhir-modeling-decisions.md](docs/fhir-modeling-decisions.md): FHIR modeling decisions.
+- [specs/](specs/): one folder per feature (spec, plan, research, tasks, verification).
+
+Project documentation other than this README is written in Spanish (decision D24).
+
+## Project workflow
+
+- Spec-driven with [Spec Kit](https://github.com/github/spec-kit): specify → clarify → plan →
+  tasks → analyze → implement.
+- One branch per spec (`NNN-name`), merged into `main` through a pull request.
+- `main` is protected: CI (typecheck, lint, tests, build and secret checks) must pass. Vercel deploys
+  previews for pull requests and production from `main`.
+
+## Disclaimer
+
+This is a decision-support prototype built for a training challenge. It uses synthetic data only and
+must not be used with real patients. Fitness for work is always decided and signed by a physician.

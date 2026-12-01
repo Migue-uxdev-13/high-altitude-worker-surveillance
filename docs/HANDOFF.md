@@ -1,6 +1,6 @@
 # Handoff: estado del proyecto y cómo continuar
 
-> **Fecha:** 2026-12-01 · **Último merge:** PR #7 (`003-patient-chart`) en `main`. **Hito A completo.**
+> **Fecha:** 2026-12-01 · **Último merge:** PR #9 en `main`; la spec 004 (entrega) está en PR. **Hito A completo.**
 > Es un traspaso para retomar en una sesión nueva. Las reglas y el mapa de documentos están en
 > [`CLAUDE.md`](../CLAUDE.md); aquí solo va el **estado**, lo **aprendido** y el **siguiente paso**.
 
@@ -19,25 +19,25 @@
 |---|---|---|
 | `001-foundations` | ✅ 38/38 | Proxy seguro, cliente FHIR, CI, catálogo de 43 códigos validados, spikes |
 | `002-patient-management` | ✅ 34/34 | T032 revisado a mano por el responsable |
-| `003-patient-chart` | ✅ 27/27 | Ficha clínica: signos vitales con historial, condiciones y medicamentos. Cierra el **Hito A** |
+| `003-patient-chart` | ✅ 27/27 | Ficha clínica: signos vitales con historial, condiciones y medicamentos |
+| `004-challenge-delivery` | 🔄 en PR | Verificación en producción, README en inglés (D24), About completa, versión 0.1.0. Falta la etiqueta `v0.1.0-challenge` tras el merge |
 
-## 2. Siguiente paso: Fase 3 (entrega del challenge)
+## 2. Siguiente paso: etiqueta de entrega y luego Hito B
 
-El Hito A está implementado y desplegado. Antes de cualquier spec del Hito B hay que cerrar la
-**Fase 3** de `docs/PLAN.md` (constitución I):
-- **README** para terceros: qué hace la app, cómo correrla en local (`.env.local` con `FHIR_BASE_URL`
-  y `FHIR_TOKEN`), arquitectura (proxy, cliente FHIR, búsqueda por posición D23), decisiones (enlace
-  al PLAN) y capturas.
-- **Página About** (`AboutPage.tsx` es mínima): completar según `About.dc.html` y DS34/DS37.
-- **Prueba manual completa** en producción contra los 10 pacientes de ejemplo y revisión de los
-  estados transversales (IA §3).
-- **Tag** `v0.1.0-challenge`.
+1. Tras el merge de la spec 004: etiqueta `v0.1.0-challenge` sobre el commit del merge
+   (`git tag -a v0.1.0-challenge <sha> -m "Medblocks FHIR App Challenge delivery"` y
+   `git push origin v0.1.0-challenge`) y comprobar que About en producción dice `Version 0.1.0`.
+2. Pendiente sin bloquear: que una persona externa siga el README (SC-003 de la 004).
+3. Después, el **Hito B** (constitución I lo permite con el Hito A entregado): Fase 4 de
+   `docs/PLAN.md` (registro de datos clínicos) con Spec Kit.
 
 **Lo que ya sirve para el Hito B:**
 - `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).
 - `SectionCard` + `sectionState` (`src/components/`): base de las pestañas *Surveillance* y
   *Acclimatization*.
 - `src/domain/vitals.ts`, `conditions.ts` y `medications.ts`: insumos del motor de reglas (Fase 6).
+- El paciente creado en la app con RUT se excluyó de las capturas públicas; usar solo
+  pacientes Synthea o claramente ficticios en material público.
 
 ## 3. Comportamientos del servidor HAPI del challenge (medidos)
 
@@ -82,7 +82,6 @@ Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-manageme
 
 ## 6. Para empezar la próxima sesión
 
-> Lee `CLAUDE.md` y `docs/HANDOFF.md`. El Hito A está completo: sigue con la Fase 3 de
-> `docs/PLAN.md` (README, About, prueba manual en producción y tag `v0.1.0-challenge`) antes de
-> cualquier spec del Hito B (constitución I). Para leer listas del servidor usa `searchByOffset`
-> (`src/fhir/offsetSearch.ts`, PLAN D23).
+> Lee `CLAUDE.md` y `docs/HANDOFF.md`. El Hito A está entregado (specs 001–004). Si falta, crea la
+> etiqueta `v0.1.0-challenge`. Luego empieza el Hito B con la Fase 4 de `docs/PLAN.md` usando Spec
+> Kit. Para leer listas del servidor usa `searchByOffset` (`src/fhir/offsetSearch.ts`, PLAN D23).
