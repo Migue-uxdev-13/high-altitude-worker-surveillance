@@ -238,8 +238,8 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - Aviso para altitud ≥ 5.500 m: *Verify SEREMI authorization*.
 
 **Aceptación:**
-- [ ] Inscribir un paciente de ejemplo adulto lo muestra con faena y altitud en la lista.
-- [ ] No se puede inscribir a un menor de 18 años.
+- [x] Inscribir un paciente de ejemplo adulto lo muestra con faena y altitud en la lista (spec 006, verificado contra el servidor).
+- [x] No se puede inscribir a un menor de 18 años.
 
 #### Fase 6. Motor de reglas: semáforo y vigencia
 **Objetivo:** lógica clínica en funciones puras y testeadas.

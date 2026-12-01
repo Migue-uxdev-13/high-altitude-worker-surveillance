@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart · enrolled at extreme altitude</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / Rodrigo Andrés Muñoz Pérez</nav>
+<dc-import name="ChartHeader" tab="overview" exposure="cumbre" hint-size="100%,170px"></dc-import>
+<section class="haws-card" aria-labelledby="c-exp">
+<div class="haws-card-head"><h2 class="haws-card-title" id="c-exp">Occupational exposure</h2><div style="display: flex; gap: 4px;"><a href="ChangeWorksiteDialog.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm">Change worksite</a><a href="EndExposureDialog.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm">End exposure</a></div></div>
+<div class="haws-card-body" style="display: flex; flex-direction: column; gap: 16px;">
+<x-import component-from-global-scope="HAWS.Alert" tone="review" icon="mountain" title="Extreme altitude (5,520 m)">Verify SEREMI authorization (MINSAL responsibility).</x-import>
+<div style="display: flex; flex-direction: column; gap: 8px;"><h3 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 600;">Current assignment</h3><dl class="p4-dl"><div><dt>Employer</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Transportes Puna · Contractor</dd></div><div><dt>Worksite</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Cumbre Andina <x-import component-from-global-scope="HAWS.Badge" tone="review" icon="mountain">Extreme altitude</x-import></dd></div><div><dt>Altitude</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"><span class="haws-num">5,520 m</span></dd></div><div><dt>Principal company</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Compañía Minera del Salar</dd></div><div><dt>Shift</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">14x14</dd></div><div><dt>Exposure type</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Chronic intermittent</dd></div><div><dt>Job title</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Haul truck operator</dd></div><div><dt>Since</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"><span class="haws-num">1 Dec 2026</span></dd></div></dl></div>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<h3 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 600;">Assignment history</h3>
+
+<div class="haws-table-wrap"><table class="haws-table"><caption style="position: absolute; left: -9999px;">Assignment history, newest first</caption>
+<thead><tr><th scope="col">Worksite</th><th scope="col" data-numeric="">Altitude</th><th scope="col">Period</th><th scope="col">Status</th></tr></thead>
+<tbody><tr><td style="font-weight: 500;">Cumbre Andina</td><td data-numeric="">5,520 m</td><td class="haws-num">1 Dec 2026 – present</td><td><x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Current</x-import></td></tr>
+<tr><td style="font-weight: 500;">Cerro Alto</td><td data-numeric="">4,200 m</td><td class="haws-num">1 Dec 2025 – 30 Nov 2026</td><td><span class="haws-muted">Ended</span></td></tr>
+<tr><td style="font-weight: 500;">Pampa Norte</td><td data-numeric="">3,100 m</td><td class="haws-num">4 Mar 2024 – 30 Jun 2025</td><td><span class="haws-muted">Ended</span></td></tr></tbody></table></div>
+</div>
+</div>
+</section>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--text-muted);">Vital signs, conditions and medications follow below, as in the Overview.</p>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

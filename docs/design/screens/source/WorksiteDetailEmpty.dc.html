@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Worksite · Salar Blanco</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="worksites" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Worksites.dc.html">Worksites</a> / Salar Blanco</nav>
+<header class="haws-card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;"><span class="p4-overline">Worksite</span><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">Salar Blanco</h1></div>
+<dl class="p4-dl"><div><dt>Altitude</dt><dd class="haws-num">3,800 m</dd></div><div><dt>Principal company</dt><dd>Compañía Minera del Salar</dd></div><div><dt>Coordinates</dt><dd class="haws-num">20.9876° S, 68.6012° W</dd></div><div><dt>Enrolled</dt><dd class="haws-num">0</dd></div></dl>
+</header>
+<section aria-labelledby="enr" style="display: flex; flex-direction: column; gap: 8px;"><h2 id="enr" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Enrolled patients</h2><div class="haws-card" style="padding: 32px 24px; align-items: flex-start; gap: 4px;"><span style="font-weight: 500;">No patients enrolled at this worksite.</span><span style="font-size: 13px; line-height: 18px; color: var(--text-muted);">Patients are enrolled from their chart, with Enroll in surveillance.</span></div></section>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 620}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

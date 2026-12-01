@@ -1,7 +1,8 @@
 import { Group, Paper, Stack, Text, Title } from '@mantine/core';
 import type { Patient } from 'fhir/r4';
 import type { ReactNode } from 'react';
-import { ActiveBadge, ArchivedBadge, NotEnrolledBadge } from '@/components/status';
+import { ActiveBadge, ArchivedBadge } from '@/components/status';
+import { SurveillanceBadge } from '@/features/occupational/SurveillanceBadge';
 import { displayName, genderLabel, isArchived, patientRut } from '@/domain/patient';
 import { formatRut } from '@/domain/rut';
 import { formatBirthDate } from './format';
@@ -22,7 +23,7 @@ export function PatientHeader({ patient, actions }: { patient: Patient; actions?
           </Text>
           <Group gap="xs" mt={4}>
             {isArchived(patient) ? <ArchivedBadge /> : <ActiveBadge />}
-            <NotEnrolledBadge />
+            {patient.id && <SurveillanceBadge patientId={patient.id} />}
           </Group>
         </Stack>
         {actions && <Group gap="sm">{actions}</Group>}

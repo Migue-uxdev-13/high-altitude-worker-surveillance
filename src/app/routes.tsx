@@ -8,6 +8,8 @@ import { OverviewTab } from '@/features/patients/OverviewTab';
 import { EvaluationDetailPage } from '@/features/evaluations/EvaluationDetailPage';
 import { EvaluationsTab } from '@/features/evaluations/EvaluationsTab';
 import { EvaluationWizardPage } from '@/features/evaluations/wizard/EvaluationWizardPage';
+import { WorksiteDetailPage } from '@/features/occupational/WorksiteDetailPage';
+import { WorksitesPage } from '@/features/occupational/WorksitesPage';
 import { AppShell } from './AppShell';
 
 export const router = createBrowserRouter([
@@ -29,6 +31,8 @@ export const router = createBrowserRouter([
       { path: '/patients/:id/evaluations/new/:step', element: <EvaluationWizardPage /> },
       { path: '/patients/:id/evaluations/:encId', element: <EvaluationDetailPage /> },
       { path: '/patients/:id/edit', element: <PatientFormPage mode="edit" /> },
+      { path: '/worksites', element: <WorksitesPage /> },
+      { path: '/worksites/:id', element: <WorksiteDetailPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

@@ -24,27 +24,38 @@ body{margin:0}
 <div class="haws-ph-meta"><span>Male</span><span class="haws-num">3 Mar 1988 (38 y)</span><span>RUT <b class="haws-mono">12.345.678-5</b></span></div>
 <div class="haws-ph-badges">
 <x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Active</x-import>
-<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import>
+<sc-if value="{{ notEnrolled }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import></sc-if>
+<sc-if value="{{ enrolled }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="mountain">Enrolled · {{ site }} · <span class="haws-num">{{ alt }}</span></x-import></sc-if>
+<sc-if value="{{ extreme }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="review" icon="mountain">Extreme altitude</x-import></sc-if>
 </div>
 </div>
 <div class="haws-ph-actions">
 <x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="pencil">Edit</x-import>
+<sc-if value="{{ canEnroll }}" hint-placeholder-val="{{ false }}"><a href="EnrollDialog.dc.html" class="haws-btn haws-btn-default"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6.5-11l3.5 6l2-3l6 8z"></path><path d="M8 11.5l1.5 1.5l1.5-1.5"></path></svg>Enroll in surveillance</a></sc-if>
+<sc-if value="{{ enrollDisabled }}" hint-placeholder-val="{{ false }}"><span title="{{ reason }}" tabindex="0" style="display: inline-flex; border-radius: var(--radius-sm);"><button type="button" class="haws-btn haws-btn-default" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6.5-11l3.5 6l2-3l6 8z"></path><path d="M8 11.5l1.5 1.5l1.5-1.5"></path></svg>Enroll in surveillance</button></span></sc-if>
 <a href="EvaluationWizardType.dc.html" class="haws-btn haws-btn-filled"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>New evaluation</a>
 <x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="dots" aria-label="More actions"></x-import>
 </div>
 </header>
 <nav class="haws-tabs" aria-label="Patient chart">
-<a href="ChartOverviewEvaluations.dc.html" class="haws-tab" style="text-decoration: none;" aria-current="{{ ovCur }}" aria-selected="{{ ovSel }}">Overview</a>
+<a href="{{ ovHref }}" class="haws-tab" style="text-decoration: none;" aria-current="{{ ovCur }}" aria-selected="{{ ovSel }}">Overview</a>
 <a href="EvaluationsTab.dc.html" class="haws-tab" style="text-decoration: none;" aria-current="{{ evCur }}" aria-selected="{{ evSel }}">Evaluations</a>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "evaluations"], "default": "overview"}, "$preview": {"width": 1440, "height": 200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "evaluations"], "default": "overview"}, "exposure": {"editor": "enum", "options": ["", "none", "disabled", "cerro", "cumbre"], "default": ""}, "reason": {"editor": "text", "default": "Only adults (18 or older) can be enrolled."}, "$preview": {"width": 1440, "height": 200}}'>
 class Component extends DCLogic {
 renderVals() {
 const tab = this.props.tab ?? 'overview';
+const ex = this.props.exposure ?? '';
 const ov = tab === 'overview';
-return { no: false, ovSel: ov ? 'true' : 'false', evSel: ov ? 'false' : 'true', ovCur: ov ? 'page' : 'false', evCur: ov ? 'false' : 'page' };
+const S = { cerro: ['Cerro Alto', '4,200 m', false], cumbre: ['Cumbre Andina', '5,520 m', true] };
+const site = S[ex];
+const H = { none: 'ChartNotEnrolled.dc.html', cerro: 'ChartEnrolled.dc.html', cumbre: 'ChartEnrolledExtreme.dc.html' };
+return { no: false, ovSel: ov ? 'true' : 'false', evSel: ov ? 'false' : 'true', ovCur: ov ? 'page' : 'false', evCur: ov ? 'false' : 'page',
+ovHref: H[ex] ?? 'ChartOverviewEvaluations.dc.html',
+notEnrolled: !site, enrolled: !!site, site: site ? site[0] : '', alt: site ? site[1] : '', extreme: !!(site && site[2]),
+canEnroll: ex === 'none', enrollDisabled: ex === 'disabled', reason: this.props.reason ?? 'Only adults (18 or older) can be enrolled.' };
 }
 }
 </script>

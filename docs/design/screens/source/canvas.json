@@ -286,7 +286,7 @@
 "x": 0,
 "y": 11540,
 "w": 1440,
-"h": 1000,
+"h": 1040,
 "title": "Wizard · Scores",
 "expand": "fill"
 },
@@ -302,7 +302,7 @@
 "x": 3040,
 "y": 11540,
 "w": 1440,
-"h": 1100,
+"h": 1000,
 "title": "Wizard · Review",
 "expand": "fill"
 },
@@ -310,7 +310,7 @@
 "x": 4560,
 "y": 11540,
 "w": 1440,
-"h": 2900,
+"h": 2700,
 "title": "Wizard · Review states",
 "expand": "fill"
 },
@@ -378,6 +378,157 @@
 "w": 720,
 "h": 780,
 "title": "Mark as entered in error · conflict (dialog)"
+},
+"EvaluationWizardScoresMissing.dc.html": {
+"x": 7320,
+"y": 11540,
+"w": 1440,
+"h": 1060,
+"title": "Wizard · Scores · missing data for Framingham",
+"expand": "fill"
+},
+"ChartNotEnrolled.dc.html": {
+"x": 0,
+"y": 16400,
+"w": 1440,
+"h": 1500,
+"title": "Chart · not enrolled",
+"expand": "fill"
+},
+"ChartEnrolled.dc.html": {
+"x": 1520,
+"y": 16400,
+"w": 1440,
+"h": 1580,
+"title": "Chart · enrolled (Cerro Alto)",
+"expand": "fill"
+},
+"ChartEnrolledExtreme.dc.html": {
+"x": 3040,
+"y": 16400,
+"w": 1440,
+"h": 900,
+"title": "Chart · enrolled at extreme altitude (Cumbre Andina)",
+"expand": "fill"
+},
+"ExposureSectionStates.dc.html": {
+"x": 4560,
+"y": 16400,
+"w": 1440,
+"h": 2100,
+"title": "Occupational exposure · states",
+"expand": "fill"
+},
+"EnrollDialog.dc.html": {
+"x": 0,
+"y": 18843,
+"w": 720,
+"h": 1000,
+"title": "Enroll in surveillance (dialog)"
+},
+"EnrollDialogNoRut.dc.html": {
+"x": 800,
+"y": 18843,
+"w": 720,
+"h": 1100,
+"title": "Enroll · a) no RUT (dialog)"
+},
+"EnrollDialogExtreme.dc.html": {
+"x": 1600,
+"y": 18843,
+"w": 720,
+"h": 1160,
+"title": "Enroll · b) extreme altitude (dialog)"
+},
+"EnrollDialogErrors.dc.html": {
+"x": 2400,
+"y": 18843,
+"w": 720,
+"h": 1140,
+"title": "Enroll · c) errors (dialog)"
+},
+"EnrollDialogConflict.dc.html": {
+"x": 3200,
+"y": 18843,
+"w": 720,
+"h": 1140,
+"title": "Enroll · d) conflict (dialog)"
+},
+"ChangeWorksiteDialog.dc.html": {
+"x": 4000,
+"y": 18843,
+"w": 720,
+"h": 1120,
+"title": "Change worksite (dialog)"
+},
+"ChangeWorksiteDialogError.dc.html": {
+"x": 4800,
+"y": 18843,
+"w": 720,
+"h": 1140,
+"title": "Change worksite · error (dialog)"
+},
+"EndExposureDialog.dc.html": {
+"x": 5600,
+"y": 18843,
+"w": 720,
+"h": 600,
+"title": "End exposure (dialog)"
+},
+"WorksiteSelect.dc.html": {
+"x": 6400,
+"y": 18843,
+"w": 480,
+"h": 300,
+"title": "Worksite select (component)"
+},
+"PatientsSurveillance.dc.html": {
+"x": 0,
+"y": 20346,
+"w": 1440,
+"h": 1000,
+"title": "Patients · Surveillance column (two cells still loading)",
+"expand": "fill"
+},
+"PatientsSurveillanceError.dc.html": {
+"x": 1520,
+"y": 20346,
+"w": 1440,
+"h": 1060,
+"title": "Patients · Surveillance unavailable",
+"expand": "fill"
+},
+"Worksites.dc.html": {
+"x": 3040,
+"y": 20346,
+"w": 1440,
+"h": 640,
+"title": "Worksites",
+"expand": "fill"
+},
+"WorksitesEmpty.dc.html": {
+"x": 4560,
+"y": 20346,
+"w": 1440,
+"h": 520,
+"title": "Worksites · empty",
+"expand": "fill"
+},
+"WorksiteDetail.dc.html": {
+"x": 6080,
+"y": 20346,
+"w": 1440,
+"h": 720,
+"title": "Worksite detail · Cerro Alto",
+"expand": "fill"
+},
+"WorksiteDetailEmpty.dc.html": {
+"x": 7600,
+"y": 20346,
+"w": 1440,
+"h": 620,
+"title": "Worksite detail · no enrolled patients",
+"expand": "fill"
 }
 },
 "order": [
@@ -429,7 +580,27 @@
 "AddMedicationDialog.dc.html",
 "MarkEnteredInErrorDialog.dc.html",
 "MarkEvaluationEnteredInErrorDialog.dc.html",
-"MarkEnteredInErrorConflictDialog.dc.html"
+"MarkEnteredInErrorConflictDialog.dc.html",
+"EvaluationWizardScoresMissing.dc.html",
+"ChartNotEnrolled.dc.html",
+"ChartEnrolled.dc.html",
+"ChartEnrolledExtreme.dc.html",
+"ExposureSectionStates.dc.html",
+"EnrollDialog.dc.html",
+"EnrollDialogNoRut.dc.html",
+"EnrollDialogExtreme.dc.html",
+"EnrollDialogErrors.dc.html",
+"EnrollDialogConflict.dc.html",
+"ChangeWorksiteDialog.dc.html",
+"ChangeWorksiteDialogError.dc.html",
+"EndExposureDialog.dc.html",
+"WorksiteSelect.dc.html",
+"PatientsSurveillance.dc.html",
+"PatientsSurveillanceError.dc.html",
+"Worksites.dc.html",
+"WorksitesEmpty.dc.html",
+"WorksiteDetail.dc.html",
+"WorksiteDetailEmpty.dc.html"
 ],
 "notes": {
 "t_components": {
@@ -516,6 +687,49 @@
 "w": 360,
 "text": "Add condition: the closed list hides Pregnancy when the patient is male, so it does not appear for Rodrigo. Mark as entered in error applies to every condition and to reported medications, never to prescriptions (MedicationRequest).",
 "fill": "orange"
+},
+"t_p5": {
+"x": 0,
+"y": 15900,
+"text": "Phase 5 · Occupational exposure",
+"kind": "title1",
+"maxW": 6000,
+"size": "xxl"
+},
+"t_p5_chart": {
+"x": 0,
+"y": 16140,
+"text": "Phase 5 · Chart and exposure section",
+"kind": "title1",
+"maxW": 6000
+},
+"t_p5_dlg": {
+"x": 0,
+"y": 18583,
+"text": "Phase 5 · Enroll, change worksite, end exposure",
+"kind": "title1",
+"maxW": 6880
+},
+"t_p5_ws": {
+"x": 0,
+"y": 20086,
+"text": "Phase 5 · Patient list and worksites",
+"kind": "title1",
+"maxW": 9040
+},
+"n_p5_archived": {
+"x": 6080,
+"y": 16400,
+"w": 360,
+"text": "Archived patient: the Occupational exposure section is read-only. No Enroll in surveillance, Change worksite or End exposure; the current assignment and its history stay visible.",
+"fill": "orange"
+},
+"n_p5_toasts": {
+"x": 6080,
+"y": 16920,
+"w": 360,
+"text": "Toasts after each save: Enrolled in surveillance (shown on Chart · enrolled), Worksite changed, Exposure ended. All three are options of the Toast component.",
+"fill": "gray"
 }
 },
 "designSystems": [

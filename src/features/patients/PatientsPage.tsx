@@ -11,6 +11,7 @@ import { displayName } from '@/domain/patient';
 import { fetchPatientRecord, useActivePatientCount, usePatientsList, useRestorePatient } from './api';
 import { ArchiveDialog } from './ArchiveDialog';
 import { PatientsTable } from './PatientsTable';
+import { SurveillanceErrorAlert } from '@/features/occupational/SurveillanceCell';
 import { PAGE_SIZE } from '@/fhir/patientSearch';
 
 /** Patients list (DS23–DS25, contracts/ui-routes.md /patients). */
@@ -120,6 +121,7 @@ export function PatientsPage() {
 
       {page && page.resources.length > 0 && (
         <>
+          <SurveillanceErrorAlert patientIds={page.resources.map((p) => p.id as string)} />
           <PatientsTable patients={page.resources} onArchive={setToArchive} onRestore={onRestore} />
           <Group justify="space-between" wrap="wrap">
             <Text size="sm" c="dimmed" className="haws-num">

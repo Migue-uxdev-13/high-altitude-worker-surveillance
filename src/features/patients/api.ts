@@ -239,6 +239,7 @@ export function useDeletePatient() {
       qc.removeQueries({ queryKey: patientKeys.detail(id) });
       qc.removeQueries({ queryKey: chartKeys.all(id) });
       qc.removeQueries({ queryKey: evaluationKeys.list(id) });
+      qc.removeQueries({ queryKey: ['surveillance', id] });
       removePatientFromLists(qc, id);
       forgetRecentPatient(id);
       void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });

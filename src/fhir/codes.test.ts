@@ -83,4 +83,9 @@ describe('code catalog integrity', () => {
     expect(conceptByKey('normal')?.code).toBe('17621005');
     expect(conceptByKey('abnormal')?.code).toBe('263654008');
   });
+
+  it('has the occupational codes of spec 006', () => {
+    expect(conceptByKey('occupation-history')?.code).toBe('11341-5');
+    expect(conceptByKey('work-schedule')?.code).toBe('74159-5');
+  });
 });

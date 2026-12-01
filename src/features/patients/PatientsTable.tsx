@@ -2,7 +2,8 @@ import { ActionIcon, Anchor, Card, Group, Menu, Stack, Table, Text, VisuallyHidd
 import { IconArchive, IconDots, IconExternalLink, IconPencil, IconRestore } from '@tabler/icons-react';
 import type { Patient } from 'fhir/r4';
 import { Link, useNavigate } from 'react-router';
-import { ArchivedBadge, NotEnrolledBadge } from '@/components/status';
+import { ArchivedBadge } from '@/components/status';
+import { SurveillanceCell } from '@/features/occupational/SurveillanceCell';
 import { displayName, genderLabel, isArchived, patientRut } from '@/domain/patient';
 import { formatRut } from '@/domain/rut';
 import { formatBirthDate } from './format';
@@ -64,7 +65,7 @@ export function PatientsTable({ patients, onArchive, onRestore }: Props) {
                   <Table.Td>{genderLabel(p.gender)}</Table.Td>
                   <Table.Td className="haws-num">{formatBirthDate(p.birthDate)}</Table.Td>
                   <Table.Td>
-                    <NotEnrolledBadge />
+                    {p.id && <SurveillanceCell patientId={p.id} />}
                   </Table.Td>
                   <Table.Td onClick={(e) => e.stopPropagation()}>
                     <Menu position="bottom-end" withinPortal>

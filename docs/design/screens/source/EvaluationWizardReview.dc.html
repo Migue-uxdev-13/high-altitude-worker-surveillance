@@ -30,35 +30,44 @@ a{color:var(--link)}a:hover{color:var(--primary-hover)}
 </div>
 
 <div class="p4-wizard-body" style="display: flex; flex-direction: column; gap: 16px;">
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
-<section class="haws-card" aria-labelledby="rv-typedate" style="border-color: var(--border);">
-<div class="haws-card-head"><h2 class="haws-card-title" id="rv-typedate">Type &amp; date</h2><a href="EvaluationWizardType.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Type &amp; date">Edit</a></div>
-<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Evaluation type</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Periodic occupational</dd><dt style="color: var(--text-muted);">Date and time</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 Dec 2026, 09:40</dd><dt style="color: var(--text-muted);">Professional</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Dr. Paula Vergara</dd></dl></div>
+<section class="haws-card" aria-label="Type and date" style="border-color: var(--border); padding: 12px 16px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 40px;">
+<div style="display: flex; flex-direction: column;"><span class="p4-tile-label">Evaluation type</span><span style="font-size: 17px; line-height: 24px; font-weight: 600;">Periodic occupational</span></div>
+<div style="display: flex; flex-direction: column;"><span class="p4-tile-label">Date and time</span><span class="haws-num" style="font-size: 17px; line-height: 24px; font-weight: 600;">1 Dec 2026, 09:40</span></div>
+<div style="display: flex; flex-direction: column;"><span class="p4-tile-label">Professional</span><span style="font-size: 17px; line-height: 24px; font-weight: 600;">Dr. Paula Vergara</span></div>
+<a href="EvaluationWizardType.dc.html" style="margin-left: auto; font-size: 13px; font-weight: 500;" aria-label="Edit type and date">Edit</a>
 </section>
-<section class="haws-card" aria-labelledby="rv-vitalsigns" style="border-color: var(--border);">
-<div class="haws-card-head"><h2 class="haws-card-title" id="rv-vitalsigns">Vital signs</h2><a href="EvaluationWizardVitals.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Vital signs">Edit</a></div>
-<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Blood pressure</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">128/82 mmHg</dd><dt style="color: var(--text-muted);">Heart rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">72 /min</dd><dt style="color: var(--text-muted);">SpO₂</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">93 %</dd><dt style="color: var(--text-muted);">Weight</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">80 kg</dd><dt style="color: var(--text-muted);">Height</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">175 cm</dd><dt style="color: var(--text-muted);">BMI</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">26.1 kg/m² <span style="color: var(--text-muted); font-size: 12px;">calculated</span></dd><dt style="color: var(--text-muted);">Temperature, respiratory rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="color: var(--text-muted);">Not recorded</span></dd></dl></div>
+<section class="haws-card" aria-labelledby="rv-vitalsigns">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-vitalsigns">Vital signs</h2><div style="display: flex; align-items: center; gap: 16px;"><a href="EvaluationWizardVitals.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Vital signs">Edit</a></div></div>
+<div class="haws-card-body"><div class="p4-tiles" style="grid-template-columns: repeat(6, minmax(0, 1fr));"><div class="p4-tile"><span class="p4-tile-label">Blood pressure</span><span class="p4-tile-value">128/82<small>mmHg</small></span></div>
+<div class="p4-tile"><span class="p4-tile-label">Heart rate</span><span class="p4-tile-value">72<small>/min</small></span></div>
+<div class="p4-tile"><span class="p4-tile-label">SpO₂</span><span class="p4-tile-value">93<small>%</small></span></div>
+<div class="p4-tile"><span class="p4-tile-label">Weight</span><span class="p4-tile-value">80<small>kg</small></span></div>
+<div class="p4-tile"><span class="p4-tile-label">Height</span><span class="p4-tile-value">175<small>cm</small></span></div>
+<div class="p4-tile"><span class="p4-tile-label">BMI</span><span class="p4-tile-value">26.1<small>kg/m²</small></span><span class="p4-tile-note">calculated</span></div></div></div>
 </section>
-<section class="haws-card" aria-labelledby="rv-laboratory" style="border-color: var(--border);">
-<div class="haws-card-head"><h2 class="haws-card-title" id="rv-laboratory">Laboratory</h2><a href="EvaluationWizardLab.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Laboratory">Edit</a></div>
-<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Sample date</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 Dec 2026</dd><dt style="color: var(--text-muted);">Hemoglobin</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">26 g/dL<span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--review-text); background: var(--review-surface); border: 1px solid var(--review-border); border-radius: var(--radius-sm); padding: 0 6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg> confirmed unusual value</span></dd></dl></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;"><section class="haws-card" aria-labelledby="rv-laboratory">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-laboratory">Laboratory</h2><div style="display: flex; align-items: center; gap: 16px;"><span style="font-size: 12px; color: var(--text-muted);">Sample 1 Dec 2026</span><a href="EvaluationWizardLab.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Laboratory">Edit</a></div></div>
+<div class="haws-card-body"><div class="p4-tiles"><div class="p4-tile" data-tone="review"><span class="p4-tile-label">Hemoglobin</span><span class="p4-tile-value">26<small>g/dL</small></span><span class="p4-tile-note" data-tone="review"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg>confirmed unusual</span></div></div></div>
 </section>
-<section class="haws-card" aria-labelledby="rv-scores" style="border-color: var(--border);">
-<div class="haws-card-head"><h2 class="haws-card-title" id="rv-scores">Scores</h2><a href="EvaluationWizardScores.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Scores">Edit</a></div>
-<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Lake Louise (2018)</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 / 12</dd><dt style="color: var(--text-muted);"></dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="font-size: 13px; color: var(--text-muted);">Headache 1 · Gastrointestinal 0 · Fatigue 0 · Dizziness 0 · Functional score not answered</span></dd><dt style="color: var(--text-muted);">PSQI global</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">6</dd><dt style="color: var(--text-muted);">Framingham</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">4.5 %</dd></dl></div>
+<section class="haws-card" aria-labelledby="rv-scores">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-scores">Scores</h2><div style="display: flex; align-items: center; gap: 16px;"><a href="EvaluationWizardScores.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Scores">Edit</a></div></div>
+<div class="haws-card-body"><div class="p4-tiles"><div class="p4-tile" data-wide=""><span class="p4-tile-label">Lake Louise score (2018)</span><span class="p4-tile-value">1<small>/ 12</small></span><span class="p4-tile-detail">Headache 1 · Gastrointestinal 0 · Fatigue 0 · Dizziness 0 · Functional score not answered</span></div>
+<div class="p4-tile"><span class="p4-tile-label">PSQI global</span><span class="p4-tile-value">6<small>/ 21</small></span></div>
+<div class="p4-tile" data-text=""><span class="p4-tile-label">Smoking status</span><span class="p4-tile-value">Non-smoker</span></div>
+<div class="p4-tile"><span class="p4-tile-label">10-year coronary risk</span><span class="p4-tile-value">4.5<small>%</small></span><span class="p4-tile-note">calculated</span></div></div></div>
+</section></div>
+<section class="haws-card" aria-labelledby="rv-studies">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-studies">Studies</h2><div style="display: flex; align-items: center; gap: 16px;"><a href="EvaluationWizardStudies.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Studies">Edit</a></div></div>
+<div class="haws-card-body"><div class="p4-tiles" style="grid-template-columns: repeat(2, minmax(0, 1fr));"><div class="p4-tile" data-text=""><span class="p4-tile-label">ECG · 1 Dec 2026</span><span class="p4-tile-value">Normal</span><span class="p4-tile-detail">Sinus rhythm, no abnormalities.</span></div>
+<div class="p4-tile" data-text=""><span class="p4-tile-label">Stress test · 14 Oct 2026</span><span class="p4-tile-value">Abnormal</span><span class="p4-tile-detail"><span style="color: var(--review-text);">No conclusion</span></span></div></div></div>
 </section>
-<section class="haws-card" aria-labelledby="rv-studies" style="border-color: var(--border);">
-<div class="haws-card-head"><h2 class="haws-card-title" id="rv-studies">Studies</h2><a href="EvaluationWizardStudies.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Studies">Edit</a></div>
-<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">ECG · 1 Dec 2026</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Normal · “Sinus rhythm, no abnormalities.”</dd><dt style="color: var(--text-muted);">Stress test · 14 Oct 2026</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Abnormal · <span style="color: var(--review-text);">No conclusion</span></dd><dt style="color: var(--text-muted);">Chest X-ray</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="color: var(--text-muted);">Nothing recorded</span></dd></dl></div>
-</section>
-</div>
 </div>
 </main>
 <div style="height: 24px;"></div>
 <div style="position: sticky; bottom: 0; z-index: 3;"><dc-import name="WizardFooter" back="EvaluationWizardStudies.dc.html" next="" last="true" hint-size="100%,61px"></dc-import></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1000}}'>
 class Component extends DCLogic {
 renderVals() { return { yes: true, no: false, noop: () => {} }; }
 }

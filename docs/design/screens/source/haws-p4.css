@@ -129,3 +129,22 @@ a.haws-btn[aria-disabled="true"], .haws-btn[aria-disabled="true"] { opacity: .5;
 .p4-field[data-size="lg"][role="group"] .p4-box input:first-child { padding-left: 8px; }
 .p4-field[data-size="lg"][role="group"] .p4-sep { font-size: 20px; padding: 0; }
 .p4-field[data-size="lg"][role="group"] .p4-unit { padding: 0 6px; }
+
+/* Review tiles (compact label, large value, unit) */
+.p4-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.p4-tile { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--surface); }
+.p4-tile[data-wide] { grid-column: 1 / -1; }
+.p4-tile[data-tone="review"] { border-color: var(--review-border); }
+.p4-tile-label { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.p4-tile-value { font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.p4-tile-value small { font-size: 13px; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+.p4-tile[data-text] .p4-tile-value { font-size: 16px; line-height: 22px; }
+.p4-tile-detail { font-size: 13px; line-height: 18px; color: var(--text); }
+.p4-tile-note { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 6px; border-radius: var(--radius-sm); border: 1px solid var(--border); color: var(--text-muted); background: var(--surface-muted); }
+.p4-tile-note[data-tone="review"] { color: var(--review-text); background: var(--review-surface); border-color: var(--review-border); }
+
+/* Description list for assignment data */
+.p4-dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; }
+.p4-dl div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.p4-dl dt { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.p4-dl dd { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; }
