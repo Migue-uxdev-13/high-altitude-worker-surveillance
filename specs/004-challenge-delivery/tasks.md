@@ -88,7 +88,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 **Independent Test**: la etiqueta existe sobre el commit del merge y About en producción dice `Version 0.1.0`.
 
 - [ ] T015 [US4] Tras el merge del PR de esta spec: crear y publicar la etiqueta anotada [data-model.md](./data-model.md) `ReleaseVersion.tag` sobre el commit del merge (research R7). Si la sesión no tiene permiso, entregar al responsable el comando exacto para `! <comando>`
-- [ ] T016 [US4] Verificar en producción que About muestra `Version 0.1.0` (SC-005) y registrar el cierre en `checklists/verification.md` (vía un PR corto de documentación)
+- [x] T016 [US4] Verificar en producción que About muestra `Version 0.1.0` (SC-005) y registrar el cierre en `checklists/verification.md` (vía un PR corto de documentación)
 
 ---
 
@@ -96,7 +96,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 - [X] T017 [P] Documentación: agregar **D24** (README en inglés, 2026-12-01) a la tabla de decisiones de `docs/PLAN.md`, marcar la aceptación de la Fase 3 y actualizar `docs/HANDOFF.md` (Hito A entregado; siguiente paso: Hito B) (FR-023, FR-024)
 - [X] T018 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs`; todo en verde
-- [ ] T019 Push y PR con la descripción completa; pedir al responsable que revise el preview de Vercel (`/about`, protegido) y el README renderizado en GitHub (definición de terminado de la constitución); avisar cuando esté completo para el merge
+- [x] T019 Push y PR con la descripción completa; pedir al responsable que revise el preview de Vercel (`/about`, protegido) y el README renderizado en GitHub (definición de terminado de la constitución); avisar cuando esté completo para el merge
 
 ---
 
