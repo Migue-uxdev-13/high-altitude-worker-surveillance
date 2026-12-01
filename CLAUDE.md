@@ -42,6 +42,7 @@ npm run spike:latency  # tiempos de búsqueda
 npm run spike:chart    # latencia de las consultas de la ficha (003)
 npm run spike:chart-survey # inventario de condiciones y medicamentos; --fixtures N guarda fixtures
 npm run spike:entry    # escrituras de la 005: transacción, anulación, If-Match (limpia al final)
+npm run spike:enrollment # búsquedas y transacciones de la 006: focus, date=gt, cambio de faena (limpia)
 ```
 
 ## Reglas que no se negocian
