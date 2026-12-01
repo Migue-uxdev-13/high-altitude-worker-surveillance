@@ -7,6 +7,8 @@ import {
   blockedReason,
   blockingIssues,
   defaultEvaluationValues,
+  framinghamSuggestion,
+  withFraminghamSuggestion,
   stepOf,
   stepStatus,
   STEP_LABELS,
@@ -19,6 +21,9 @@ import { stepValueCounts, type EvaluationFormValues } from '@/domain/evaluationV
 import { displayName, isArchived } from '@/domain/patient';
 import { FhirError } from '@/fhir/errors';
 import { usePatient } from '@/features/patients/api';
+import { useConditions } from '@/features/chart/api';
+import { findActiveDuplicate } from '@/fhir/clinicalItems';
+import type { Patient } from 'fhir/r4';
 import { useSaveEvaluation } from '../api';
 import { DiscardEvaluationDialog, Stepper, WizardFooter } from './WizardChrome';
 import {
@@ -112,7 +117,14 @@ export function EvaluationWizardPage() {
     : null;
   if (!step) return <Navigate to={`/patients/${id}/evaluations/new/type`} replace />;
   if (isArchived(patient.data.resource)) return <ArchivedRedirect patientId={id} />;
-  return <Wizard patientId={id} patientName={displayName(patient.data.resource)} step={step} />;
+  return (
+    <Wizard
+      patientId={id}
+      patient={patient.data.resource}
+      patientName={displayName(patient.data.resource)}
+      step={step}
+    />
+  );
 }
 
 function ArchivedRedirect({ patientId }: { patientId: string }) {
@@ -128,10 +140,12 @@ function ArchivedRedirect({ patientId }: { patientId: string }) {
 
 function Wizard({
   patientId,
+  patient,
   patientName,
   step,
 }: {
   patientId: string;
+  patient: Patient;
   patientName: string;
   step: WizardStep;
 }) {
@@ -159,6 +173,20 @@ function Wizard({
   }, [step]);
 
   const issues = useMemo(() => validateEvaluation(values), [values]);
+  // Framingham suggestion (D27): diabetes comes from the patient's active conditions.
+  const conditions = useConditions(patientId);
+  const diabetes = conditions.data
+    ? !!findActiveDuplicate('diabetes', conditions.data.resources)
+    : undefined;
+  const framingham = useMemo(
+    () =>
+      framinghamSuggestion(values, {
+        gender: patient.gender,
+        birthDate: patient.birthDate,
+        diabetes,
+      }),
+    [values, patient.gender, patient.birthDate, diabetes],
+  );
   const blocking = useMemo(() => blockingIssues(values, issues), [values, issues]);
   const shown: Issues = useMemo(
     () =>
@@ -202,6 +230,7 @@ function Wizard({
     values,
     shown: stepShown(step),
     prefilled: !!initial.professional && values.professional === initial.professional,
+    framingham,
     set: (path, value) =>
       setValues((v) => {
         const next = setPath(v, path, value);
@@ -218,7 +247,7 @@ function Wizard({
   const reason = blockedReason(values, issues);
   const onSave = () => {
     if (reason || save.isPending) return;
-    save.mutate(values, {
+    save.mutate(withFraminghamSuggestion(values, framingham), {
       onSuccess: ({ encounter }) => {
         saved.current = true;
         saveLastProfessional(values.professional);
@@ -298,6 +327,7 @@ function Wizard({
             <ReviewSteps
               values={values}
               issues={issues}
+              framingham={framingham}
               hrefFor={hrefFor}
               editable={!save.isPending}
             />

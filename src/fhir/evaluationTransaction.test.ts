@@ -283,3 +283,54 @@ describe('readEvaluationResponse', () => {
     expect(groupOf({ resourceType: 'Observation', status: 'final', code: {} })).toBeUndefined();
   });
 });
+
+describe('smoking status and calculated Framingham (D27)', () => {
+  it('records smoking status as a social-history Observation with a SNOMED answer', () => {
+    const b = build(values({ smoking: 'current' }));
+    const smoking = observations(b).find((o) => o.code.coding?.[0]?.code === '72166-2');
+    expect(smoking?.category?.[0]?.coding?.[0]?.code).toBe('social-history');
+    expect(smoking?.valueCodeableConcept?.coding?.[0]).toMatchObject({
+      system: 'http://snomed.info/sct',
+      code: '77176002',
+    });
+    expect(groupOf(smoking as Observation)).toBe('survey');
+  });
+
+  it.each([
+    ['former', '8517006'],
+    ['never', '266919005'],
+  ] as const)('%s → %s', (status, code) => {
+    const smoking = observations(build(values({ smoking: status }))).find(
+      (o) => o.code.coding?.[0]?.code === '72166-2',
+    );
+    expect(smoking?.valueCodeableConcept?.coding?.[0]?.code).toBe(code);
+  });
+
+  it('marks the app suggestion with method and derivedFrom its inputs', () => {
+    const v = {
+      ...full(),
+      smoking: 'never' as const,
+      framingham: '0.6',
+      framinghamCalculated: true,
+    };
+    const b = build(v);
+    const fr = byScore(b, 'framingham-cl');
+    expect(fr?.method?.text).toBe(
+      'Calculated by the app: Framingham adapted for Chile (Icaza 2009)',
+    );
+    const url = (code: string) =>
+      b.entry?.find((e) => (e.resource as Observation).code?.coding?.[0]?.code === code)?.fullUrl;
+    expect(fr?.derivedFrom).toEqual([
+      { reference: url('2093-3') },
+      { reference: url('2085-9') },
+      { reference: url('85354-9') },
+      { reference: url('72166-2') },
+    ]);
+  });
+
+  it('keeps a typed Framingham without method or derivedFrom', () => {
+    const fr = byScore(build(full()), 'framingham-cl');
+    expect(fr?.method).toBeUndefined();
+    expect(fr?.derivedFrom).toBeUndefined();
+  });
+});

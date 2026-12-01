@@ -2,7 +2,14 @@ import { Anchor, Box, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mant
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { StatusAlert } from '@/components/status';
-import { effectiveBmi, STEP_LABELS, type Issues, type WizardStep } from '@/domain/evaluationForm';
+import {
+  effectiveBmi,
+  effectiveFramingham,
+  STEP_LABELS,
+  type FraminghamSuggestion,
+  type Issues,
+  type WizardStep,
+} from '@/domain/evaluationForm';
 import { FIELD_RANGES, type RangeField } from '@/domain/evaluationRanges';
 import {
   lakeLouiseTotal,
@@ -21,6 +28,7 @@ import {
   CalculatedField,
   DateField,
   NumberField,
+  RadioGroupField,
   ResultSegment,
   ScoreSegment,
   SelectField,
@@ -38,7 +46,29 @@ export type StepProps = {
   touch: (path: string) => void;
   confirm: (path: string, confirmed: boolean) => void;
   prefilled: boolean;
+  /** The app's Framingham suggestion for these values (D27). */
+  framingham: FraminghamSuggestion;
 };
+
+const SMOKING_OPTIONS = [
+  { value: 'current', label: 'Current smoker' },
+  { value: 'former', label: 'Former smoker' },
+  { value: 'never', label: 'Never smoked' },
+];
+const SMOKING_LABELS: Record<string, string> = Object.fromEntries(
+  SMOKING_OPTIONS.map((o) => [o.value, o.label]),
+);
+
+/** Text under the Framingham field: what the suggestion used, or what it still needs. */
+function framinghamHint(s: FraminghamSuggestion, overridden: boolean): string {
+  if (s.status === 'ready') {
+    return overridden
+      ? `Suggested ${s.risk} % from ${s.inputs}. Clear the field to use it.`
+      : `Suggested from ${s.inputs}. Type another value to override.`;
+  }
+  if (s.status === 'missing') return `To suggest a value, the app needs: ${s.missing.join(', ')}.`;
+  return s.reason;
+}
 
 const LABELS: Record<VitalField | LabField, string> = {
   systolic: 'Systolic',
@@ -342,14 +372,32 @@ export function ScoresStep(p: StepProps) {
           />
         </StepCard>
         <StepCard title="Framingham">
+          <RadioGroupField
+            name="f-smoking"
+            label="Smoking status"
+            options={SMOKING_OPTIONS}
+            value={p.values.smoking}
+            onChange={(v) => p.set('smoking', v)}
+          />
           <NumberField
             id="f-framingham"
             label="10-year coronary risk (Chilean table)"
             unit="%"
-            hint="0–100, one decimal."
-            value={p.values.framingham}
+            tag={
+              p.values.framinghamOverridden
+                ? 'entered manually'
+                : p.framingham.status === 'ready'
+                  ? 'calculated'
+                  : undefined
+            }
+            hint={framinghamHint(p.framingham, p.values.framinghamOverridden)}
+            value={effectiveFramingham(p.values, p.framingham)}
             issue={p.shown.framingham}
-            onChange={(v) => p.set('framingham', v)}
+            onChange={(v) => {
+              // Typing overrides the suggestion; clearing the field goes back to it (D27).
+              p.set('framingham', v);
+              p.set('framinghamOverridden', v.trim() !== '');
+            }}
             onBlur={() => p.touch('framingham')}
           />
         </StepCard>
@@ -409,36 +457,84 @@ export function StudiesStep(p: StepProps) {
   );
 }
 
-// ---- Review (DS51) ----
+// ---- Review (DS51, compact tiles per group) ----
 
-type Row = { label: string; value: ReactNode; note?: string };
+type Tile = {
+  label: string;
+  value: string;
+  unit?: string;
+  note?: string;
+  detail?: string;
+  wide?: boolean;
+};
 
-function ReviewCard({
+const clean = (s: string) => s.trim().replace(',', '.');
+
+function ReviewTile({ t }: { t: Tile }) {
+  return (
+    <Box
+      p="sm"
+      style={{
+        border: '1px solid var(--haws-border)',
+        borderRadius: 'var(--mantine-radius-sm)',
+        gridColumn: t.wide ? '1 / -1' : undefined,
+        minWidth: 0,
+      }}
+    >
+      <Text size="xs" c="var(--haws-text-muted)">
+        {t.label}
+      </Text>
+      <Group gap={4} align="baseline" wrap="nowrap">
+        {/* Numbers lead; text values (smoking status, study result) stay smaller */}
+        <Text fz={/\d/.test(t.value) ? 20 : 16} fw={600} className="haws-num" lh="28px">
+          {t.value}
+        </Text>
+        {t.unit && (
+          <Text size="xs" c="var(--haws-text-muted)">
+            {t.unit}
+          </Text>
+        )}
+      </Group>
+      {t.detail && (
+        <Text size="xs" c="var(--haws-text-muted)">
+          {t.detail}
+        </Text>
+      )}
+      {t.note && (
+        <span className="p4-tag" style={{ marginTop: 4 }}>
+          {t.note}
+        </span>
+      )}
+    </Box>
+  );
+}
+
+function ReviewGroup({
   step,
-  rows,
-  empty,
-  notRecorded,
+  subtitle,
+  tiles,
   editHref,
   editable,
 }: {
   step: WizardStep;
-  rows: Row[];
-  empty: boolean;
-  notRecorded?: string[];
+  subtitle?: string;
+  tiles: Tile[];
   editHref: string;
   editable: boolean;
 }) {
   return (
-    <Paper withBorder radius="md" bg="var(--haws-surface)">
-      <Group
-        justify="space-between"
-        px="md"
-        py="sm"
-        style={{ borderBottom: '1px solid var(--haws-border)' }}
-      >
-        <Title order={2} fz={17}>
-          {STEP_LABELS[step]}
-        </Title>
+    <Paper withBorder radius="md" bg="var(--haws-surface)" p="md">
+      <Group justify="space-between" mb={tiles.length ? 'sm' : 0} wrap="nowrap">
+        <div>
+          <Title order={2} fz={17}>
+            {STEP_LABELS[step]}
+          </Title>
+          {subtitle && (
+            <Text size="xs" c="var(--haws-text-muted)">
+              {subtitle}
+            </Text>
+          )}
+        </div>
         {editable ? (
           <Anchor
             component={Link}
@@ -455,86 +551,54 @@ function ReviewCard({
           </Text>
         )}
       </Group>
-      <Box px="md" py={4}>
-        {empty ? (
-          <Text size="sm" c="var(--haws-text-muted)" py="xs">
-            Nothing recorded
-          </Text>
-        ) : (
-          <ul className="p4-rows">
-            {rows.map((r) => (
-              <li
-                key={r.label}
-                className="p4-row"
-                style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}
-              >
-                <span className="p4-row-label">{r.label}</span>
-                <span className="p4-row-value">
-                  {r.value}
-                  {r.note && (
-                    <span className="p4-tag" style={{ marginLeft: 8 }}>
-                      {r.note}
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-            {notRecorded && notRecorded.length > 0 && (
-              <li className="p4-row" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
-                <span className="p4-row-label">{notRecorded.join(', ')}</span>
-                <span
-                  className="p4-row-value"
-                  style={{ fontWeight: 400, color: 'var(--haws-text-muted)' }}
-                >
-                  Not recorded
-                </span>
-              </li>
-            )}
-          </ul>
-        )}
-      </Box>
+      {tiles.length ? (
+        <Box
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+            gap: 8,
+          }}
+        >
+          {tiles.map((t) => (
+            <ReviewTile key={t.label} t={t} />
+          ))}
+        </Box>
+      ) : (
+        <Text size="sm" c="var(--haws-text-muted)">
+          Nothing recorded
+        </Text>
+      )}
     </Paper>
   );
 }
 
-const withUnit = (value: string, unit: string) => (
-  <>
-    {value.trim().replace(',', '.')}
-    {unit && <small>{unit}</small>}
-  </>
-);
-
 export function ReviewSteps({
   values,
   issues,
+  framingham,
   hrefFor,
   editable,
 }: {
   values: EvaluationFormValues;
   issues: Issues;
+  framingham: FraminghamSuggestion;
   hrefFor: (step: WizardStep) => string;
   editable: boolean;
 }) {
   const v = values;
-  const confirmedNote = (path: string) =>
-    issues[path]?.level === 'unusual' && v.confirmed[path] ? 'confirmed unusual value' : undefined;
   const filled = (s: string) => s.trim() !== '';
+  const confirmedNote = (path: string) =>
+    issues[path]?.level === 'unusual' && v.confirmed[path] ? 'confirmed unusual' : undefined;
 
-  const typeRows: Row[] = [
-    { label: 'Evaluation type', value: v.type ? EVALUATION_TYPES[v.type] : 'Not selected' },
-    { label: 'Date and time', value: v.dateTime ? formatDateTime(v.dateTime) : 'Not set' },
-    { label: 'Professional', value: v.professional.trim() || 'Not set' },
-  ];
-
-  const vitalRows: Row[] = [];
-  const vitalMissing: string[] = [];
+  const vitals: Tile[] = [];
   if (filled(v.systolic) || filled(v.diastolic)) {
-    vitalRows.push({
+    vitals.push({
       label: 'Blood pressure',
-      value: withUnit(`${v.systolic.trim()}/${v.diastolic.trim()}`, 'mmHg'),
+      value: `${clean(v.systolic)}/${clean(v.diastolic)}`,
+      unit: 'mmHg',
       note: confirmedNote('systolic') ?? confirmedNote('diastolic'),
     });
-  } else vitalMissing.push('Blood pressure');
+  }
   for (const f of [
     'heartRate',
     'spo2',
@@ -544,116 +608,128 @@ export function ReviewSteps({
     'height',
   ] as const) {
     if (filled(v[f]))
-      vitalRows.push({
+      vitals.push({
         label: LABELS[f],
-        value: withUnit(v[f], unitOf(f)),
+        value: clean(v[f]),
+        unit: unitOf(f),
         note: confirmedNote(f),
       });
-    else vitalMissing.push(LABELS[f]);
   }
   const bmi = effectiveBmi(v);
-  if (bmi)
-    vitalRows.push({
+  if (bmi) {
+    vitals.push({
       label: 'BMI',
-      value: withUnit(bmi, 'kg/m²'),
+      value: bmi,
+      unit: 'kg/m²',
       note: confirmedNote('bmi') ?? (v.bmiOverridden ? 'entered manually' : 'calculated'),
     });
-
-  const labRows: Row[] = [];
-  const labFields = [
-    'hemoglobin',
-    'hematocrit',
-    'glucose',
-    'creatinine',
-    'hba1c',
-    'totalCholesterol',
-    'hdl',
-    'ldl',
-    'triglycerides',
-  ] as const;
-  for (const f of labFields) {
-    if (filled(v[f]))
-      labRows.push({ label: LABELS[f], value: withUnit(v[f], unitOf(f)), note: confirmedNote(f) });
   }
-  if (labRows.length) labRows.unshift({ label: 'Sample date', value: formatDate(v.sampleDate) });
 
-  const scoreRows: Row[] = [];
-  const total = lakeLouiseTotal(v.lls);
+  const labs: Tile[] = (
+    [
+      'hemoglobin',
+      'hematocrit',
+      'glucose',
+      'creatinine',
+      'hba1c',
+      'totalCholesterol',
+      'hdl',
+      'ldl',
+      'triglycerides',
+    ] as const
+  )
+    .filter((f) => filled(v[f]))
+    .map((f) => ({
+      label: LABELS[f],
+      value: clean(v[f]),
+      unit: unitOf(f),
+      note: confirmedNote(f),
+    }));
+
+  const scores: Tile[] = [];
   if (LLS_SYMPTOMS.some((k) => filled(v.lls[k]))) {
     const parts = LLS_SYMPTOMS.map(
       (k) => `${LLS_ITEMS[k].label.split(' ')[0]} ${v.lls[k] || '–'}`,
     ).join(' · ');
-    const functional = filled(v.lls.functional)
-      ? `Functional ${v.lls.functional}`
-      : 'Functional score not answered';
-    scoreRows.push({
+    scores.push({
       label: 'Lake Louise (2018)',
-      value: (
-        <Stack gap={0} align="flex-end">
-          <span>{total ?? '–'} / 12</span>
-          <Text size="xs" c="var(--haws-text-muted)" fw={400}>
-            {parts} · {functional}
-          </Text>
-        </Stack>
-      ),
+      value: `${lakeLouiseTotal(v.lls) ?? '–'} / 12`,
+      detail: `${parts}${filled(v.lls.functional) ? ` · Functional ${v.lls.functional}` : ''}`,
+      wide: true,
     });
   }
-  if (filled(v.psqi)) scoreRows.push({ label: 'PSQI global', value: v.psqi.trim() });
-  if (filled(v.framingham))
-    scoreRows.push({ label: 'Framingham', value: withUnit(v.framingham, '%') });
+  if (filled(v.psqi)) scores.push({ label: 'PSQI global', value: clean(v.psqi), unit: '/ 21' });
+  if (v.smoking)
+    scores.push({ label: 'Smoking status', value: SMOKING_LABELS[v.smoking] as string });
+  const fr = effectiveFramingham(v, framingham);
+  if (fr) {
+    scores.push({
+      label: 'Framingham (10-year coronary risk)',
+      value: clean(fr),
+      unit: '%',
+      note: v.framinghamOverridden ? 'entered manually' : 'calculated',
+    });
+  }
 
-  const studyRows: Row[] = [];
-  const studyMissing: string[] = [];
-  for (const key of STUDY_KEYS) {
-    const s = v[key];
-    if (!studyHasData(s)) {
-      studyMissing.push(STUDY_LABELS[key]);
-      continue;
-    }
-    const result = s.result ? RESULT_LABELS[s.result] : 'No result';
-    const conclusion = s.conclusion.trim() ? `“${s.conclusion.trim()}”` : 'No conclusion';
-    studyRows.push({
-      label: `${STUDY_LABELS[key]} · ${s.date ? formatDate(s.date) : 'no date'}`,
-      value: `${result} · ${conclusion}`,
-    });
-  }
+  const studies: Tile[] = STUDY_KEYS.filter((k) => studyHasData(v[k])).map((k) => {
+    const s = v[k];
+    return {
+      label: `${STUDY_LABELS[k]}${s.date ? ` · ${formatDate(s.date)}` : ''}`,
+      value: s.result ? RESULT_LABELS[s.result] : 'No result',
+      detail: s.conclusion.trim() ? `“${s.conclusion.trim()}”` : 'No conclusion',
+    };
+  });
+
+  const typeLine = [
+    v.type ? EVALUATION_TYPES[v.type] : 'Type not selected',
+    v.dateTime ? formatDateTime(v.dateTime) : 'No date',
+    v.professional.trim() || 'No professional',
+  ];
 
   return (
     <Stack gap="md">
-      <ReviewCard
-        step="type"
-        rows={typeRows}
-        empty={false}
-        editHref={hrefFor('type')}
-        editable={editable}
-      />
-      <ReviewCard
-        step="vitals"
-        rows={vitalRows}
-        empty={!vitalRows.length}
-        notRecorded={vitalMissing}
-        editHref={hrefFor('vitals')}
-        editable={editable}
-      />
-      <ReviewCard
-        step="laboratory"
-        rows={labRows}
-        empty={!labRows.length}
-        editHref={hrefFor('laboratory')}
-        editable={editable}
-      />
-      <ReviewCard
-        step="scores"
-        rows={scoreRows}
-        empty={!scoreRows.length}
-        editHref={hrefFor('scores')}
-        editable={editable}
-      />
-      <ReviewCard
+      <Paper withBorder radius="md" bg="var(--haws-surface)" p="md">
+        <Group justify="space-between" wrap="nowrap" align="flex-start">
+          <div>
+            <Title order={2} fz={17}>
+              {typeLine[0]}
+            </Title>
+            <Text size="sm" c="var(--haws-text-muted)" className="haws-num">
+              {typeLine[1]} · {typeLine[2]}
+            </Text>
+          </div>
+          {editable ? (
+            <Anchor
+              component={Link}
+              to={hrefFor('type')}
+              size="sm"
+              fw={500}
+              aria-label="Edit Type & date"
+            >
+              Edit
+            </Anchor>
+          ) : null}
+        </Group>
+      </Paper>
+      <ReviewGroup step="vitals" tiles={vitals} editHref={hrefFor('vitals')} editable={editable} />
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+        <ReviewGroup
+          step="laboratory"
+          subtitle={labs.length ? `Sample ${formatDate(v.sampleDate)}` : undefined}
+          tiles={labs}
+          editHref={hrefFor('laboratory')}
+          editable={editable}
+        />
+        <ReviewGroup
+          step="scores"
+          tiles={scores}
+          editHref={hrefFor('scores')}
+          editable={editable}
+        />
+      </SimpleGrid>
+      <ReviewGroup
         step="studies"
-        rows={studyRows}
-        empty={!studyRows.length}
-        notRecorded={studyRows.length ? studyMissing : undefined}
+        tiles={studies}
         editHref={hrefFor('studies')}
         editable={editable}
       />

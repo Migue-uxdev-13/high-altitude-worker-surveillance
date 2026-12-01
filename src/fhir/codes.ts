@@ -11,7 +11,16 @@ export const SYSTEM_ATC = 'http://www.whocc.no/atc';
 export const ALLOWED_SYSTEMS = [SYSTEM_LOINC, SYSTEM_SNOMED, SYSTEM_RXNORM, SYSTEM_ATC] as const;
 export type CodeSystem = (typeof ALLOWED_SYSTEMS)[number];
 
-export const CODE_GROUPS = ['vital-sign', 'laboratory', 'condition', 'medication', 'study', 'result'] as const;
+export const CODE_GROUPS = [
+  'vital-sign',
+  'laboratory',
+  'condition',
+  'medication',
+  'study',
+  'result',
+  'social-history',
+  'smoking',
+] as const;
 export type CodeGroup = (typeof CODE_GROUPS)[number];
 
 export interface CodeRef {
@@ -79,7 +88,13 @@ function medication(key: string, rxnorm: string, display: string, atc: string): 
   };
 }
 
-function coded(group: 'study' | 'result', system: CodeSystem, key: string, code: string, display: string): CodeConcept {
+function coded(
+  group: 'study' | 'result' | 'social-history' | 'smoking',
+  system: CodeSystem,
+  key: string,
+  code: string,
+  display: string,
+): CodeConcept {
   return { key, group, system, code, display, equivalents: [{ system, code }] };
 }
 
@@ -103,13 +118,23 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
 
   // Laboratory
   laboratory('hemoglobin', '718-7', 'Hemoglobin [Mass/volume] in Blood', 'g/dL'),
-  laboratory('hematocrit', '4544-3', 'Hematocrit [Volume Fraction] of Blood by Automated count', '%'),
+  laboratory(
+    'hematocrit',
+    '4544-3',
+    'Hematocrit [Volume Fraction] of Blood by Automated count',
+    '%',
+  ),
   laboratory('glucose', '2345-7', 'Glucose [Mass/volume] in Serum or Plasma', 'mg/dL', ['2339-0']),
   laboratory('creatinine', '2160-0', 'Creatinine [Mass/volume] in Serum or Plasma', 'mg/dL', [
     '38483-4',
   ]),
   laboratory('hba1c', '4548-4', 'Hemoglobin A1c/Hemoglobin.total in Blood', '%'),
-  laboratory('total-cholesterol', '2093-3', 'Cholesterol [Mass/volume] in Serum or Plasma', 'mg/dL'),
+  laboratory(
+    'total-cholesterol',
+    '2093-3',
+    'Cholesterol [Mass/volume] in Serum or Plasma',
+    'mg/dL',
+  ),
   laboratory(
     'hdl-cholesterol',
     '2085-9',
@@ -173,14 +198,28 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
   coded('study', SYSTEM_LOINC, 'stress-test', '18752-6', 'Exercise stress test study'),
   coded('result', SYSTEM_SNOMED, 'normal', '17621005', 'Normal'),
   coded('result', SYSTEM_SNOMED, 'abnormal', '263654008', 'Abnormal'),
+
+  // Smoking status (Framingham input, D27): LOINC question + SNOMED answers
+  coded('social-history', SYSTEM_LOINC, 'smoking-status', '72166-2', 'Tobacco smoking status'),
+  coded('smoking', SYSTEM_SNOMED, 'current-smoker', '77176002', 'Smoker'),
+  coded('smoking', SYSTEM_SNOMED, 'former-smoker', '8517006', 'Ex-smoker'),
+  coded('smoking', SYSTEM_SNOMED, 'never-smoker', '266919005', 'Never smoked tobacco'),
 ];
 
 /**
  * The 12 conditions offered by "Add condition" (spec 005 FR-018), in display order. `matches` are
  * the catalog keys that count as "already recorded as active" (FR-020, research R7).
  */
-export const CONDITION_OPTIONS: readonly { key: string; label: string; matches: readonly string[] }[] = [
-  { key: 'hypertension', label: 'Hypertension', matches: ['hypertension', 'essential-hypertension'] },
+export const CONDITION_OPTIONS: readonly {
+  key: string;
+  label: string;
+  matches: readonly string[];
+}[] = [
+  {
+    key: 'hypertension',
+    label: 'Hypertension',
+    matches: ['hypertension', 'essential-hypertension'],
+  },
   { key: 'diabetes', label: 'Diabetes mellitus', matches: ['diabetes', 'diabetes-type-2'] },
   { key: 'sleep-apnea', label: 'Sleep apnea', matches: ['sleep-apnea', 'obstructive-sleep-apnea'] },
   { key: 'pregnancy', label: 'Pregnancy', matches: ['pregnancy'] },
@@ -195,7 +234,10 @@ export const CONDITION_OPTIONS: readonly { key: string; label: string; matches: 
 ];
 
 /** The curated medications of "Add medication" by class (spec 005 FR-021, D10). */
-export const MEDICATION_GROUPS: readonly { group: string; items: readonly { key: string; label: string }[] }[] = [
+export const MEDICATION_GROUPS: readonly {
+  group: string;
+  items: readonly { key: string; label: string }[];
+}[] = [
   {
     group: 'Antihypertensives',
     items: [
