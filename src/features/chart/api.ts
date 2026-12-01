@@ -2,7 +2,13 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { Condition, MedicationRequest, MedicationStatement, Observation } from 'fhir/r4';
 import { groupConditions, type ConditionGroups } from '@/domain/conditions';
 import { activeMedications, type MedicationItem } from '@/domain/medications';
-import { historyReadings, summarizeVitals, type LatestVitals, type VitalKey, type VitalReading } from '@/domain/vitals';
+import {
+  historyReadings,
+  summarizeVitals,
+  type LatestVitals,
+  type VitalKey,
+  type VitalReading,
+} from '@/domain/vitals';
 import {
   activeConditionsFilter,
   activeMedicationFilter,
@@ -26,7 +32,8 @@ import { searchByOffset } from '@/fhir/offsetSearch';
 export const chartKeys = {
   all: (patientId: string) => ['chart', patientId] as const,
   vitalsLatest: (patientId: string) => ['chart', patientId, 'vitals-latest'] as const,
-  vitalHistory: (patientId: string, key: string) => ['chart', patientId, 'vital-history', key] as const,
+  vitalHistory: (patientId: string, key: string) =>
+    ['chart', patientId, 'vital-history', key] as const,
   conditions: (patientId: string) => ['chart', patientId, 'conditions'] as const,
   medications: (patientId: string) => ['chart', patientId, 'medications'] as const,
 };
@@ -37,10 +44,14 @@ const FAST = { hedgeAfterMs: FAST_READ_HEDGE_MS };
 async function fetchLatestVitals(patientId: string, signal: AbortSignal): Promise<LatestVitals> {
   const entries = await Promise.all(
     LATEST_VITAL_SEARCHES.map(async (key) => {
-      const page = await fhirClient.search<Observation>('Observation', latestObservationParams(patientId, key), {
-        signal,
-        ...FAST,
-      });
+      const page = await fhirClient.search<Observation>(
+        'Observation',
+        latestObservationParams(patientId, key),
+        {
+          signal,
+          ...FAST,
+        },
+      );
       return [key, page.resources[0]] as const;
     }),
   );
@@ -55,7 +66,13 @@ export function useVitalsLatest(patientId: string) {
   });
 }
 
-export type HistoryPage = { readings: VitalReading[]; total: number; page: number };
+/** `observations` keeps the raw records (origin and annulment need them, spec 005). */
+export type HistoryPage = {
+  readings: VitalReading[];
+  observations: Observation[];
+  total: number;
+  page: number;
+};
 
 /**
  * History of one measure, 10 rows per page by position (research R4, R6b). Only runs while the
@@ -68,15 +85,26 @@ export function useVitalHistory(patientId: string, key: VitalKey, enabled: boole
     enabled,
     queryFn: async ({ pageParam, signal }): Promise<HistoryPage> => {
       const start = pageParam * HISTORY_PAGE_SIZE;
-      const { resources, total } = await searchByOffset<Observation>(fhirClient, 'Observation', observationFilter(patientId, key), {
-        sort: NEWEST_FIRST,
-        offsets: Array.from({ length: HISTORY_PAGE_SIZE }, (_, i) => start + i),
-        signal,
-        ...FAST,
-      });
-      return { readings: historyReadings(resources, key), total, page: pageParam };
+      const { resources, total } = await searchByOffset<Observation>(
+        fhirClient,
+        'Observation',
+        observationFilter(patientId, key),
+        {
+          sort: NEWEST_FIRST,
+          offsets: Array.from({ length: HISTORY_PAGE_SIZE }, (_, i) => start + i),
+          signal,
+          ...FAST,
+        },
+      );
+      return {
+        readings: historyReadings(resources, key),
+        observations: resources,
+        total,
+        page: pageParam,
+      };
     },
-    getNextPageParam: (last) => ((last.page + 1) * HISTORY_PAGE_SIZE < last.total ? last.page + 1 : undefined),
+    getNextPageParam: (last) =>
+      (last.page + 1) * HISTORY_PAGE_SIZE < last.total ? last.page + 1 : undefined,
   });
 }
 
@@ -88,12 +116,17 @@ export function useConditions(patientId: string) {
   return useQuery({
     queryKey: chartKeys.conditions(patientId),
     queryFn: async ({ signal }): Promise<Capped<ConditionGroups>> => {
-      const { resources, total } = await searchByOffset<Condition>(fhirClient, 'Condition', activeConditionsFilter(patientId), {
-        sort: BY_ID,
-        max: SECTION_MAX,
-        signal,
-        ...FAST,
-      });
+      const { resources, total } = await searchByOffset<Condition>(
+        fhirClient,
+        'Condition',
+        activeConditionsFilter(patientId),
+        {
+          sort: BY_ID,
+          max: SECTION_MAX,
+          signal,
+          ...FAST,
+        },
+      );
       return { items: groupConditions(resources), shown: resources.length, total };
     },
   });
