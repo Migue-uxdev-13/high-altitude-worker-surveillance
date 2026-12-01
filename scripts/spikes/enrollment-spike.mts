@@ -111,7 +111,7 @@ async function main() {
   const change: Bundle = {
     resourceType: 'Bundle', type: 'transaction',
     entry: [
-      { resource: { ...first, effectivePeriod: { start: '2025-01-01', end: today } }, request: { method: 'PUT', url: `Observation/${first.id}`, ifMatch: `W/"${first.meta?.versionId}"` } },
+      { resource: { ...first, effectivePeriod: { start: '2025-01-01', end: today } } as Observation, request: { method: 'PUT', url: `Observation/${first.id}`, ifMatch: `W/"${first.meta?.versionId}"` } },
       { resource: assignment(patient.id as string, extreme, today), request: { method: 'POST', url: 'Observation' } },
     ],
   };
