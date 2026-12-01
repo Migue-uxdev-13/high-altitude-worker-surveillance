@@ -3,7 +3,6 @@ import {
   ACTIVE_COUNT_PARAMS,
   buildPatientCountParams,
   buildPatientFilterParams,
-  buildPatientRowParams,
   pageOffsets,
 } from './patientSearch';
 
@@ -27,9 +26,6 @@ describe('buildPatientFilterParams', () => {
 describe('count and row params', () => {
   it('counts with the same filters', () => {
     expect(buildPatientCountParams({ term: 'tre' })).toEqual({ 'active:not': 'false', name: 'tre', _summary: 'count' });
-  });
-  it('asks for one sorted patient at an offset (never family,given: the server drops patients)', () => {
-    expect(buildPatientRowParams({ showArchived: true }, 7)).toEqual({ _sort: 'family', _count: '1', _offset: '7' });
   });
   it('ACTIVE_COUNT_PARAMS requests only the active count', () => {
     expect(ACTIVE_COUNT_PARAMS).toEqual({ 'active:not': 'false', _summary: 'count' });

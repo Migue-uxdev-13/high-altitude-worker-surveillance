@@ -132,6 +132,12 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
   condition('epilepsy', '84757009', 'Epilepsy'),
   condition('anemia', '271737000', 'Anemia'),
   condition('obesity', '414916001', 'Obesity'),
+  // Synthea tags these "(finding)" but they are clinically relevant: shown with the diseases
+  // in the patient chart (spec 003, research R5).
+  condition('prediabetes', '714628002', 'Prediabetes'),
+  condition('chronic-pain', '82423001', 'Chronic pain'),
+  condition('chronic-neck-pain', '1121000119107', 'Chronic neck pain'),
+  condition('chronic-low-back-pain', '278860009', 'Chronic low back pain'),
 
   // Medications present in the Synthea data: RxNorm (primary) + ATC (equivalent)
   medication('lisinopril', '314076', 'lisinopril 10 MG Oral Tablet', 'C09AA03'),

@@ -6,7 +6,8 @@ import { fhirClient, type SearchPage } from '@/fhir/client';
 import { FhirError } from '@/fhir/errors';
 import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
 import { isDefaultListKey, loadStoredList } from './listStorage';
-import { ACTIVE_COUNT_PARAMS, buildPatientCountParams, buildPatientRowParams, pageOffsets } from '@/fhir/patientSearch';
+import { searchByOffset } from '@/fhir/offsetSearch';
+import { ACTIVE_COUNT_PARAMS, buildPatientFilterParams, PATIENT_SORT, pageOffsets } from '@/fhir/patientSearch';
 import {
   buildArchiveTransaction,
   buildDeleteTransaction,
@@ -43,14 +44,15 @@ const FAST = { hedgeAfterMs: FAST_READ_HEDGE_MS };
  * one 20-row search (~15 s). Rows that vanished between the count and the fetch are skipped.
  */
 async function fetchList(p: ListParams, signal: AbortSignal): Promise<SearchPage<Patient>> {
-  const filter = { term: p.term, showArchived: p.showArchived };
-  const total = (await fhirClient.search<Patient>('Patient', buildPatientCountParams(filter), { signal, ...FAST })).total ?? 0;
-  const rows = await Promise.all(
-    pageOffsets(total, p.page).map((offset) =>
-      fhirClient.search<Patient>('Patient', buildPatientRowParams(filter, offset), { signal, ...FAST }),
-    ),
-  );
-  return { resources: rows.flatMap((r) => r.resources.slice(0, 1)), included: [], total };
+  const filter = buildPatientFilterParams({ term: p.term, showArchived: p.showArchived });
+  const { resources, total } = await searchByOffset<Patient>(fhirClient, 'Patient', filter, {
+    sort: PATIENT_SORT,
+    // Upper bound for the page; searchByOffset drops positions past the total.
+    offsets: pageOffsets(Number.MAX_SAFE_INTEGER, p.page),
+    signal,
+    ...FAST,
+  });
+  return { resources, included: [], total };
 }
 
 export function usePatientsList(p: ListParams) {
