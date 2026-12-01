@@ -78,6 +78,12 @@ const LABELS: Record<string, string> = {
   ecg: 'ECG',
   'chest-xray': 'Chest X-ray',
   'stress-test': 'Stress test',
+  'smoking-status': 'Smoking status',
+};
+const SMOKING: Record<string, string> = {
+  '77176002': 'Current smoker',
+  '8517006': 'Former smoker',
+  '266919005': 'Never smoked',
 };
 /** Display order inside each group (EvaluationDetail.dc.html). */
 const ORDER = Object.keys(LABELS);
@@ -182,12 +188,30 @@ function observationItem(o: Observation, fmt: (d: string) => string): Evaluation
       value,
       unit,
       date,
+      // The app's Framingham suggestion (D27) is marked like a calculated BMI
+      calculated:
+        score === 'framingham-cl' && !!o.method?.text?.startsWith('Calculated by the app'),
       target: target(o, describeRecord(label, value, unit, date, fmt)),
     };
   }
   const key = keyOf(coding.map((c) => c.code));
   if (!key) return undefined;
   const label = LABELS[key] as string;
+  if (key === 'smoking-status') {
+    const answer = o.valueCodeableConcept?.coding?.find((c) => c.code && SMOKING[c.code]);
+    const value =
+      (answer?.code && SMOKING[answer.code]) ||
+      o.valueCodeableConcept?.text ||
+      answer?.display ||
+      '—';
+    return {
+      id: o.id as string,
+      label,
+      value,
+      date,
+      target: target(o, describeRecord(label, value, undefined, date, fmt)),
+    };
+  }
   if (key === 'blood-pressure') {
     const part = (code: string) =>
       o.component?.find((c) => c.code.coding?.some((x) => x.code === code))?.valueQuantity?.value;
@@ -255,6 +279,8 @@ export function evaluationItems(
     const s = SCORE_ORDER.indexOf(
       Object.keys(SCORE_LABELS).find((k) => SCORE_LABELS[k] === i.label) ?? '',
     );
+    // Scores order: Lake Louise, PSQI, smoking status (Framingham input), Framingham
+    if (i.label === 'Smoking status') return 101.5;
     return s >= 0 ? 100 + s : ORDER.indexOf(keyLabel(i.label));
   };
   return items.sort((a, b) => rank(a) - rank(b));

@@ -95,6 +95,7 @@ export function NumberField({
   confirmed,
   onConfirm,
   placeholder,
+  tag,
 }: Common & {
   unit?: string;
   size?: 'md' | 'lg';
@@ -104,11 +105,18 @@ export function NumberField({
   confirmed?: boolean;
   onConfirm?: (confirmed: boolean) => void;
   placeholder?: string;
+  /** Small tag after the label, e.g. "calculated". */
+  tag?: string;
 }) {
   const state = stateOf(issue, confirmed);
   return (
     <div className="p4-field" data-size={size} data-state={state}>
-      <Label id={id} label={label} required={required} />
+      <Label
+        id={id}
+        label={label}
+        required={required}
+        extra={tag ? <span className="p4-tag">{tag}</span> : undefined}
+      />
       <div className="p4-box">
         <input
           id={id}

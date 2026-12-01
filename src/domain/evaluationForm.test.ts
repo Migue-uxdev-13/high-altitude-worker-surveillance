@@ -4,6 +4,9 @@ import {
   blockingIssues,
   defaultEvaluationValues,
   effectiveBmi,
+  effectiveFramingham,
+  framinghamSuggestion,
+  withFraminghamSuggestion,
   stepOf,
   stepStatus,
   validateEvaluation,
@@ -218,5 +221,68 @@ describe('stepper', () => {
     const v = values({ type: '' });
     expect(stepStatus(v, issues(v), 'vitals', new Set())[0]?.state).toBe('empty');
     expect(stepStatus(v, issues(v), 'review', new Set())[0]?.state).toBe('error');
+  });
+});
+
+describe('framinghamSuggestion (D27)', () => {
+  const ctx = { gender: 'male' as const, birthDate: '1988-03-03', diabetes: false };
+  const ready = values({
+    dateTime: '2026-12-01T09:40',
+    totalCholesterol: '190',
+    hdl: '50',
+    systolic: '128',
+    diastolic: '82',
+    smoking: 'never',
+  });
+
+  it('suggests the Chilean Framingham % with the inputs used', () => {
+    const s = framinghamSuggestion(ready, ctx);
+    expect(s).toEqual({
+      status: 'ready',
+      risk: 0.6,
+      inputs: '38 y, male, TC 190, HDL 50, BP 128/82 (normal), no diabetes, non-smoker',
+    });
+  });
+
+  it('lists what is missing', () => {
+    expect(framinghamSuggestion(values(), ctx)).toEqual({
+      status: 'missing',
+      missing: ['total cholesterol', 'HDL', 'blood pressure', 'smoking status'],
+    });
+    expect(framinghamSuggestion(ready, { ...ctx, diabetes: undefined })).toEqual({
+      status: 'missing',
+      missing: ['diabetes status'],
+    });
+  });
+
+  it('does not apply outside 35–74 years or without male/female', () => {
+    expect(framinghamSuggestion(ready, { ...ctx, birthDate: '2000-01-01' }).status).toBe(
+      'not-applicable',
+    );
+    expect(framinghamSuggestion(ready, { ...ctx, gender: 'unknown' }).status).toBe(
+      'not-applicable',
+    );
+  });
+
+  it('ignores invalid lab values', () => {
+    expect(framinghamSuggestion({ ...ready, hdl: '0' }, ctx)).toEqual({
+      status: 'missing',
+      missing: ['HDL'],
+    });
+  });
+
+  it('records the suggestion unless the clinician typed a value', () => {
+    const s = framinghamSuggestion(ready, ctx);
+    expect(effectiveFramingham(ready, s)).toBe('0.6');
+    expect(withFraminghamSuggestion(ready, s)).toMatchObject({
+      framingham: '0.6',
+      framinghamCalculated: true,
+    });
+    const typed = { ...ready, framingham: '5', framinghamOverridden: true };
+    expect(effectiveFramingham(typed, s)).toBe('5');
+    expect(withFraminghamSuggestion(typed, s)).toMatchObject({
+      framingham: '5',
+      framinghamCalculated: false,
+    });
   });
 });

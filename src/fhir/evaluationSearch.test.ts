@@ -30,7 +30,11 @@ describe('evaluation searches', () => {
     [
       'survey',
       'Observation',
-      { encounter: 'Encounter/e1', category: 'survey', status: 'final,amended,corrected' },
+      {
+        encounter: 'Encounter/e1',
+        category: 'survey,social-history',
+        status: 'final,amended,corrected',
+      },
     ],
     [
       'studies',

@@ -11,6 +11,16 @@ import {
   studyHasData,
   type EvaluationFormValues,
 } from './evaluationValues';
+import {
+  bpCategory,
+  framinghamChileRisk,
+  FRAMINGHAM_MAX_AGE,
+  FRAMINGHAM_MIN_AGE,
+  missingFraminghamInputs,
+  type FraminghamInputs,
+  type FraminghamSex,
+} from './framingham';
+import { ageInYears } from './patient';
 import { computeBmi } from './vitals';
 
 /**
@@ -210,4 +220,81 @@ export function blockedReason(v: EvaluationFormValues, issues: Issues): string |
   if (steps.size) return `Fix ${plural(steps.size, 'step')} before saving`;
   if (!hasAnyData(v)) return 'Add at least one measurement, score or study';
   return undefined;
+}
+
+// ---- Framingham suggestion (D27) ----
+
+export interface FraminghamContext {
+  gender?: 'male' | 'female' | 'other' | 'unknown';
+  birthDate?: string;
+  /** From the patient's active conditions; undefined while they load. */
+  diabetes?: boolean;
+}
+
+export type FraminghamSuggestion =
+  | { status: 'ready'; risk: number; inputs: string }
+  | { status: 'missing'; missing: string[] }
+  | { status: 'not-applicable'; reason: string };
+
+const numOf = (s: string) => (s.trim() === '' ? undefined : Number(s.trim().replace(',', '.')));
+
+/** The app's suggested Framingham % for this evaluation, or why there is none. */
+export function framinghamSuggestion(
+  v: EvaluationFormValues,
+  ctx: FraminghamContext,
+): FraminghamSuggestion {
+  if (ctx.gender && ctx.gender !== 'male' && ctx.gender !== 'female') {
+    return { status: 'not-applicable', reason: 'The Chilean table needs sex male or female.' };
+  }
+  const when = v.dateTime && dayjs(v.dateTime).isValid() ? dayjs(v.dateTime).toDate() : new Date();
+  const age = ageInYears(ctx.birthDate, when);
+  if (age !== undefined && (age < FRAMINGHAM_MIN_AGE || age > FRAMINGHAM_MAX_AGE)) {
+    return {
+      status: 'not-applicable',
+      reason: `The Chilean table applies to ages ${FRAMINGHAM_MIN_AGE}–${FRAMINGHAM_MAX_AGE} (patient is ${age}).`,
+    };
+  }
+  const issues = validateEvaluation(v);
+  const valid = (path: string, value: string) =>
+    issues[path]?.level === 'invalid' ? undefined : numOf(value);
+  const partial: Partial<FraminghamInputs> = {
+    sex: ctx.gender as FraminghamSex | undefined,
+    age,
+    totalCholesterol: valid('totalCholesterol', v.totalCholesterol),
+    hdl: valid('hdl', v.hdl),
+    systolic: issues.systolic || issues.diastolic ? undefined : numOf(v.systolic),
+    diastolic: issues.systolic || issues.diastolic ? undefined : numOf(v.diastolic),
+    smoker: v.smoking ? v.smoking === 'current' : undefined,
+    diabetes: ctx.diabetes,
+  };
+  const missing = missingFraminghamInputs(partial);
+  if (missing.length) return { status: 'missing', missing };
+  const i = partial as FraminghamInputs;
+  const risk = framinghamChileRisk(i);
+  if (risk === undefined) return { status: 'missing', missing: ['valid values'] };
+  const inputs = [
+    `${i.age} y`,
+    i.sex,
+    `TC ${i.totalCholesterol}`,
+    `HDL ${i.hdl}`,
+    `BP ${i.systolic}/${i.diastolic} (${bpCategory(i.systolic, i.diastolic)})`,
+    i.diabetes ? 'diabetes' : 'no diabetes',
+    i.smoker ? 'current smoker' : 'non-smoker',
+  ].join(', ');
+  return { status: 'ready', risk, inputs };
+}
+
+/** The Framingham % the evaluation records: the clinician's value, or the suggestion. */
+export function effectiveFramingham(v: EvaluationFormValues, s: FraminghamSuggestion): string {
+  if (v.framinghamOverridden) return v.framingham;
+  return s.status === 'ready' ? String(s.risk) : '';
+}
+
+/** Values to save: the suggestion is written in and marked as calculated (D27). */
+export function withFraminghamSuggestion(
+  v: EvaluationFormValues,
+  s: FraminghamSuggestion,
+): EvaluationFormValues {
+  if (v.framinghamOverridden || s.status !== 'ready') return { ...v, framinghamCalculated: false };
+  return { ...v, framingham: String(s.risk), framinghamCalculated: true };
 }

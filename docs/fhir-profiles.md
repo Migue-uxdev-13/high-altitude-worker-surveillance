@@ -95,7 +95,8 @@ no duplicar la evaluación (spec 005, research R3).
   app; sin `derivedFrom`, la ingresó el clínico.
 - **Lake Louise:** una sola Observation con el total en `valueQuantity` y un `component` por
   síntoma; `method.text` = "Lake Louise Score 2018".
-- **Framingham:** código local, sin LOINC, porque la tabla MINSAL es la adaptación chilena (D26).
+- **Framingham:** código local, sin LOINC, porque la tabla MINSAL es la adaptación chilena (D26). Si es la sugerencia de la app (D27), lleva `method.text` = "Calculated by the app: Framingham adapted for Chile (Icaza 2009)" y `derivedFrom` → colesterol total, HDL, PA y tabaquismo de la misma evaluación.
+- **Tabaquismo:** `Observation` `category` `social-history`, `code` LOINC 72166-2, `valueCodeableConcept` SNOMED 77176002 (*Smoker*), 8517006 (*Ex-smoker*) o 266919005 (*Never smoked tobacco*). En el detalle se muestra con los puntajes.
 - **Estudios:** `DiagnosticReport` con `conclusionCode` SNOMED 17621005 (*Normal*) o 263654008
   (*Abnormal*); *Not specified* omite `conclusionCode`.
 - **Anular una `Condition`:** `verificationStatus = entered-in-error` y se elimina `clinicalStatus`

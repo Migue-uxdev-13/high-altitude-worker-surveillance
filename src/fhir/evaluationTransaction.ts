@@ -87,7 +87,7 @@ function quantity(value: number, ucum: string): Quantity {
   return { value, unit: ucum, system: UCUM, code: ucum };
 }
 
-const category = (code: 'vital-signs' | 'laboratory' | 'survey') => [
+const category = (code: 'vital-signs' | 'laboratory' | 'survey' | 'social-history') => [
   { coding: [{ system: OBS_CATEGORY, code }] },
 ];
 
@@ -168,6 +168,8 @@ export function buildEvaluationTransaction(o: {
   };
 
   // Vital signs (Vital Signs profile: BP as a panel, SpO₂ with 2708-6 + 59408-5)
+  let bpUrl: string | undefined;
+  const labUrls: Partial<Record<LabField, string>> = {};
   const sys = toNumber(v.systolic);
   const dia = toNumber(v.diastolic);
   if (sys !== undefined && dia !== undefined) {
@@ -175,7 +177,7 @@ export function buildEvaluationTransaction(o: {
       code: loincCode(key),
       valueQuantity: quantity(value, 'mm[Hg]'),
     });
-    addObservation({
+    bpUrl = addObservation({
       category: category('vital-signs'),
       code: loincCode('blood-pressure'),
       effectiveDateTime: when,
@@ -211,7 +213,7 @@ export function buildEvaluationTransaction(o: {
     const value = toNumber(v[field]);
     if (value === undefined) continue;
     const key = LAB_KEYS[field];
-    addObservation({
+    labUrls[field] = addObservation({
       category: category('laboratory'),
       code: loincCode(key),
       effectiveDateTime: sampleDate,
@@ -248,13 +250,36 @@ export function buildEvaluationTransaction(o: {
       valueQuantity: quantity(psqi, '{score}'),
     });
   }
+  // Smoking status (Framingham input, D27)
+  let smokingUrl: string | undefined;
+  if (v.smoking) {
+    const answer = concept(`${v.smoking}-smoker`);
+    smokingUrl = addObservation({
+      category: category('social-history'),
+      code: loincCode('smoking-status'),
+      effectiveDateTime: when,
+      valueCodeableConcept: {
+        coding: [{ system: SYSTEM_SNOMED, code: answer.code, display: answer.display }],
+      },
+    });
+  }
   const framingham = toNumber(v.framingham);
   if (framingham !== undefined) {
+    const sources = [labUrls.totalCholesterol, labUrls.hdl, bpUrl, smokingUrl].filter(
+      (u): u is string => !!u,
+    );
     addObservation({
       category: category('survey'),
       code: scoreCode('framingham-cl'),
       effectiveDateTime: when,
       valueQuantity: quantity(framingham, '%'),
+      // The app's suggestion (D27): method + derivedFrom mark it as calculated (docs/fhir-profiles.md)
+      ...(v.framinghamCalculated
+        ? {
+            method: { text: 'Calculated by the app: Framingham adapted for Chile (Icaza 2009)' },
+            ...(sources.length ? { derivedFrom: sources.map((reference) => ({ reference })) } : {}),
+          }
+        : {}),
     });
   }
 
@@ -305,7 +330,8 @@ export function groupOf(resource: Observation | DiagnosticReport): EvaluationGro
   const codes = resource.category?.flatMap((c) => c.coding?.map((x) => x.code) ?? []) ?? [];
   if (codes.includes('vital-signs')) return 'vital-signs';
   if (codes.includes('laboratory')) return 'laboratory';
-  if (codes.includes('survey')) return 'survey';
+  // Smoking status is shown with the scores (it feeds Framingham)
+  if (codes.includes('survey') || codes.includes('social-history')) return 'survey';
   return undefined;
 }
 

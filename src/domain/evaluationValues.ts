@@ -7,6 +7,7 @@ import type { EvaluationType } from '@/fhir/profiles';
  */
 
 export type StudyResult = 'normal' | 'abnormal' | 'unspecified';
+export type SmokingStatus = 'current' | 'former' | 'never';
 export type StudyKey = 'ecg' | 'chestXray' | 'stressTest';
 
 export interface StudyValues {
@@ -60,7 +61,12 @@ export type EvaluationFormValues = {
   sampleDate: string; // 'YYYY-MM-DD'
   lls: LakeLouiseValues;
   psqi: string;
+  smoking: SmokingStatus | '';
+  /** Typed by the clinician; empty means "use the app's suggestion" (D27). */
   framingham: string;
+  framinghamOverridden: boolean;
+  /** Set when saving with the app's suggestion, so the record says it was calculated. */
+  framinghamCalculated?: boolean;
   ecg: StudyValues;
   chestXray: StudyValues;
   stressTest: StudyValues;
@@ -88,7 +94,9 @@ export function emptyEvaluationValues(o: {
     sampleDate: o.dateTime.slice(0, 10),
     lls: { headache: '', gastrointestinal: '', fatigue: '', dizziness: '', functional: '' },
     psqi: '',
+    smoking: '',
     framingham: '',
+    framinghamOverridden: false,
     ecg: emptyStudy(),
     chestXray: emptyStudy(),
     stressTest: emptyStudy(),
@@ -124,7 +132,11 @@ export function stepValueCounts(v: EvaluationFormValues): {
   const vitals = bp + others + (bmi ? 1 : 0);
   const laboratory = LAB_FIELDS.filter((f) => filled(v[f])).length;
   const llsAny = LLS_SYMPTOMS.some((k) => filled(v.lls[k]));
-  const scores = (llsAny ? 1 : 0) + (filled(v.psqi) ? 1 : 0) + (filled(v.framingham) ? 1 : 0);
+  const scores =
+    (llsAny ? 1 : 0) +
+    (filled(v.psqi) ? 1 : 0) +
+    (v.smoking ? 1 : 0) +
+    (filled(v.framingham) ? 1 : 0);
   const studies = STUDY_KEYS.filter((k) => studyHasData(v[k])).length;
   return { vitals, laboratory, scores, studies };
 }

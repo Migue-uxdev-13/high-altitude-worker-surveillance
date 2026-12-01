@@ -151,3 +151,37 @@ describe('measurementOrigin', () => {
     ).toBe('Imported record');
   });
 });
+
+describe('smoking and calculated Framingham in the detail', () => {
+  it('shows smoking status and marks a calculated Framingham', () => {
+    const smoking: Observation = {
+      resourceType: 'Observation',
+      id: 's1',
+      status: 'final',
+      category: [{ coding: [{ code: 'social-history' }] }],
+      code: { coding: [{ system: 'http://loinc.org', code: '72166-2' }] },
+      valueCodeableConcept: { coding: [{ system: 'http://snomed.info/sct', code: '8517006' }] },
+    };
+    const fr: Observation = {
+      resourceType: 'Observation',
+      id: 'f1',
+      status: 'final',
+      code: {
+        coding: [
+          {
+            system:
+              'https://migue-uxdev-13.github.io/high-altitude-worker-surveillance/fhir/CodeSystem/altitude-scores',
+            code: 'framingham-cl',
+          },
+        ],
+      },
+      method: { text: 'Calculated by the app: Framingham adapted for Chile (Icaza 2009)' },
+      valueQuantity: { value: 4.5 },
+    };
+    const items = evaluationItems('survey', [smoking, fr]);
+    expect(items.map((i) => [i.label, i.value, i.calculated ?? false])).toEqual([
+      ['Smoking status', 'Former smoker', false],
+      ['Framingham', '4.5', true],
+    ]);
+  });
+});

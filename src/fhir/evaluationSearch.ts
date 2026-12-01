@@ -34,10 +34,9 @@ export function evaluationGroupQuery(
   const encounter = `Encounter/${encounterId}`;
   if (group === 'studies')
     return { type: 'DiagnosticReport', filter: { encounter, status: OBSERVATION_STATUSES } };
-  return {
-    type: 'Observation',
-    filter: { encounter, category: group, status: OBSERVATION_STATUSES },
-  };
+  // Scores include smoking status (social-history), the Framingham input (D27)
+  const category = group === 'survey' ? 'survey,social-history' : group;
+  return { type: 'Observation', filter: { encounter, category, status: OBSERVATION_STATUSES } };
 }
 
 /** Lookup of an evaluation by the id the wizard generated, before retrying a failed save (R3). */
