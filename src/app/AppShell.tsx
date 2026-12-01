@@ -2,7 +2,7 @@ import { Anchor, Box, Container, Group, Text } from '@mantine/core';
 import { IconMountain } from '@tabler/icons-react';
 import { Link, NavLink, Outlet } from 'react-router';
 
-/** App header (DS21, DS38): the app name links to Home; Home · Patients · About; synthetic-data notice. */
+/** App header (DS21, DS38, DS57): the app name links to Home; Home · Patients · Worksites · About; synthetic-data notice. */
 export function AppShell() {
   const link = (to: string, label: string) => (
     <Anchor
@@ -45,6 +45,7 @@ export function AppShell() {
               <Group gap="md" component="nav" aria-label="Main">
                 {link('/', 'Home')}
                 {link('/patients', 'Patients')}
+                {link('/worksites', 'Worksites')}
                 {link('/about', 'About')}
               </Group>
             </Group>

@@ -201,6 +201,9 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
 
   // Smoking status (Framingham input, D27): LOINC question + SNOMED answers
   coded('social-history', SYSTEM_LOINC, 'smoking-status', '72166-2', 'Tobacco smoking status'),
+  // Occupational exposure (spec 006, research R7)
+  coded('social-history', SYSTEM_LOINC, 'occupation-history', '11341-5', 'History of Occupation'),
+  coded('social-history', SYSTEM_LOINC, 'work-schedule', '74159-5', 'Work schedule NIOSH'),
   coded('smoking', SYSTEM_SNOMED, 'current-smoker', '77176002', 'Smoker'),
   coded('smoking', SYSTEM_SNOMED, 'former-smoker', '8517006', 'Ex-smoker'),
   coded('smoking', SYSTEM_SNOMED, 'never-smoker', '266919005', 'Never smoked tobacco'),

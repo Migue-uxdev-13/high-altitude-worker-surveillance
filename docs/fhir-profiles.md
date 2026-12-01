@@ -102,6 +102,37 @@ no duplicar la evaluación (spec 005, research R3).
 - **Anular una `Condition`:** `verificationStatus = entered-in-error` y se elimina `clinicalStatus`
   (invariante con-5 de R4). Es el único elemento que se quita.
 
+## Exposición ocupacional (spec 006)
+
+### Asignación laboral (Observation estilo ODH, sin declarar conformidad)
+
+- `code` LOINC 11341-5 *History of Occupation*, `category` `social-history`, `effectivePeriod`.
+- **Faena** en `focus` (`Location/{id}`, buscable) y en la extensión local
+  `{BASE}/StructureDefinition/worksite` (`valueReference` → Location, con `display`).
+- **Empleador** en `http://hl7.org/fhir/us/odh/StructureDefinition/odh-Employer-extension`
+  (`valueReference` → Organization).
+- `valueCodeableConcept.text` = cargo u ocupación.
+- Componentes: `{BASE}/CodeSystem/altitude-surveillance#exposure-type` → `exposure-type`;
+  LOINC 74159-5 *Work schedule NIOSH* → `work-shift`; `…#worksite-altitude` → altitud en `m`
+  (copia de `Location.position.altitude` al inscribir).
+- **Vigente** = `effectivePeriod` sin `end`; se busca con `date=gt{hoy}` (spec 006 R2). Cambiar de
+  faena o terminar la exposición cierra el original con `If-Match` (`end` = fecha).
+
+### CodeSystems
+
+| CodeSystem | Códigos |
+|---|---|
+| `exposure-type` | `chronic` (Chronic intermittent), `sporadic` (Sporadic). La exposición extrema se deriva de la altitud ≥ 5.500 m (D18) |
+| `work-shift` | `7x7`, `4x3`, `14x14`, `10x10`, `5x2`, `other` |
+| `company-role` (`Organization.type`) | `principal`, `contractor` |
+| `altitude-surveillance` (códigos de componente) | `exposure-type`, `worksite-altitude` |
+
+### Identificadores del seed
+
+- Empresas: `{BASE}/identifier/company-rut` con RUT ficticios (reemplaza el `http://www.sii.cl/rut`
+  inventado de `fhir-modeling-decisions.md` §B).
+- Faenas: `{BASE}/identifier/worksite` con un código por faena (`cerro-alto`, …).
+
 ## Identificador RUT
 
 Inspirado en CL Core (solo el identificador; no se valida el perfil completo):

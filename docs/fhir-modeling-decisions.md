@@ -121,6 +121,11 @@ ODH también define *Usual Work* (LOINC 21843-8 [M]). No aporta aquí.
 
 Opción **(3)**: una Observation "inspirada en ODH" (sin `meta.profile` de ODH) por asignación laboral, más **Organization** y **Location**.
 
+> **Actualizado en la spec 006 (2026-12-01):** EpisodeOfCare **sí** está en el servidor, pero se
+> descartó (no tiene campos para faena, turno ni altitud). La faena va además en **`focus`**, que el
+> servidor indexa, para buscar por faena. Los nombres de CodeSystems e identificadores definitivos
+> están en `docs/fhir-profiles.md` (en inglés; reemplazan los de esta sección).
+
 - **Faena** = `Location`. `position.altitude` va en metros: R4 define position con datum WGS84 y la misma semántica de KML, cuya altitud está en metros (https://hl7.org/fhir/R4/location-definitions.html#Location.position). `managingOrganization` apunta a la **empresa mandante**, de modo que la mandante se deriva de la faena y no hace falta duplicarla.
 - **Empleador directo / contratista** = `Organization` referenciada con la extensión ODH `odh-Employer-extension`. Si el trabajador es de la mandante, el empleador es la misma Organization de la mandante.
 - **Faena** referenciada con la extensión local `{SD}/faena` (Reference(Location)). En R4, `component.value[x]` no admite Reference.

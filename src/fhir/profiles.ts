@@ -54,6 +54,38 @@ export const ENTERED_IN_ERROR_REASONS = {
 } as const;
 export type EnteredInErrorReason = keyof typeof ENTERED_IN_ERROR_REASONS;
 
+/** Occupational exposure (spec 006, research R7; docs/fhir-profiles.md). */
+export const EXPOSURE_TYPE_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/exposure-type`;
+export const WORK_SHIFT_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/work-shift`;
+export const COMPANY_ROLE_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/company-role`;
+export const ALTITUDE_SURVEILLANCE_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/altitude-surveillance`;
+export const WORKSITE_EXT = `${FHIR_CANONICAL_BASE}/StructureDefinition/worksite`;
+export const ODH_EMPLOYER_EXT =
+  'http://hl7.org/fhir/us/odh/StructureDefinition/odh-Employer-extension';
+export const COMPANY_RUT_SYSTEM = `${FHIR_CANONICAL_BASE}/identifier/company-rut`;
+export const WORKSITE_IDENTIFIER_SYSTEM = `${FHIR_CANONICAL_BASE}/identifier/worksite`;
+
+export const EXPOSURE_TYPES = { chronic: 'Chronic intermittent', sporadic: 'Sporadic' } as const;
+export type ExposureType = keyof typeof EXPOSURE_TYPES;
+
+export const WORK_SHIFTS = {
+  '7x7': '7x7',
+  '4x3': '4x3',
+  '14x14': '14x14',
+  '10x10': '10x10',
+  '5x2': '5x2',
+  other: 'Other',
+} as const;
+export type WorkShift = keyof typeof WORK_SHIFTS;
+
+export const COMPANY_ROLES = { principal: 'Principal', contractor: 'Contractor' } as const;
+export type CompanyRole = keyof typeof COMPANY_ROLES;
+
+export const ALTITUDE_SURVEILLANCE_CODES = {
+  'exposure-type': 'Exposure type',
+  'worksite-altitude': 'Worksite altitude',
+} as const;
+
 /** Chilean RUN/RUT identifier (CL Core example). */
 export const RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN';
 export const CL_CORE_DNI_TYPE = {
