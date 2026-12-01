@@ -3,6 +3,7 @@ import { DatesProvider } from '@mantine/dates';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
+import { persistPatientList } from '@/features/patients/listStorage';
 import { resolver, theme } from '@/theme';
 import { router } from './routes';
 
@@ -11,6 +12,7 @@ const queryClient = new QueryClient({
     queries: { staleTime: 5 * 60 * 1000, retry: 1, refetchOnWindowFocus: false },
   },
 });
+persistPatientList(queryClient);
 
 export function App() {
   return (

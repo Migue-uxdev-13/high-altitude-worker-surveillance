@@ -4,7 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build && node scripts/check-secrets.mjs",
   "functions": {
-    "api/fhir.ts": { "maxDuration": 60 }
+    "api/fhir.ts": { "maxDuration": 60, "supportsCancellation": true }
   },
   "rewrites": [
     { "source": "/api/fhir/:path*", "destination": "/api/fhir?path=:path*" },

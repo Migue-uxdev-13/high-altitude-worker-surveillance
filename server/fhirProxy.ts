@@ -109,7 +109,18 @@ export async function handleFhirProxy(
 
   const timeoutMs = Number(env.FHIR_TIMEOUT_MS) > 0 ? Number(env.FHIR_TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  // When the browser gives up on a read (e.g. the losing copy of a hedged read), stop waiting
+  // upstream too. Writes are never cut short: once sent, the server should finish them.
+  const onClientAbort = () => controller.abort();
+  if (method === 'GET') {
+    if (request.signal.aborted) onClientAbort();
+    else request.signal.addEventListener('abort', onClientAbort, { once: true });
+  }
 
   let upstream: Response;
   try {
@@ -121,11 +132,12 @@ export async function handleFhirProxy(
     });
   } catch {
     // Never echo the underlying error: it may contain the base URL.
-    return controller.signal.aborted
-      ? operationOutcome(504, 'timeout', 'FHIR server did not respond in time')
-      : operationOutcome(503, 'transient', 'FHIR server unavailable');
+    if (timedOut) return operationOutcome(504, 'timeout', 'FHIR server did not respond in time');
+    if (controller.signal.aborted) return operationOutcome(499, 'transient', 'Client closed the request');
+    return operationOutcome(503, 'transient', 'FHIR server unavailable');
   } finally {
     clearTimeout(timer);
+    request.signal.removeEventListener('abort', onClientAbort);
   }
 
   if (upstream.status === 401 || upstream.status === 403) {

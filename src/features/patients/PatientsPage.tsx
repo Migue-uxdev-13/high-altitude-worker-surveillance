@@ -11,8 +11,7 @@ import { displayName } from '@/domain/patient';
 import { fetchPatientRecord, useActivePatientCount, usePatientsList, useRestorePatient } from './api';
 import { ArchiveDialog } from './ArchiveDialog';
 import { PatientsTable } from './PatientsTable';
-
-const PAGE_SIZE = 20;
+import { PAGE_SIZE } from '@/fhir/patientSearch';
 
 /** Patients list (DS23–DS25, contracts/ui-routes.md /patients). */
 export function PatientsPage() {
@@ -22,12 +21,12 @@ export function PatientsPage() {
   const [showArchived, setShowArchived] = useState(false);
   // Paging belongs to one search: a new term or filter starts again at the first page.
   const searchKey = `${debouncedTerm}|${showArchived}`;
-  const [paging, setPaging] = useState<{ key: string; url?: string; index: number }>({ key: searchKey, index: 0 });
-  const { url: pageUrl, index: pageIndex } = paging.key === searchKey ? paging : { url: undefined, index: 0 };
+  const [paging, setPaging] = useState<{ key: string; index: number }>({ key: searchKey, index: 0 });
+  const pageIndex = paging.key === searchKey ? paging.index : 0;
   const [toArchive, setToArchive] = useState<Patient | null>(null);
   const restore = useRestorePatient();
 
-  const list = usePatientsList({ term: debouncedTerm, showArchived, pageUrl });
+  const list = usePatientsList({ term: debouncedTerm, showArchived, page: pageIndex });
   const activeCount = useActivePatientCount();
   const page = list.data;
   const total = page?.total;
@@ -76,7 +75,9 @@ export function PatientsPage() {
       </Group>
 
       <div style={{ minHeight: 4 }} aria-live="polite">
-        {list.isFetching && page && <Progress value={100} animated size="xs" aria-label="Searching" />}
+        {list.isFetching && page && (
+          <Progress value={100} animated size="xs" aria-label={debouncedTerm ? 'Searching' : 'Updating list'} />
+        )}
       </div>
 
       {list.isError && (
@@ -122,15 +123,15 @@ export function PatientsPage() {
             <Group gap="xs">
               <Button
                 variant="default"
-                disabled={!page.prevUrl || pageIndex === 0 || list.isFetching}
-                onClick={() => setPaging({ key: searchKey, url: page.prevUrl, index: Math.max(0, pageIndex - 1) })}
+                disabled={pageIndex === 0 || list.isFetching}
+                onClick={() => setPaging({ key: searchKey, index: Math.max(0, pageIndex - 1) })}
               >
                 Previous
               </Button>
               <Button
                 variant="default"
-                disabled={!page.nextUrl || list.isFetching}
-                onClick={() => setPaging({ key: searchKey, url: page.nextUrl, index: pageIndex + 1 })}
+                disabled={total === undefined || to >= total || list.isFetching}
+                onClick={() => setPaging({ key: searchKey, index: pageIndex + 1 })}
               >
                 Next
               </Button>
