@@ -67,7 +67,7 @@ table-driven, con bordes (exactamente 18 años, fecha igual al inicio, 5.500 m e
 
 **Independent Test**: quickstart §4.
 
-- [ ] T014 [US2] En `src/features/patients/PatientsTable.tsx`, reemplazar `NotEnrolledBadge` por una celda que usa `useSurveillance(patient.id)` (misma clave que el encabezado): skeleton por celda, `SurveillanceBadge` o "Not enrolled"; si alguna consulta falla, una alerta `unfit` sobre la tabla con *Retry* y "Unavailable" en las celdas (DS63) en `src/features/patients/PatientsPage.tsx`; las filas no esperan a la columna (SC-005) (depende de T007, T009)
+- [X] T014 [US2] En `src/features/patients/PatientsTable.tsx`, reemplazar `NotEnrolledBadge` por una celda que usa `useSurveillance(patient.id)` (misma clave que el encabezado): skeleton por celda, `SurveillanceBadge` o "Not enrolled"; si alguna consulta falla, una alerta `unfit` sobre la tabla con *Retry* y "Unavailable" en las celdas (DS63) en `src/features/patients/PatientsPage.tsx`; las filas no esperan a la columna (SC-005) (depende de T007, T009)
 
 **Checkpoint**: quickstart §4 pasa; `e2e:patients` 11/11.
 
@@ -93,9 +93,9 @@ table-driven, con bordes (exactamente 18 años, fecha igual al inicio, 5.500 m e
 
 **Independent Test**: quickstart §6–§7.
 
-- [ ] T018 [P] [US4] Crear `src/features/occupational/WorksitesPage.tsx` (DS64, `Worksites*.dc.html`): tabla de solo lectura con faena, altitud, mandante y conteo de inscritos por fila con su propio estado ("Enrolled counts load separately."), badge extremo con "Verify SEREMI authorization", vacío "No worksites loaded yet." y conectarla a `/worksites` (depende de T007)
-- [ ] T019 [P] [US4] Crear `src/features/occupational/WorksiteDetailPage.tsx` (`WorksiteDetail*.dc.html`): breadcrumb, datos con coordenadas en texto, conteo y tabla de inscritos (nombre leído por id, RUT, empleador, turno, desde) con enlace a la ficha y vacío; conectarla a `/worksites/:id` (depende de T007)
-- [ ] T020 [US4] Agregar la tarjeta *Worksites* (ícono `mountain`, número de faenas e inscritos con estado propio) a `src/features/home/HomePage.tsx` (DS57) (depende de T007)
+- [X] T018 [P] [US4] Crear `src/features/occupational/WorksitesPage.tsx` (DS64, `Worksites*.dc.html`): tabla de solo lectura con faena, altitud, mandante y conteo de inscritos por fila con su propio estado ("Enrolled counts load separately."), badge extremo con "Verify SEREMI authorization", vacío "No worksites loaded yet." y conectarla a `/worksites` (depende de T007)
+- [X] T019 [P] [US4] Crear `src/features/occupational/WorksiteDetailPage.tsx` (`WorksiteDetail*.dc.html`): breadcrumb, datos con coordenadas en texto, conteo y tabla de inscritos (nombre leído por id, RUT, empleador, turno, desde) con enlace a la ficha y vacío; conectarla a `/worksites/:id` (depende de T007)
+- [X] T020 [US4] Agregar la tarjeta *Worksites* (ícono `mountain`, número de faenas e inscritos con estado propio) a `src/features/home/HomePage.tsx` (DS57) (depende de T007)
 
 **Checkpoint**: quickstart §6–§7 pasan (SC-006).
 

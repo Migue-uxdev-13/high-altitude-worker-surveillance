@@ -25,6 +25,7 @@ import { Link } from 'react-router';
 import { StatusAlert, StatusBadge } from '@/components/status';
 import { formatRut } from '@/domain/rut';
 import { useActivePatientCount } from '@/features/patients/api';
+import { useHomeWorksitesSummary } from '@/features/occupational/api';
 import { formatDateTime } from '@/features/patients/format';
 import { DEMO_CLINICIAN } from './demoClinician';
 import { formatLongDate, formatOpenedAt, greetingFor } from './greeting';
@@ -234,6 +235,31 @@ function RecentlyOpened() {
   );
 }
 
+function WorksitesCard() {
+  const summary = useHomeWorksitesSummary();
+  return (
+    <Box component={Link} to="/worksites" className="home-card" bg="var(--haws-surface)" style={{ ...cardStyle, minHeight: undefined }}>
+      <CardHead tone="muted" icon={<IconMountain size={20} stroke={1.75} />} right={chevron} />
+      <Stack gap={4}>
+        <Title order={2} fz={17} lh="24px">
+          Worksites
+        </Title>
+        <Text size="sm" c="var(--haws-text-muted)">
+          Worksites with their altitude, principal company and enrolled workers.
+        </Text>
+      </Stack>
+      {/* Counts load on their own (DS57) */}
+      <Text size="sm" c="var(--haws-text-muted)" mt="auto" className="haws-num" aria-live="polite">
+        {summary.data
+          ? `${summary.data.worksites} worksites · ${summary.data.enrolled} enrolled`
+          : summary.isError
+            ? 'Counts unavailable'
+            : 'Counting…'}
+      </Text>
+    </Box>
+  );
+}
+
 function AboutCard() {
   return (
     <Box
@@ -384,6 +410,7 @@ export function HomePage() {
           <PatientsCard />
           <NewPatientCard />
           <RecentlyOpened />
+          <WorksitesCard />
           <AboutCard />
         </Box>
         <Stack
