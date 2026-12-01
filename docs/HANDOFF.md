@@ -1,6 +1,6 @@
 # Handoff: estado del proyecto y cómo continuar
 
-> **Fecha:** 2026-11-30 · **Último merge:** PR #8 (`fix/patient-list-latency`) en `main`; la spec 003 está en PR.
+> **Fecha:** 2026-12-01 · **Último merge:** PR #7 (`003-patient-chart`) en `main`. **Hito A completo.**
 > Es un traspaso para retomar en una sesión nueva. Las reglas y el mapa de documentos están en
 > [`CLAUDE.md`](../CLAUDE.md); aquí solo va el **estado**, lo **aprendido** y el **siguiente paso**.
 
@@ -8,45 +8,36 @@
 
 | | |
 |---|---|
-| Producción | <https://high-altitude-worker-surveillance.vercel.app>: lista, búsqueda, alta, edición, archivo y eliminación de pacientes |
+| Producción | <https://high-altitude-worker-surveillance.vercel.app>: pacientes (lista, búsqueda, alta, edición, archivo y eliminación) y ficha clínica (signos vitales con historial, condiciones y medicamentos) |
 | Repositorio | `Migue-uxdev-13/high-altitude-worker-surveillance`, `main` protegida (check `ci` obligatorio, sin push directo, aplica también a admins) |
 | Previews | Vercel, protegidos con Vercel Authentication (solo el responsable los abre) |
-| Tests | 161 unitarios + `npm run e2e:patients` (11/11 contra el servidor; requiere `npm run dev`) |
+| Tests | 327 unitarios + `npm run e2e:patients` (11/11 contra el servidor; requiere `npm run dev`) |
 
 ### Specs
 
 | Spec | Estado | Notas |
 |---|---|---|
 | `001-foundations` | ✅ 38/38 | Proxy seguro, cliente FHIR, CI, catálogo de 43 códigos validados, spikes |
-| `002-patient-management` | ✅ 33/34 | Pendiente **T032**: revisar la vista a 375 px y la accesibilidad básica (el redimensionado automático de Chrome no funcionó) |
-| `003-patient-chart` | 🔄 en PR | Ficha clínica: signos vitales con historial, condiciones y medicamentos. Cierra el **Hito A** al integrarse |
+| `002-patient-management` | ✅ 34/34 | T032 revisado a mano por el responsable |
+| `003-patient-chart` | ✅ 27/27 | Ficha clínica: signos vitales con historial, condiciones y medicamentos. Cierra el **Hito A** |
 
-## 2. Siguiente paso: spec 003 (ficha del paciente)
+## 2. Siguiente paso: Fase 3 (entrega del challenge)
 
-Alcance según `docs/PLAN.md` Fase 2, `docs/INFORMATION-ARCHITECTURE.md` §5.5 y §7, y las pantallas
-`PatientChart*.dc.html` (DS29, DS30, DS36):
-- **Signos vitales:** PA, FC, T°, FR, SpO₂, talla, peso e IMC, con último valor, fecha e historial.
-- **Condiciones activas:** enfermedades separadas de los hallazgos (D11).
-- **Medicamentos activos:** MedicationRequest + MedicationStatement (D10).
-- **Encaje:** se agrega en `src/features/patients/PatientPage.tsx`, reemplazando el placeholder
-  "Clinical summary arrives in the next release.".
+El Hito A está implementado y desplegado. Antes de cualquier spec del Hito B hay que cerrar la
+**Fase 3** de `docs/PLAN.md` (constitución I):
+- **README** para terceros: qué hace la app, cómo correrla en local (`.env.local` con `FHIR_BASE_URL`
+  y `FHIR_TOKEN`), arquitectura (proxy, cliente FHIR, búsqueda por posición D23), decisiones (enlace
+  al PLAN) y capturas.
+- **Página About** (`AboutPage.tsx` es mínima): completar según `About.dc.html` y DS34/DS37.
+- **Prueba manual completa** en producción contra los 10 pacientes de ejemplo y revisión de los
+  estados transversales (IA §3).
+- **Tag** `v0.1.0-challenge`.
 
-**Insumos ya listos:**
-- Catálogo con conjuntos de códigos equivalentes en `src/fhir/codes.ts` (`codesFor(key)`, incluye
-  SpO₂ 2708-6 y 59408-5).
-- Componentes de diseño: `docs/design/components/VitalTile.md` y `SectionCard.md`.
-- Estados por sección: `PatientChartStates.dc.html`.
-
-**Restricciones medidas que la 003 debe respetar:**
-- Las búsquedas **por paciente** tardan de 10 a 25 s, y el tiempo crece con la cantidad de recursos
-  devueltos (~0,8 s por recurso): pedir **solo los códigos necesarios** y páginas pequeñas.
-- Una consulta por sección, en paralelo, y cada sección con su propio estado (constitución VII).
-- Los pacientes Synthea **no tienen SpO₂** y casi no tienen temperatura: el estado "No data" es
-  esperado.
-- Hay muchos "hallazgos" sociales registrados como Condition (D11).
-
-**Flujo:** `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` →
-`/speckit-implement`, con el esquema híbrido (abajo).
+**Lo que ya sirve para el Hito B:**
+- `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).
+- `SectionCard` + `sectionState` (`src/components/`): base de las pestañas *Surveillance* y
+  *Acclimatization*.
+- `src/domain/vitals.ts`, `conditions.ts` y `medications.ts`: insumos del motor de reglas (Fase 6).
 
 ## 3. Comportamientos del servidor HAPI del challenge (medidos)
 
@@ -91,7 +82,7 @@ Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-manageme
 
 ## 6. Para empezar la próxima sesión
 
-> Lee `CLAUDE.md` y `docs/HANDOFF.md`. Si el PR de `003-patient-chart` está integrado, el Hito A
-> está completo: sigue con la Fase 3 de `docs/PLAN.md` (entrega del challenge: About, revisión de
-> estados transversales y despliegue verificado) antes de cualquier spec del Hito B (constitución I).
-> Para leer listas del servidor usa `searchByOffset` (`src/fhir/offsetSearch.ts`, PLAN D23).
+> Lee `CLAUDE.md` y `docs/HANDOFF.md`. El Hito A está completo: sigue con la Fase 3 de
+> `docs/PLAN.md` (README, About, prueba manual en producción y tag `v0.1.0-challenge`) antes de
+> cualquier spec del Hito B (constitución I). Para leer listas del servidor usa `searchByOffset`
+> (`src/fhir/offsetSearch.ts`, PLAN D23).

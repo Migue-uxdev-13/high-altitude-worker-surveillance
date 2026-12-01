@@ -129,7 +129,7 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 - [X] T024 [P] Revisar textos contra `docs/design/screens/source/PatientChart*.dc.html` (inglés, sin asumir género), teclado y nombres accesibles (FR-031, FR-032) y la vista a 375 px (tiles en 2 columnas, secciones en 1, modal a ancho completo) en `src/features/chart/`
 - [X] T025 [P] Actualizar documentación: `docs/HANDOFF.md` (estado de la 003 y Hito A), `docs/PLAN.md` Fase 2 (casillas de aceptación), `docs/design/screens/README.md` si cambia alguna decisión DS, y `CLAUDE.md` si cambian los comandos
 - [X] T026 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes` y `npm run build`; todo en verde
-- [ ] T027 Validar el quickstart completo contra el servidor real en localhost y en el preview de Vercel (§3–§6), y registrar los resultados por criterio de éxito (SC-001 a SC-008) en `specs/003-patient-chart/checklists/requirements.md`
+- [X] T027 Validar el quickstart completo contra el servidor real en localhost y en el preview de Vercel (§3–§6), y registrar los resultados por criterio de éxito (SC-001 a SC-008) en `specs/003-patient-chart/checklists/requirements.md`
 
 ---
 
