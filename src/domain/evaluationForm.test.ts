@@ -5,6 +5,7 @@ import {
   defaultEvaluationValues,
   effectiveBmi,
   effectiveFramingham,
+  missingWithSteps,
   framinghamSuggestion,
   withFraminghamSuggestion,
   stepOf,
@@ -285,4 +286,15 @@ describe('framinghamSuggestion (D27)', () => {
       framinghamCalculated: false,
     });
   });
+});
+
+describe('missingWithSteps', () => {
+  it.each([
+    [
+      ['total cholesterol', 'HDL', 'blood pressure'],
+      'total cholesterol and HDL (Laboratory step), blood pressure (Vital signs step)',
+    ],
+    [['smoking status'], 'smoking status (this step)'],
+    [['valid values'], 'valid values'],
+  ])('%o → %s', (missing, text) => expect(missingWithSteps(missing)).toBe(text));
 });

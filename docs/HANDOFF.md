@@ -24,6 +24,7 @@
 | Home (PR #11, sin spec) | ✅ | Pantalla de inicio (DS38–DS41) con perfil de demostración fijo, *Recently opened* en `localStorage`, logo → Home, botón × en la búsqueda |
 | `005-clinical-data-entry` | ✅ 39/39 | Asistente de evaluación (6 pasos, una transacción), pestaña *Evaluations* y detalle, agregar condición y medicamento, anulación con auditoría. D25 (total Lake Louise), D26 (Framingham local) |
 | PR #15 (sin spec) | ✅ | Tabaquismo en *Scores*, Framingham chileno sugerido y sobrescribible (D27, `docs/terminology/framingham-chile.md`), revisión con tiles por grupo |
+| `006-occupational-enrollment` | 🔄 en PR | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed `npm run seed:worksites` cargado en el servidor |
 
 ## 2. Siguiente paso
 
@@ -63,6 +64,8 @@
 | Transacción de 26 recursos con `urn:uuid` y `Prefer: return=representation` ≈ 0,7 s, devuelve cada recurso con su ETag | La evaluación se guarda en una transacción y el detalle se siembra con la respuesta (spec 005 R2) |
 | Un `If-Match` vencido dentro de una transacción → 409 y no cambia nada | Conflicto de anulación atómico (spec 005 R5) |
 | No valida el invariante con-5 de `Condition` | La app igual quita `clinicalStatus` al anular (constitución II) |
+| `focus` está indexado; `date=gt{hoy}` sobre un `effectivePeriod` abierto coincide y uno cerrado hoy o antes no | Asignación vigente = periodo sin fin, buscable por paciente y por faena (spec 006 R1, R2) |
+| `_include=Observation:subject` ≈ 10,6 s | No usar `_include`: leer pacientes y empresas por id (spec 006 R5) |
 
 Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-management/research.md` (R5, R5b, R6).
 

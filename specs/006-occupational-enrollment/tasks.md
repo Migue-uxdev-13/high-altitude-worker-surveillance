@@ -103,12 +103,12 @@ table-driven, con bordes (exactamente 18 años, fecha igual al inicio, 5.500 m e
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T021 [P] Hacer que `framinghamSuggestion` en `src/domain/evaluationForm.ts` nombre el paso de cada dato faltante ("total cholesterol and HDL (Laboratory step), blood pressure (Vital signs step)", R8) y ajustar el texto en `src/features/evaluations/wizard/steps.tsx`; tests en `src/domain/evaluationForm.test.ts`
-- [ ] T022 [P] Revisar textos contra los artboards de la Fase 5, teclado y nombres accesibles de diálogos, radios y tablas (FR-020) en `src/features/occupational/` y `src/features/patients/`
-- [ ] T023 [P] Actualizar documentación: `docs/INFORMATION-ARCHITECTURE.md` §5.6 (sin pestaña Surveillance; sección en *Overview*; *End exposure*), `docs/PLAN.md` Fase 5 (casillas de aceptación), `docs/design/screens/README.md` (observaciones de la Fase 5 resueltas), `docs/HANDOFF.md` (estado de la 006 y comportamientos del spike 006)
-- [ ] T024 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes` y `npm run build`, revisando el código de salida de cada uno por separado; todo en verde
-- [ ] T025 Validar el quickstart contra el servidor real en localhost (§1–§10) con un paciente de prueba ficticio y `npm run e2e:patients` (11/11); registrar los resultados por criterio de éxito (SC-001 a SC-007) en `specs/006-occupational-enrollment/checklists/verification.md`
-- [ ] T026 Push y PR con la descripción completa; avisar explícitamente cuando el PR esté completo para el merge (`docs/HANDOFF.md` §4)
+- [X] T021 [P] Hacer que `framinghamSuggestion` en `src/domain/evaluationForm.ts` nombre el paso de cada dato faltante ("total cholesterol and HDL (Laboratory step), blood pressure (Vital signs step)", R8) y ajustar el texto en `src/features/evaluations/wizard/steps.tsx`; tests en `src/domain/evaluationForm.test.ts`
+- [X] T022 [P] Revisar textos contra los artboards de la Fase 5, teclado y nombres accesibles de diálogos, radios y tablas (FR-020) en `src/features/occupational/` y `src/features/patients/`
+- [X] T023 [P] Actualizar documentación: `docs/INFORMATION-ARCHITECTURE.md` §5.6 (sin pestaña Surveillance; sección en *Overview*; *End exposure*), `docs/PLAN.md` Fase 5 (casillas de aceptación), `docs/design/screens/README.md` (observaciones de la Fase 5 resueltas), `docs/HANDOFF.md` (estado de la 006 y comportamientos del spike 006)
+- [X] T024 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes` y `npm run build`, revisando el código de salida de cada uno por separado; todo en verde
+- [X] T025 Validar el quickstart contra el servidor real en localhost (§1–§10) con un paciente de prueba ficticio y `npm run e2e:patients` (11/11); registrar los resultados por criterio de éxito (SC-001 a SC-007) en `specs/006-occupational-enrollment/checklists/verification.md`
+- [X] T026 Push y PR con la descripción completa; avisar explícitamente cuando el PR esté completo para el merge (`docs/HANDOFF.md` §4)
 
 ---
 

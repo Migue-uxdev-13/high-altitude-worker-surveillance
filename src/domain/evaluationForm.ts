@@ -298,3 +298,29 @@ export function withFraminghamSuggestion(
   if (v.framinghamOverridden || s.status !== 'ready') return { ...v, framinghamCalculated: false };
   return { ...v, framingham: String(s.risk), framinghamCalculated: true };
 }
+
+const MISSING_WHERE: Record<string, string> = {
+  'total cholesterol': 'Laboratory step',
+  HDL: 'Laboratory step',
+  'blood pressure': 'Vital signs step',
+  'smoking status': 'this step',
+  'diabetes status': 'loading the active conditions',
+  sex: 'patient record',
+  age: 'patient record',
+};
+
+/** "total cholesterol and HDL (Laboratory step), blood pressure (Vital signs step)" (EvaluationWizardScoresMissing). */
+export function missingWithSteps(missing: string[]): string {
+  const groups = new Map<string, string[]>();
+  for (const m of missing) {
+    const where = MISSING_WHERE[m] ?? '';
+    groups.set(where, [...(groups.get(where) ?? []), m]);
+  }
+  return [...groups.entries()]
+    .map(([where, items]) => {
+      const list =
+        items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0];
+      return where ? `${list} (${where})` : list;
+    })
+    .join(', ');
+}

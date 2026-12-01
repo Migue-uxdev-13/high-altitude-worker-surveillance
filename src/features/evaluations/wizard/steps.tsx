@@ -5,6 +5,7 @@ import { StatusAlert } from '@/components/status';
 import {
   effectiveBmi,
   effectiveFramingham,
+  missingWithSteps,
   STEP_LABELS,
   type FraminghamSuggestion,
   type Issues,
@@ -66,7 +67,8 @@ function framinghamHint(s: FraminghamSuggestion, overridden: boolean): string {
       ? `Suggested ${s.risk} % from ${s.inputs}. Clear the field to use it.`
       : `Suggested from ${s.inputs}. Type another value to override.`;
   }
-  if (s.status === 'missing') return `To suggest a value, the app needs: ${s.missing.join(', ')}.`;
+  if (s.status === 'missing')
+    return `To suggest a value, the app needs: ${missingWithSteps(s.missing)}. You can also type the value from the table.`;
   return s.reason;
 }
 

@@ -163,19 +163,15 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 
 ## Observaciones pendientes
 
-- **Fase 5** (revisar antes de `/speckit-plan` de la 006):
-  - **Smoking status no coincide con la app:** el canvas muestra *Non-smoker* / *Smoker*; la app
-    implementada (spec 005) usa *Current smoker* / *Former smoker* / *Never smoked* (LOINC 72166-2).
-    Manda la app.
-  - **"Open period" sugiere algo que la app no hace:** la alerta dice "End the older one with End
-    exposure", pero *End exposure* cierra la asignación vigente, que es la más reciente (FR-013).
-    Hay que cambiar el texto (por ejemplo "Correct the older one at the source") o decidir cómo
-    cerrar la antigua.
-  - En `ChangeWorksiteDialog` la fecha de ejemplo (15 Dec 2026) es futura respecto del día de
-    ejemplo (1 Dec 2026); la regla "no futura" de FR-012 se mantiene.
-  - Los conteos de inscritos de la Home y de *Worksites* requieren consultas extra (Assumptions de
-    la spec): el plan debe acotarlas y mostrarlos con su propio estado de carga.
-  - El paciente archivado (sección de solo lectura) y los toasts quedan como notas del canvas.
+- **Fase 5** (implementada en la spec 006, 2026-12-01):
+  - Tabaquismo: manda lo implementado (*Current* / *Former* / *Never smoked*).
+  - "Open period" dice "Correct the older one at the source" (*End exposure* cierra solo la vigente).
+  - El selector de faena es un `select` nativo cuyas opciones llevan altitud, mandante y la marca
+    extrema; el aviso SEREMI va debajo al elegir una faena extrema.
+  - Los conteos de *Worksites* y de la Home cargan por su cuenta (una búsqueda `_summary=count` por
+    faena con `focus`).
+  - El mensaje de Framingham cuando faltan datos nombra el paso de cada uno
+    (`EvaluationWizardScoresMissing`).
 
 - **Fase 4** (implementada en la spec 005, 2026-12-01):
   - Los datos anulados **no aparecen** en el detalle (manda la spec; la nota de "struck through"

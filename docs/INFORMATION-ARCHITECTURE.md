@@ -230,6 +230,13 @@ flowchart TD
     CWD --> CT["Transaction: close previous ODH effectivePeriod.end<br/>+ create new ODH Observation"] --> SV
 ```
 
+> **Implementado en la spec 006:** no hay pestaña *Surveillance* todavía (Fase 6): la inscripción
+> se ve en el encabezado (badge "Enrolled · <faena> · <altitud> m") y en la sección *Occupational
+> exposure* de *Overview*, con *Enroll in surveillance*, *Change worksite* y **End exposure** (cierra
+> la asignación vigente; el paciente vuelve a *Not enrolled*). La asignación es una Observation con la
+> faena en `focus`; vigente = periodo sin fin. Empresas y faenas vienen del seed (`npm run
+> seed:worksites`) y se consultan en `/worksites` (solo lectura).
+
 ### 5.7 🅱 Registrar una evaluación (asistente)
 
 ```mermaid
