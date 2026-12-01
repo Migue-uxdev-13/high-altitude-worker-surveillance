@@ -18,6 +18,7 @@ import { usePatient, useRestorePatient } from './api';
 import { ArchiveDialog } from './ArchiveDialog';
 import { DeleteDialog } from './DeleteDialog';
 import { formatDateTime } from './format';
+import { HeaderEnrollAction } from '@/features/occupational/ExposureSection';
 import { ChartTabs } from './ChartTabs';
 import type { ChartContext } from './chartContext';
 import { PatientHeader } from './PatientHeader';
@@ -129,6 +130,7 @@ export function PatientPage() {
       >
         New evaluation
       </Button>
+      <HeaderEnrollAction record={record} />
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
           <Button variant="default" leftSection={<IconDots size={16} stroke={1.75} />}>
