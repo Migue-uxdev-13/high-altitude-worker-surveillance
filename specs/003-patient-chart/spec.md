@@ -169,7 +169,8 @@ muestra un error con *Retry* mientras las otras muestran sus datos.
 4. **Given** una sección con error, **When** el clínico pulsa *Retry*, **Then** solo esa sección
    vuelve a cargar.
 5. **Given** una ficha ya visitada en la sesión, **When** el clínico vuelve a abrirla, **Then** ve
-   de inmediato los datos anteriores y un indicador pequeño junto al título mientras se actualizan.
+   de inmediato los datos anteriores; si tienen más de 5 minutos, además se actualizan en segundo
+   plano con un indicador pequeño junto al título.
 6. **Given** un paciente archivado, **When** se abre su ficha, **Then** el resumen clínico se
    muestra igual, de solo lectura, bajo el aviso de archivado existente.
 
@@ -199,8 +200,8 @@ muestra un error con *Retry* mientras las otras muestran sus datos.
 - **Medicamento sin nombre legible**: se muestra "Unnamed medication" y su origen.
 - **El mismo fármaco como prescripción y como declaración**: aparecen ambas entradas, cada una con
   su origen.
-- **Más resultados que una página del servidor** en condiciones o medicamentos: se muestran todos
-  los activos, no solo la primera página.
+- **Muchos registros** en condiciones o medicamentos: se muestran hasta 50 por sección (el máximo
+  observado en los datos de ejemplo es 13); si hay más, la sección lo indica ("Showing 50 of N").
 - **El paciente no existe o fue eliminado**: se mantiene el comportamiento actual de la página del
   paciente (spec 002); las secciones clínicas no se muestran.
 
@@ -229,7 +230,7 @@ muestra un error con *Retry* mientras las otras muestran sus datos.
 - **FR-006**: El error o la demora de una sección NO DEBE ocultar ni bloquear el encabezado ni las
   demás secciones. *Retry* DEBE reintentar solo la sección afectada.
 - **FR-007**: Al volver a una ficha ya visitada en la sesión, el sistema DEBE mostrar de inmediato
-  los datos anteriores y actualizarlos en segundo plano.
+  los datos anteriores y, si tienen más de 5 minutos, actualizarlos en segundo plano.
 - **FR-008**: Las consultas DEBEN acotarse al paciente y a los conceptos clínicos que la sección
   muestra (constitución VII, D12): la sección de signos vitales pide solo los 8 conceptos, y el
   historial se obtiene solo cuando el clínico lo abre, salvo que los datos ya estén disponibles.
