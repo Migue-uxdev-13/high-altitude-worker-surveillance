@@ -1,6 +1,6 @@
 # Handoff: estado del proyecto y cómo continuar
 
-> **Fecha:** 2026-12-01 · **Último merge:** PR #9 en `main`; la spec 004 (entrega) está en PR. **Hito A completo.**
+> **Fecha:** 2026-12-01 · **Último merge:** PR #11 (Home) en `main`. **Hito A entregado** (specs 001–004).
 > Es un traspaso para retomar en una sesión nueva. Las reglas y el mapa de documentos están en
 > [`CLAUDE.md`](../CLAUDE.md); aquí solo va el **estado**, lo **aprendido** y el **siguiente paso**.
 
@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Producción | <https://high-altitude-worker-surveillance.vercel.app>: pacientes (lista, búsqueda, alta, edición, archivo y eliminación) y ficha clínica (signos vitales con historial, condiciones y medicamentos) |
+| Producción | <https://high-altitude-worker-surveillance.vercel.app>: Home (`/`), pacientes (lista, búsqueda, alta, edición, archivo y eliminación) y ficha clínica (signos vitales con historial, condiciones y medicamentos) |
 | Repositorio | `Migue-uxdev-13/high-altitude-worker-surveillance`, `main` protegida (check `ci` obligatorio, sin push directo, aplica también a admins) |
 | Previews | Vercel, protegidos con Vercel Authentication (solo el responsable los abre) |
-| Tests | 327 unitarios + `npm run e2e:patients` (11/11 contra el servidor; requiere `npm run dev`) |
+| Tests | 347 unitarios + `npm run e2e:patients` (11/11 contra el servidor; requiere `npm run dev`) |
 
 ### Specs
 
@@ -20,13 +20,14 @@
 | `001-foundations` | ✅ 38/38 | Proxy seguro, cliente FHIR, CI, catálogo de 43 códigos validados, spikes |
 | `002-patient-management` | ✅ 34/34 | T032 revisado a mano por el responsable |
 | `003-patient-chart` | ✅ 27/27 | Ficha clínica: signos vitales con historial, condiciones y medicamentos |
-| `004-challenge-delivery` | 🔄 en PR | Verificación en producción, README en inglés (D24), About completa, versión 0.1.0. Falta la etiqueta `v0.1.0-challenge` tras el merge |
+| `004-challenge-delivery` | ✅ 18/19 | Verificación en producción, README en inglés (D24), About completa, versión 0.1.0. Falta solo la etiqueta `v0.1.0-challenge` (T015) |
+| Home (PR #11, sin spec) | ✅ | Pantalla de inicio (DS38–DS41) con perfil de demostración fijo, *Recently opened* en `localStorage`, logo → Home, botón × en la búsqueda |
 
 ## 2. Siguiente paso: etiqueta de entrega y luego Hito B
 
-1. Tras el merge de la spec 004: etiqueta `v0.1.0-challenge` sobre el commit del merge
-   (`git tag -a v0.1.0-challenge <sha> -m "Medblocks FHIR App Challenge delivery"` y
-   `git push origin v0.1.0-challenge`) y comprobar que About en producción dice `Version 0.1.0`.
+1. **Etiqueta `v0.1.0-challenge` (T015), a cargo del responsable:** el modo automático bloquea
+   que Claude la cree. `git tag -a v0.1.0-challenge d610d96 -m "Medblocks FHIR App Challenge delivery"`
+   y `git push origin v0.1.0-challenge`. About en producción ya muestra `Version 0.1.0`.
 2. Pendiente sin bloquear: que una persona externa siga el README (SC-003 de la 004).
 3. Después, el **Hito B** (constitución I lo permite con el Hito A entregado): Fase 4 de
    `docs/PLAN.md` (registro de datos clínicos) con Spec Kit.
@@ -82,6 +83,6 @@ Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-manageme
 
 ## 6. Para empezar la próxima sesión
 
-> Lee `CLAUDE.md` y `docs/HANDOFF.md`. El Hito A está entregado (specs 001–004). Si falta, crea la
-> etiqueta `v0.1.0-challenge`. Luego empieza el Hito B con la Fase 4 de `docs/PLAN.md` usando Spec
+> Lee `CLAUDE.md` y `docs/HANDOFF.md`. El Hito A está entregado (specs 001–004) y la Home está en
+> `main`. Si falta, pide al responsable la etiqueta `v0.1.0-challenge`. Luego empieza el Hito B con la Fase 4 de `docs/PLAN.md` usando Spec
 > Kit. Para leer listas del servidor usa `searchByOffset` (`src/fhir/offsetSearch.ts`, PLAN D23).

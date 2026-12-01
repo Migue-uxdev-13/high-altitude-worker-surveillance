@@ -94,3 +94,13 @@ credenciales (búsqueda de `medblocks` y `http(s)://` en el texto: 0 coincidenci
   `.env.local`, OK con token y URL reales (SC-004).
 - **SC-003 (persona externa siguiendo solo el README): pending.** No hay una persona disponible
   antes de la entrega (decisión del responsable, 2026-12-01). No bloquea la etiqueta.
+
+## 8. Cierre (US4, producción, 2026-12-01)
+
+- PR #10 integrado en `main` (merge `d610d96`).
+- **SC-005: pass.** El bundle de producción contiene el pie de About con `Version 0.1.0`
+  (verificado de nuevo tras el despliegue del merge `1996b55`, PR #11 *Home*).
+- **T015: pendiente del responsable.** El modo automático de Claude Code bloqueó la creación y el
+  push de la etiqueta. Comando:
+  `git tag -a v0.1.0-challenge d610d96 -m "Medblocks FHIR App Challenge delivery"` y
+  `git push origin v0.1.0-challenge`.
