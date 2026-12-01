@@ -122,17 +122,19 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 
 ## Observaciones pendientes
 
-- **Fase 4** (revisar antes de `/speckit-plan`):
-  - **Contradice la spec:** la nota de `VitalSignHistory` dice que las mediciones anuladas
-    "stay in the evaluation detail, struck through". La spec (US2 escenario 4, FR-016 y FR-027)
-    dice que el dato anulado **no aparece** en el detalle. Manda la spec: esa nota no se
-    implementa.
-  - En el detalle de la evaluación, solo la Hb muestra el menú abierto; el plan debe dar el menú
-    *Mark as entered in error* a cada dato (FR-023).
-  - El diálogo para anular la evaluación completa ofrece los mismos motivos que un dato, incluido
-    *Wrong value*. Es lo que pide FR-026b; se puede revisar si conviene otra lista.
-  - No hay vista a 375 px del asistente: solo existe la regla del stepper compacto (DS44).
-  - El paciente archivado y *Pregnancy* oculta quedan como notas del canvas, no como artboards.
+- **Fase 4** (implementada en la spec 005, 2026-12-01):
+  - Los datos anulados **no aparecen** en el detalle (manda la spec; la nota de "struck through"
+    de `VitalSignHistory` no se implementó).
+  - Cada dato del detalle, cada medición del historial, cada condición y cada medicamento
+    declarado tiene su menú *Mark as entered in error* (FR-023).
+  - El diálogo de la evaluación dice "this evaluation" y el botón espera a que carguen los 4
+    grupos (conteo y ETags). Usa los mismos motivos que un dato (FR-026b).
+  - El historial de un signo vital sigue siendo un modal (spec 003); se le agregó el origen por
+    fila y el menú. Abrirlo bajo los tiles (DS55) queda para cuando se rediseñe la ficha.
+  - El rótulo de Framingham es "10-year coronary risk (Chilean table)" por D26.
+  - Los toasts quedaron abajo a la derecha en toda la app (DS56).
+  - Pendiente: revisar a mano la vista a 375 px del asistente (el navegador de prueba no permitió
+    cambiar el ancho).
 
 - **Home** (implementada el 2026-12-01; resuelto con el responsable):
   - El panel *Signed in as* y el saludo usan un **perfil de demostración fijo y ficticio**

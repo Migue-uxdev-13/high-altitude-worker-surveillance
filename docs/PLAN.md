@@ -225,9 +225,9 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - **Anular un dato clínico** (D21): "Mark as entered in error" en una Observation, Condition, MedicationStatement o DiagnosticReport. El dato queda en el servidor (`status` o `verificationStatus` = `entered-in-error`), desaparece de la ficha y del semáforo, y se registra un `AuditEvent` con el motivo. No hay borrado físico de datos clínicos individuales.
 
 **Aceptación:**
-- [ ] Una evaluación completa se guarda en una sola transacción y aparece en la ficha.
-- [ ] `validate-codes` cubre las listas SNOMED, RxNorm y ATC.
-- [ ] Hay tests de los *builders* (formulario → recurso FHIR válido).
+- [x] Una evaluación completa se guarda en una sola transacción y aparece en la ficha (spec 005, verificado contra el servidor).
+- [x] `validate-codes` cubre las listas SNOMED, RxNorm y ATC (67 códigos válidos).
+- [x] Hay tests de los *builders* (formulario → recurso FHIR válido).
 
 #### Fase 5. Datos ocupacionales e inscripción
 - Seed de `Organization` (mandantes y contratistas) y `Location` (faenas con altitud).
