@@ -34,6 +34,6 @@ guardado, tras R3).
 |---|---|
 | Guardar evaluación | `['evaluation', id]` y sus 4 grupos (sembrados con la respuesta); `['evaluations', patientId]` (antepuesta); `vitalsLatest` (por concepto, si es más reciente); historial marcado obsoleto sin volver a buscar |
 | Agregar condición / medicamento | `conditions` / `medications` (inserción) |
-| Anular dato | Se quita de su query; si era el último valor en `vitalsLatest`, se vuelve a pedir solo ese concepto |
-| Anular evaluación | Se quita de `['evaluations', patientId]`; se eliminan sus queries; `vitalsLatest` vuelve a pedir los conceptos afectados |
+| Anular dato | Se quita de su query; si era el último valor en `vitalsLatest`, se toma el anterior del historial en caché o, si no está, se vuelve a pedir solo ese concepto (excepción justificada en plan.md) |
+| Anular evaluación | Se quita de `['evaluations', patientId]`; se eliminan sus queries; en `vitalsLatest`, los conceptos cuyo último valor era de esa evaluación se resuelven igual que al anular un dato |
 | Eliminar paciente (spec 002) | También `['evaluations', patientId]` |

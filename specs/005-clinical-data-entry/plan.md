@@ -66,10 +66,10 @@ componentes, 15 códigos nuevos en el catálogo, 3 CodeSystems locales nuevos y 
 | IV. Pure, tested functions | Rangos, Lake Louise, IMC y completitud en `src/domain/`; builders y lectura de respuesta en `src/fhir/`, todo con tests table-driven y bordes (mínimo, máximo, justo fuera) | ✅ |
 | V. Decision support | Sin semáforo ni vigencia (decisión del responsable). Los rangos son de tipeo, no clínicos | N/A |
 | VI. Privacy & Auditability | Solo pacientes de prueba en el quickstart; `AuditEvent` en cada anulación, sin nombre, valores ni texto libre (motivos cerrados); `meta.tag` en todo lo creado | ✅ |
-| VII. Performance-resilient UX | Grupos del detalle con estado propio; *Retry* por grupo; guardado con aviso de 40 s; cachés actualizadas con la respuesta del servidor (R13); lecturas por `searchByOffset` | ✅ |
+| VII. Performance-resilient UX | Grupos del detalle con estado propio; *Retry* por grupo; guardado con aviso de 40 s; cachés actualizadas con la respuesta del servidor (R13); lecturas por `searchByOffset`. Una excepción acotada al anular el último valor de un signo vital (Complexity Tracking) | ✅ con excepción justificada |
 | VIII. Simplicity | Sin dependencias; un solo formulario para el asistente; historial sigue siendo modal; sin borradores en el navegador | ✅ |
 
-**Post-diseño (re-check):** sin violaciones. Dos excepciones del plan ya registradas como
+**Post-diseño (re-check):** una excepción justificada a VII (ver Complexity Tracking; hallazgo C1 de `/speckit-analyze`). Dos excepciones del plan ya registradas como
 decisiones, no violaciones: D25 (total de Lake Louise calculado) y D26 (Framingham local).
 
 ## Project Structure
@@ -142,4 +142,6 @@ docs/
 
 ## Complexity Tracking
 
-Sin violaciones de la constitución que justificar.
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|-----------|------------|-------------------------------------|
+| Constitución VII ("después de una escritura DEBE actualizarse la caché con la respuesta del servidor en lugar de volver a buscar"): al anular el último valor de un signo vital, si el historial de ese concepto no está en caché, se vuelve a pedir ese concepto (`_count=1`, ~0,12 s) | La respuesta de la anulación devuelve el recurso anulado, no el valor anterior; sin esa lectura, *Overview* mostraría "Not recorded" aunque exista una medición anterior (spec, caso borde "anular el último valor") | Mostrar "Not recorded" hasta la próxima visita es un dato clínico incorrecto, y pedir siempre el historial completo cuesta más. Primero se usa el historial en caché (R13); la lectura se acota a un concepto y no oculta datos ya cargados |

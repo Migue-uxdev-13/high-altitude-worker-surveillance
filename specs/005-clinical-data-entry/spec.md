@@ -61,7 +61,7 @@ solo lee datos de otros sistemas.
 **Independent Test**: en un paciente activo, abrir *New evaluation*, elegir "Periodic occupational"
 y la fecha de hoy, ingresar PA 128/82, FC 72, SpO₂ 93, peso 80 kg y talla 175 cm (el IMC aparece
 como 26.1), Hb 17.2 g/dL, Lake Louise con cefalea 1 y el resto 0, y un ECG "Normal"; revisar y
-guardar → aparece el detalle de la evaluación con todo lo ingresado, y en *Overview* los signos
+guardar → se navega al detalle de la evaluación (que completa US2) y en *Overview* los signos
 vitales muestran esos valores con la fecha de la evaluación.
 
 **Acceptance Scenarios**:
@@ -229,8 +229,7 @@ paciente ni el valor.
   se quita de la vista.
 - **Anular el último valor de un signo vital**: *Overview* pasa a mostrar el valor anterior o "Not
   recorded".
-- **Anular datos de Synthea**: las condiciones y mediciones de los pacientes de ejemplo también se
-  pueden anular; el recurso conserva todos sus demás elementos.
+- **Anular datos de Synthea**: ver FR-023; el recurso conserva todos sus demás elementos.
 - **Paciente eliminado mientras el asistente está abierto**: el guardado falla con un mensaje claro y
   la opción de volver a la lista de pacientes.
 
@@ -458,8 +457,7 @@ paciente ni el valor.
   inusual no se guarda como dato clínico: solo habilita el guardado.
 - **Unidades fijas**: no se ofrece conversión de unidades (p. ej. mmol/L); el clínico ingresa en la
   unidad indicada.
-- **Datos de otros sistemas**: los datos Synthea pueden anularse igual que los propios; las
-  prescripciones (MedicationRequest) de otros sistemas no, porque D21 no las incluye.
+- **Datos de otros sistemas**: regla en FR-023 (las prescripciones no, porque D21 no las incluye).
 - **Diseño**: las pantallas (asistente, pestaña *Evaluations*, detalle, diálogos de agregar y anular)
   se diseñan en Claude Design después de esta spec y antes de `/speckit-plan` (decisión del
   responsable, 2026-12-01). Los textos de esta spec son provisionales hasta entonces.

@@ -189,8 +189,11 @@ obligatorios (DS50); Lake Louise con un síntoma → los cuatro; al menos un dat
   El historial de esos conceptos se marca obsoleto sin volver a buscar (`refetchType: 'none'`).
 - **Agregar condición o medicamento:** se inserta la respuesta en `conditions` o `medications`.
 - **Anular:** se quita el recurso de la query donde está (grupo del detalle, historial, condiciones
-  o medicamentos). Si era el último valor de un concepto en `vitalsLatest`, solo ese concepto se
-  vuelve a pedir (una búsqueda `_count=1`, 0,12 s): el valor anterior no está en caché.
+  o medicamentos). Si era el último valor de un concepto en `vitalsLatest`, se toma el valor anterior del
+  historial en caché de ese concepto. Solo si el historial no está en caché se vuelve a pedir ese
+  concepto (una búsqueda `_count=1`, 0,12 s): la respuesta de la anulación no puede contener el
+  valor anterior. Es la única lectura tras una escritura y está justificada en `plan.md`
+  §Complexity Tracking (constitución VII).
 
 ## R14. Otras decisiones de la evaluación de diseño
 
