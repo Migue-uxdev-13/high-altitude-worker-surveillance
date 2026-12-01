@@ -6,6 +6,7 @@ import { fhirClient, type SearchPage } from '@/fhir/client';
 import { FhirError } from '@/fhir/errors';
 import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
 import { isDefaultListKey, loadStoredList } from './listStorage';
+import { chartKeys } from '@/features/chart/api';
 import { searchByOffset } from '@/fhir/offsetSearch';
 import { ACTIVE_COUNT_PARAMS, buildPatientFilterParams, PATIENT_SORT, pageOffsets } from '@/fhir/patientSearch';
 import {
@@ -234,6 +235,7 @@ export function useDeletePatient() {
     },
     onSuccess: ({ id }) => {
       qc.removeQueries({ queryKey: patientKeys.detail(id) });
+      qc.removeQueries({ queryKey: chartKeys.all(id) });
       removePatientFromLists(qc, id);
       void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });
     },
