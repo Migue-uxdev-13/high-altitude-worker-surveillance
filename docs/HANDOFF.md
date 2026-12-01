@@ -52,6 +52,8 @@ Alcance según `docs/PLAN.md` Fase 2, `docs/INFORMATION-ARCHITECTURE.md` §5.5 y
 
 | Comportamiento | Consecuencia en el código |
 |---|---|
+| Cada búsqueda cuesta ~1 s por resultado devuelto (incluso con `_elements=id` o `_summary`); 0–1 resultados o `GET Type/id` ≈ 0,13 s | Lista por conteo + búsquedas `_count=1&_offset=k` en paralelo (PLAN D23); en la ficha, último valor por concepto con `_count=1` |
+| ~7 % de las peticiones quedan pegadas 10–24 s al azar; las demás, en paralelo, responden normal | Lecturas rápidas duplicadas a los 2 s (`src/fhir/hedge.ts`); el proxy cancela la perdedora |
 | No protege referencias; ignora `_cascade`; `$everything`, `$expunge` y `$get-resource-counts` → 403 | Eliminación: dependientes por tipo + transacción (`src/fhir/patientDependents.ts`) |
 | `_revinclude=*` tarda ~3,5 min y descarta los `include` si hay `_count` | No usarlo |
 | `:contains` deshabilitado (HAPI-1258) | Búsqueda por prefijo con `name` |

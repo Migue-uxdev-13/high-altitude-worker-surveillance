@@ -3,6 +3,10 @@
 Todas vía `fhirClient` (`src/fhir/client.ts`, contrato de la spec 001) a través de `/api/fhir`.
 `RUN` = `http://regcivil.cl/Validacion/RUN`; `TAG` = `{PROJECT_TAG_SYSTEM}|app`.
 
+> **Actualizado (PLAN D23, rama `fix/patient-list-latency`):** la lista y la búsqueda ya no piden
+> páginas de 20; usan `Patient?{filtros}&_summary=count` + `Patient?{filtros}&_sort=family&_count=1&_offset={k}`
+> por fila, en paralelo, y la paginación es por índice. Las filas de abajo describen el diseño original.
+
 | Caso de uso | Petición | Respuesta esperada / manejo |
 |---|---|---|
 | Lista (activos) | `GET Patient?active:not=false&_count=20&_sort=family&_total=accurate` (no `family,given`: HAPI omite pacientes con orden compuesto; research R6) | Bundle `searchset`; `total`; enlaces `next` y `previous` |
