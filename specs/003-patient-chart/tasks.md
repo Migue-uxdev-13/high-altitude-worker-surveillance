@@ -90,8 +90,8 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 **Independent Test**: paciente con hipertensión y hallazgos sociales → hipertensión en la lista; "Findings (n) · not diseases" cerrado.
 
 - [X] T016 [P] [US3] Implementar `src/domain/conditions.ts` con tests en `src/domain/conditions.test.ts` (fixture `synthea-conditions.json` + casos sintéticos): `CONDITION_PROMOTED` (códigos de T001), `classifyCondition` según research R5 → [data-model.md](./data-model.md) `ConditionItem.kind`; nombre sin etiqueta semántica → `ConditionItem.name`; `ConditionItem.onset`; filtro de `verificationStatus`; `groupConditions(conditions)` → `ConditionGroups` (orden por `onset` descendente, sin fecha al final). Casos: Prediabetes y Chronic pain promovidos; obesidad y empleo como hallazgo; `(situation)` como hallazgo; sin etiqueta como enfermedad; refuted y entered-in-error excluidos
-- [ ] T017 [US3] Agregar `useConditions(patientId)` en `src/features/chart/api.ts`: `searchByOffset` sobre `activeConditionsFilter` con `_sort=_id`, `max: 50`, `FAST_READ_HEDGE_MS`; devuelve `{ groups, total, shown }` (depende de T002, T005, T016)
-- [ ] T018 [US3] Crear `src/features/chart/ConditionsSection.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §ConditionsSection: lista de enfermedades, "No active diseases recorded." cuando solo hay hallazgos, `Collapse` cerrado "Findings (`n`) · not diseases", vacío "No active conditions recorded.", error "Could not load conditions", "Showing 50 of N" si se alcanza el tope; conectarla en `ClinicalSummary` (depende de T017)
+- [X] T017 [US3] Agregar `useConditions(patientId)` en `src/features/chart/api.ts`: `searchByOffset` sobre `activeConditionsFilter` con `_sort=_id`, `max: 50`, `FAST_READ_HEDGE_MS`; devuelve `{ groups, total, shown }` (depende de T002, T005, T016)
+- [X] T018 [US3] Crear `src/features/chart/ConditionsSection.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §ConditionsSection: lista de enfermedades, "No active diseases recorded." cuando solo hay hallazgos, `Collapse` cerrado "Findings (`n`) · not diseases", vacío "No active conditions recorded.", error "Could not load conditions", "Showing 50 of N" si se alcanza el tope; conectarla en `ClinicalSummary` (depende de T017)
 
 **Checkpoint**: US3 funcional.
 
@@ -104,8 +104,8 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 **Independent Test**: paciente Synthea con prescripciones → filas con dosis o "No dosage recorded" y "Prescription (MedicationRequest)".
 
 - [X] T019 [P] [US4] Implementar `src/domain/medications.ts` con tests en `src/domain/medications.test.ts` (fixture `synthea-medication-requests.json` + MedicationStatement sintéticos): `activeMedications(requests, statements)` según research R7 → [data-model.md](./data-model.md) `MedicationItem.id` (clave `${source}/${id}`), `MedicationItem.name`, `MedicationItem.dose` (sin "(qualifier value)"), `MedicationItem.date`, `MedicationItem.source`; orden por fecha descendente, sin fecha al final; sin deduplicar; descarta estados distintos de `active`
-- [ ] T020 [US4] Agregar `useMedications(patientId)` en `src/features/chart/api.ts`: dos `searchByOffset` en paralelo (MedicationRequest y MedicationStatement, `_sort=_id`, `max: 50`) dentro de una consulta `chartKeys.medications(id)`; si una falla, falla la consulta (FR-029) (depende de T002, T005, T019)
-- [ ] T021 [US4] Crear `src/features/chart/MedicationsSection.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §MedicationsSection (vacío "No active medications recorded.", error "Could not load medications") y conectarla en `ClinicalSummary` (depende de T020)
+- [X] T020 [US4] Agregar `useMedications(patientId)` en `src/features/chart/api.ts`: dos `searchByOffset` en paralelo (MedicationRequest y MedicationStatement, `_sort=_id`, `max: 50`) dentro de una consulta `chartKeys.medications(id)`; si una falla, falla la consulta (FR-029) (depende de T002, T005, T019)
+- [X] T021 [US4] Crear `src/features/chart/MedicationsSection.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §MedicationsSection (vacío "No active medications recorded.", error "Could not load medications") y conectarla en `ClinicalSummary` (depende de T020)
 
 **Checkpoint**: las tres secciones funcionan.
 
