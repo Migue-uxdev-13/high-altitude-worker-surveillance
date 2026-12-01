@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+.home-card:hover{border-color:var(--border-control);background:var(--surface-muted)}
+.home-card:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.home-quick:hover{background:var(--primary-hover)}
+.home-quick:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.home-row:hover{background:var(--surface-muted)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;">
+<dc-import name="AppHeader" active="home" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 32px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">Good morning, Dr. Vergara</h1>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Tuesday, 1 Dec 2026 · Choose where to start.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+<div style="flex: 999 1 640px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+<a href="Main.dc.html" class="home-card" style="grid-column: span 1; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; min-height: 200px; box-sizing: border-box;">
+<div style="display: flex; justify-content: space-between; align-items: flex-start;">
+<span style="width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary-soft-text); display: inline-flex; align-items: center; justify-content: center;"><x-import component-from-global-scope="HAWS.Icon" name="search" size="{{ s20 }}"></x-import></span>
+<span style="color: var(--text-muted);"><x-import component-from-global-scope="HAWS.Icon" name="chevron-right" size="{{ s20 }}"></x-import></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Patients</h2>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Search a worker by name, open their chart, edit or archive the record.</p>
+</div>
+<div style="margin-top: auto; display: flex; align-items: baseline; gap: 6px;">
+<span class="haws-num" style="font-size: 26px; line-height: 32px; font-weight: 600;">10</span>
+<span style="font-size: 13px; line-height: 18px; color: var(--text-muted);">active patients</span>
+</div>
+</a>
+<a href="NewPatient.dc.html" class="home-quick" style="text-decoration: none; color: var(--on-primary); background: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; min-height: 200px; box-sizing: border-box;">
+<div style="display: flex; justify-content: space-between; align-items: flex-start;">
+<span style="width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--surface); color: var(--primary); display: inline-flex; align-items: center; justify-content: center;"><x-import component-from-global-scope="HAWS.Icon" name="plus" size="{{ s20 }}"></x-import></span>
+<span style="font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;">Shortcut</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">New patient</h2>
+<p style="margin: 0; font-size: 13px; line-height: 18px;">Create a patient record: name, gender, birth date, and optional RUT and contact details.</p>
+</div>
+<span style="margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 500;">Create patient<x-import component-from-global-scope="HAWS.Icon" name="chevron-right" size="{{ s16 }}"></x-import></span>
+</a>
+<section aria-labelledby="recent-title" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="recent-title" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; display: flex; align-items: center; gap: 8px;"><x-import component-from-global-scope="HAWS.Icon" name="clock" size="{{ s16 }}"></x-import>Recently opened</h2>
+<a href="Main.dc.html" style="font-size: 13px; line-height: 18px; font-weight: 500; text-decoration: none;">All patients</a>
+</div>
+<ul style="list-style: none; margin: 0; padding: 4px 0;">
+<sc-for list="{{ recent }}" as="r" hint-placeholder-count="3">
+<li>
+<a href="PatientChart.dc.html" class="home-row" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 16px; text-decoration: none; color: var(--text);">
+<span style="display: flex; flex-direction: column; min-width: 0;">
+<span style="font-weight: 600; color: var(--link);">{{ r.name }}</span>
+<span class="haws-mono" style="font-size: 12px; line-height: 16px; color: var(--text-muted);">{{ r.rut }}</span>
+</span>
+<span class="haws-num" style="font-size: 12px; line-height: 16px; color: var(--text-muted); white-space: nowrap;">{{ r.when }}</span>
+</a>
+</li>
+</sc-for>
+</ul>
+</section>
+<a href="About.dc.html" class="home-card" style="text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+<div style="display: flex; justify-content: space-between; align-items: flex-start;">
+<span style="width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--surface-muted); color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center;"><x-import component-from-global-scope="HAWS.Icon" name="info-circle" size="{{ s20 }}"></x-import></span>
+<span style="color: var(--text-muted);"><x-import component-from-global-scope="HAWS.Icon" name="chevron-right" size="{{ s20 }}"></x-import></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">About</h2>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Purpose of the app, decision-support disclaimer, regulatory references and data policy.</p>
+</div>
+<span style="margin-top: auto; font-size: 12px; line-height: 16px; color: var(--text-muted);">Synthetic data only · FHIR R4</span>
+</a>
+</div>
+<aside aria-labelledby="user-title" style="flex: 1 1 300px; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 16px;">
+<section style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column;">
+<div style="padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="user-title" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600;">Signed in as</h2>
+</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; gap: 12px; align-items: center;">
+<span aria-hidden="true" style="width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary-soft-text); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600;">PV</span>
+<div style="display: flex; flex-direction: column; min-width: 0;">
+<span style="font-size: 15px; line-height: 22px; font-weight: 600;">Dr. Paula Vergara Ríos</span>
+<span style="font-size: 13px; line-height: 18px; color: var(--text-muted);">Occupational physician</span>
+</div>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; font-size: 13px; line-height: 18px;">
+<dt style="color: var(--text-muted);">Clinic</dt>
+<dd style="margin: 0;">[CLINIC OR MUTUALIDAD]</dd>
+<dt style="color: var(--text-muted);">Worksite</dt>
+<dd style="margin: 0;">[WORKSITE] · [ALTITUDE] m</dd>
+<dt style="color: var(--text-muted);">RUT</dt>
+<dd class="haws-mono" style="margin: 0;">[RUT]</dd>
+<dt style="color: var(--text-muted);">Email</dt>
+<dd style="margin: 0; overflow-wrap: anywhere;">[EMAIL]</dd>
+<dt style="color: var(--text-muted);">Session</dt>
+<dd class="haws-num" style="margin: 0;">Since 1 Dec 2026, 08:12</dd>
+</dl>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Clinician</x-import>
+<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="mountain">High-altitude program</x-import>
+</div>
+</div>
+<div style="border-top: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: flex-end;">
+<x-import component-from-global-scope="HAWS.Button" variant="default" size="sm">Sign out</x-import>
+</div>
+</section>
+<x-import component-from-global-scope="HAWS.Alert" tone="info" title="Decision support only">Fitness for work is signed by a physician.</x-import>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+s16: 16, s20: 20, no: false,
+recent: [
+{ name: 'Rodrigo Andrés Muñoz Pérez', rut: '12.345.678-5', when: 'Today, 08:40' },
+{ name: 'Camila Fernanda Rojas Tapia', rut: '16.782.904-K', when: '30 Nov 2026, 17:15' },
+{ name: 'Kai Hansen', rut: 'No RUT', when: '30 Nov 2026, 11:02' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
