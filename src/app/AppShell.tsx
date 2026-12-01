@@ -1,21 +1,19 @@
 import { Anchor, Box, Container, Group, Text } from '@mantine/core';
 import { IconMountain } from '@tabler/icons-react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 
-/** App header (DS21): Patients · About, and the synthetic-data notice. */
+/** App header (DS21, DS38): the app name links to Home; Home · Patients · About; synthetic-data notice. */
 export function AppShell() {
   const link = (to: string, label: string) => (
     <Anchor
       component={NavLink}
       to={to}
+      end={to === '/'}
       size="sm"
       fw={600}
       underline="never"
-      style={({ isActive }: { isActive: boolean }) => ({
-        color: isActive ? 'var(--haws-primary)' : 'var(--haws-text-muted)',
-        borderBottom: isActive ? '2px solid var(--haws-primary)' : '2px solid transparent',
-        paddingBlock: 4,
-      })}
+      // NavLink adds the `active` class and aria-current="page"; the look is in global.css.
+      className="haws-nav-link"
     >
       {label}
     </Anchor>
@@ -30,13 +28,22 @@ export function AppShell() {
         <Container size="lg" py="sm">
           <Group justify="space-between" wrap="wrap" gap="sm">
             <Group gap="lg" wrap="wrap">
-              <Group gap="xs">
-                <IconMountain size={22} stroke={1.75} color="var(--haws-primary)" aria-hidden />
-                <Text fw={600} size="md">
-                  High-Altitude Worker Surveillance
-                </Text>
-              </Group>
+              <Anchor
+                component={Link}
+                to="/"
+                underline="never"
+                c="var(--haws-text)"
+                className="haws-focus"
+              >
+                <Group gap="xs">
+                  <IconMountain size={22} stroke={1.75} color="var(--haws-primary)" aria-hidden />
+                  <Text fw={600} size="md">
+                    High-Altitude Worker Surveillance
+                  </Text>
+                </Group>
+              </Anchor>
               <Group gap="md" component="nav" aria-label="Main">
+                {link('/', 'Home')}
                 {link('/patients', 'Patients')}
                 {link('/about', 'About')}
               </Group>

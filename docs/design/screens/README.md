@@ -63,15 +63,14 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 
 ## Observaciones pendientes
 
-- **Home** (por resolver antes de implementarla):
-  - La app no tiene inicio de sesión: el panel *Signed in as*, el saludo con nombre y *Sign out*
-    no tienen de dónde salir. Además usa placeholders (`[CLINIC OR MUTUALIDAD]`, `[WORKSITE]`,
-    `[RUT]`, `[EMAIL]`). Opciones: quitar el panel, o mostrar un perfil de demostración fijo y
-    marcado como tal.
-  - *Recently opened* no existe en el servidor FHIR: tendría que guardarse en el navegador
-    (`localStorage`), por dispositivo.
-  - El conteo "10 active patients" cuesta una búsqueda (`_summary=count`); debe cargar por su
-    cuenta sin bloquear la pantalla.
+- **Home** (implementada el 2026-12-01; resuelto con el responsable):
+  - El panel *Signed in as* y el saludo usan un **perfil de demostración fijo y ficticio**
+    (`src/features/home/demoClinician.ts`) hasta que exista inicio de sesión. *Sign out* se ve,
+    pero está deshabilitado con el tooltip "Demo profile: sign-in is not available yet".
+  - *Recently opened* se guarda en el navegador (`localStorage`, por dispositivo): id, nombre,
+    RUT y hora de los 3 últimos pacientes abiertos; se borra el paciente al eliminarlo.
+  - El conteo de pacientes activos reutiliza la consulta (y la copia guardada) de la lista y
+    carga por su cuenta.
   - *Worksites* (Hito B) no aparece; habrá que agregarle una tarjeta cuando exista.
 
 - **Lista**: la columna *Gender* muestra "Unknown" para registros externos (D6). Es correcto,
