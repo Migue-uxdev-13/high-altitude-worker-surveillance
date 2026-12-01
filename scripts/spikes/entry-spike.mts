@@ -121,7 +121,7 @@ async function main() {
   const annul: Bundle = {
     resourceType: 'Bundle', type: 'transaction',
     entry: [
-      { resource: { ...tObs, status: 'entered-in-error' }, request: { method: 'PUT', url: `Observation/${tObs.id}`, ifMatch: `W/"${v}"` } },
+      { resource: { ...tObs, status: 'entered-in-error' } as Observation, request: { method: 'PUT', url: `Observation/${tObs.id}`, ifMatch: `W/"${v}"` } },
       {
         resource: {
           resourceType: 'AuditEvent', meta, type: { system: 'http://dicom.nema.org/resources/ontology/DCM', code: '110110' },
@@ -142,8 +142,8 @@ async function main() {
   const stale: Bundle = {
     resourceType: 'Bundle', type: 'transaction',
     entry: [
-      { resource: { ...o2, status: 'entered-in-error' }, request: { method: 'PUT', url: `Observation/${o2.id}`, ifMatch: `W/"${o2.meta?.versionId}"` } },
-      { resource: { ...tObs, status: 'final' }, request: { method: 'PUT', url: `Observation/${tObs.id}`, ifMatch: `W/"${v}"` } },
+      { resource: { ...o2, status: 'entered-in-error' } as Observation, request: { method: 'PUT', url: `Observation/${o2.id}`, ifMatch: `W/"${o2.meta?.versionId}"` } },
+      { resource: { ...tObs, status: 'final' } as Observation, request: { method: 'PUT', url: `Observation/${tObs.id}`, ifMatch: `W/"${v}"` } },
     ],
   };
   const e = await client.request('POST', '', { body: stale });
@@ -173,7 +173,7 @@ async function main() {
   const whole: Bundle = {
     resourceType: 'Bundle', type: 'transaction',
     entry: [
-      { resource: { ...encNow, status: 'entered-in-error' }, request: { method: 'PUT', url: `Encounter/${encId}`, ifMatch: `W/"${encNow.meta?.versionId}"` } },
+      { resource: { ...encNow, status: 'entered-in-error' } as Encounter, request: { method: 'PUT', url: `Encounter/${encId}`, ifMatch: `W/"${encNow.meta?.versionId}"` } },
       ...live.map((r) => ({
         resource: { ...r, status: 'entered-in-error' } as unknown as Resource,
         request: { method: 'PUT' as const, url: `${r.resourceType}/${r.id}`, ifMatch: `W/"${r.meta?.versionId}"` },
