@@ -16,7 +16,10 @@ El spike 003 (research R1) cambió el enfoque de los signos vitales:
   (0,4 s en total) en lugar de una búsqueda combinada (15–27 s, incompleta);
 - el historial se pide solo al abrirlo, en páginas de 10.
 
-Condiciones y medicamentos se leen con una búsqueda por tipo (≈ 10 s con datos). Las reglas
+Condiciones, medicamentos e historial usan la búsqueda por posición de la lista de pacientes
+(PLAN D23): conteo + una búsqueda `_count=1&_offset=k` por fila en paralelo (< 0,5 s medido),
+extraída a un helper reutilizable `src/fhir/offsetSearch.ts`. Todas las lecturas se duplican a los
+2 s. Las reglas
 quedan en funciones puras con tests sobre fixtures reales de Synthea:
 - último valor, PA, IMC calculado, antigüedad y unidades;
 - clasificación enfermedad/hallazgo con 4 excepciones SNOMED;
@@ -38,11 +41,11 @@ dayjs). Sin dependencias nuevas
 
 **Project Type**: aplicación web (misma estructura que las specs 001 y 002)
 
-**Performance Goals**: encabezado < 2 s; signos vitales ≈ 0,5 s; condiciones y medicamentos
-≈ 10–12 s con datos (límite del servidor); reapertura desde caché < 1 s
+**Performance Goals**: encabezado < 2 s; cada sección < 1 s en el caso normal (las pausas al azar
+las cubre la duplicación); reapertura desde caché < 1 s
 
-**Constraints**: búsquedas con ≥ 2 resultados ≈ 10 s; varias búsquedas pesadas simultáneas
-degradan el servidor (research, spike); timeout del proxy 55 s; sin `$lastn`
+**Constraints**: ~1 s por resultado en búsquedas normales y ~7 % de pausas de 10–24 s (PLAN D23);
+tope de 50 filas por sección; timeout del proxy 55 s; sin `$lastn`
 
 **Scale/Scope**: 1 pantalla ampliada, 1 modal, 3 secciones, 3 módulos de dominio + 1 de búsqueda,
 4 códigos nuevos en el catálogo
@@ -91,6 +94,7 @@ src/
 ├── fhir/
 │   ├── codes.ts                    # + 4 condiciones SNOMED (excepciones)
 │   ├── chartSearch.ts (+ .test.ts) # NUEVO: parámetros de búsqueda de la ficha
+│   ├── offsetSearch.ts (+ .test.ts) # NUEVO: conteo + búsquedas _count=1&_offset=k (R6b)
 │   └── __fixtures__/
 │       ├── synthea-vitals.json · synthea-conditions.json · synthea-medication-requests.json  # NUEVOS
 ├── features/
@@ -102,7 +106,7 @@ src/
 │   │   └── MedicationsSection.tsx
 │   └── patients/
 │       ├── PatientPage.tsx         # reemplaza el texto provisional por <ClinicalSummary />
-│       └── api.ts                  # useDeletePatient también quita chartKeys.all(id)
+│       └── api.ts                  # fetchList usa offsetSearch; useDeletePatient quita chartKeys.all(id)
 scripts/spikes/
 ├── chart-latency.mts               # NUEVO (npm run spike:chart)
 ├── chart-data-survey.mts           # NUEVO (npm run spike:chart-survey)

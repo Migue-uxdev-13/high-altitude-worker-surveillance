@@ -27,10 +27,24 @@ Además, 10 búsquedas de condiciones **con datos** lanzadas a la vez (una por p
 los 90 s: el servidor no escala bien con varias búsquedas pesadas simultáneas. Las búsquedas
 `_count=1` en paralelo no muestran ese problema.
 
-**Lectura:** una búsqueda que devuelve **0 o 1 recurso** responde en 0,1–0,4 s; con **2 o más**
-el servidor tarda unos 10 s, y el tiempo crece con la cantidad (≈ 25 s con 50). Esto matiza el
-"~0,8 s por recurso" de la spec 002: hay un costo fijo alto apenas la página tiene más de un
-resultado.
+**Lectura (revisada tras el fix de la lista, PLAN D23):** el servidor cobra cerca de **1 s por
+resultado** de una búsqueda (incluso con `_elements=id`), mientras que una búsqueda de 0–1
+resultados o un `GET Type/id` tarda ~0,13 s. Aparte, ~7 % de las peticiones se quedan pegadas
+10–24 s al azar. La lista de pacientes ya resuelve esto con `_summary=count` + una búsqueda
+`_count=1&_offset=k` por fila en paralelo, y el cliente duplica las lecturas que no responden en
+2 s (`src/fhir/hedge.ts`).
+
+**Confirmación para la ficha** (2026-11-30, paciente con 4 condiciones, 1 prescripción y 3 pesos):
+
+| Sección | Conteo + `_count=1&_offset=k` en paralelo | Una búsqueda normal |
+|---|---|---|
+| Condition activas (4) | 0,46–0,50 s | 10,2 s (1.ª vez) / 0,12 s (repetida) |
+| MedicationRequest activas (1) | 0,24–0,25 s | 0,12 s |
+| Historial de peso (3), `_sort=-date` | 0,24–0,49 s | 0,12 s |
+
+Mismo orden y sin duplicados en todos los casos. HAPI reutiliza el resultado de una búsqueda
+recién hecha, así que las cifras repetidas de "una búsqueda normal" no son representativas; la
+primera vez es la que paga el costo.
 
 ### Inventario de datos (10 pacientes Synthea)
 
@@ -90,12 +104,13 @@ resultado.
 
 ## R4. Historial de un signo vital
 
-- **Decisión:** se pide al abrirlo, con `useInfiniteQuery` (`chartKeys.vitalHistory(id, key)`):
-  `Observation?patient&code={equivalentes}&status=final,amended,corrected&_sort=-date&_count=10`,
-  con **"Show older measurements"** que sigue el enlace `next`. Se muestra en un `Modal` (Mantine)
+- **Decisión:** se pide al abrirlo, con `useInfiniteQuery` (`chartKeys.vitalHistory(id, key)`), en
+  páginas de 10 con la búsqueda por posición (R6b) sobre
+  `Observation?patient&code={equivalentes}&status=final,amended,corrected`, `_sort=-date`;
+  **"Show older measurements"** pide las 10 posiciones siguientes mientras queden filas. Se muestra en un `Modal` (Mantine)
   con selector de medida (`SegmentedControl` o `Select` en pantallas angostas) y una tabla de
   fecha y valor. Para la PA se piden los paneles.
-- **Razón:** FR-017 a FR-019; ≈ 11 s por página de 10, que es la mitad de una página de 50. El
+- **Razón:** FR-017 a FR-019; < 0,5 s por página frente a ≈ 11 s de una búsqueda de 10. El
   `Modal` de Mantine ya gestiona el foco y el cierre con Escape (FR-019) y devuelve el foco al
   elemento que lo abrió.
 - **Alternativas:** traer todo el historial al cargar la ficha (agrega 15–27 s a la sección);
@@ -130,19 +145,31 @@ resultado.
 ## R6. Consultas de condiciones y medicamentos
 
 - **Decisión:**
-  - Condiciones: `Condition?patient={id}&clinical-status=active,recurrence,relapse&_count=100`,
-    siguiendo `next` si existe; en el cliente se descartan `verificationStatus` `refuted` y
-    `entered-in-error` (FR-020).
-  - Medicamentos: `MedicationRequest?patient={id}&status=active&_count=50` y
-    `MedicationStatement?patient={id}&status=active&_count=50` en paralelo dentro de **una**
-    consulta (`chartKeys.medications(id)`), siguiendo `next`; si una falla, falla la sección
-    (FR-029).
+  - Condiciones: búsqueda por posición (R6b) sobre
+    `Condition?patient={id}&clinical-status=active,recurrence,relapse`, `_sort=_id`; en el cliente
+    se descartan `verificationStatus` `refuted` y `entered-in-error` (FR-020).
+  - Medicamentos: búsqueda por posición sobre `MedicationRequest?patient={id}&status=active` y
+    `MedicationStatement?patient={id}&status=active` (`_sort=_id`), ambas en paralelo dentro de
+    **una** consulta (`chartKeys.medications(id)`); si una falla, falla la sección (FR-029).
   - Una consulta de TanStack por sección; las tres secciones y el Patient se lanzan a la vez.
-- **Razón:** medido en 10–11 s por sección con datos y 0,1–0,4 s sin datos; paralelas, la ficha
-  queda completa en el tiempo de la más lenta. `_count` alto evita paginar en el caso normal (máx.
-  observado 13), y seguir `next` cubre el caso borde.
+- **Razón:** < 0,5 s por sección frente a ≈ 10 s de una búsqueda normal con datos. El orden por
+  `_id` es estable para que las posiciones no se crucen; el orden visible lo da el dominio.
 - **Alternativas:** `verification-status:not=…` en el servidor (no aporta y complica la
   consulta); `_revinclude` desde Patient (descartado en la 002, R5).
+
+## R6b. Búsqueda por posición (reutilizable)
+
+- **Decisión:** se extrae de la lista de pacientes un helper genérico,
+  `searchByOffset(client, type, filter, { sort, offsets | max, hedgeAfterMs, signal })` en
+  `src/fhir/offsetSearch.ts` (con tests): `_summary=count` y luego una búsqueda
+  `_count=1&_offset=k` por posición en paralelo; devuelve `{ resources, total }`. Se usa en la lista
+  de pacientes (refactor sin cambio de comportamiento), condiciones, medicamentos e historial.
+  Tope por sección: **50 filas**; si `total` es mayor, la sección muestra las 50 primeras y
+  "Showing 50 of N". Todas las lecturas se duplican a los 2 s (`FAST_READ_HEDGE_MS`).
+- **Razón:** el mismo patrón en cuatro lugares; un helper con tests evita repetirlo (principio IV)
+  y el tope protege al servidor ante un paciente con muchos registros.
+- **Alternativas:** una búsqueda normal (≈ 1 s por resultado); un Bundle `batch` con N búsquedas
+  (no medido; HAPI suele procesar las entradas en serie y una pausa trabaría toda la sección).
 
 ## R7. Medicamentos: unión y presentación
 
