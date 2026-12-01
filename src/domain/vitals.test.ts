@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fixture from '@/fhir/__fixtures__/synthea-vitals.json';
 import {
   bmiSummary,
+  computeBmi,
   displayUnit,
   formatVitalValue,
   historyReadings,
@@ -205,4 +206,17 @@ describe('historyReadings', () => {
     expect(history).toHaveLength(panels.length);
     expect(formatVitalValue(history[0]!)).toBe('138/99');
   });
+});
+
+describe('computeBmi', () => {
+  it.each([
+    [80, 175, 26.1],
+    [70, 170, 24.2],
+    [50, 150, 22.2],
+    [undefined, 175, undefined],
+    [80, undefined, undefined],
+    [0, 175, undefined],
+    [80, 0, undefined],
+    [-1, 175, undefined],
+  ])('%s kg, %s cm → %s', (w, h, expected) => expect(computeBmi(w, h)).toBe(expected));
 });

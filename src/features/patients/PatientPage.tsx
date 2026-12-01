@@ -2,9 +2,8 @@ import { Anchor, Breadcrumbs, Button, Menu, Skeleton, Stack, Text, Tooltip } fro
 import { notifications } from '@mantine/notifications';
 import { IconArchive, IconDots, IconPencil, IconRestore, IconTrash } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Outlet, useParams } from 'react-router';
 import { StatusAlert } from '@/components/status';
-import { ClinicalSummary } from '@/features/chart/ClinicalSummary';
 import { archiveInfo, displayName, isArchived } from '@/domain/patient';
 import { FhirError } from '@/fhir/errors';
 import { recordRecentPatient } from '@/features/home/recentPatients';
@@ -12,9 +11,11 @@ import { usePatient, useRestorePatient } from './api';
 import { ArchiveDialog } from './ArchiveDialog';
 import { DeleteDialog } from './DeleteDialog';
 import { formatDateTime } from './format';
+import { ChartTabs } from './ChartTabs';
+import type { ChartContext } from './chartContext';
 import { PatientHeader } from './PatientHeader';
 
-/** Patient page: header and actions (spec 002) plus the read-only clinical summary (spec 003). */
+/** Patient page: header and actions (spec 002), tabs Overview · Evaluations (spec 005, DS42) and the tab content. */
 export function PatientPage() {
   const { id = '' } = useParams();
   const patient = usePatient(id);
@@ -128,7 +129,8 @@ export function PatientPage() {
           {info?.reason ? ` · Reason: ${info.reason}` : ''}. The record is read-only until it is restored.
         </StatusAlert>
       )}
-      <ClinicalSummary patientId={id} />
+      <ChartTabs patientId={id} />
+      <Outlet context={{ patientId: id, record, archived } satisfies ChartContext} />
       <ArchiveDialog patientId={id} patientName={name} opened={archiveOpen} onClose={() => setArchiveOpen(false)} />
       {archived && <DeleteDialog record={record} opened={deleteOpen} onClose={() => setDeleteOpen(false)} />}
     </Stack>

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ALLOWED_SYSTEMS, CODE_CATALOG, CODE_GROUPS, codesFor, conceptByKey } from './codes';
+import {
+  ALLOWED_SYSTEMS,
+  CODE_CATALOG,
+  CODE_GROUPS,
+  CONDITION_OPTIONS,
+  MEDICATION_GROUPS,
+  codesFor,
+  conceptByKey,
+} from './codes';
 
 describe('code catalog integrity', () => {
   it('has unique keys', () => {
@@ -46,5 +54,33 @@ describe('code catalog integrity', () => {
     expect(conceptByKey('nope')).toBeUndefined();
     expect(codesFor('creatinine')).toEqual(['http://loinc.org|2160-0', 'http://loinc.org|38483-4']);
     expect(codesFor('nope')).toEqual([]);
+  });
+
+  it('offers the 12 conditions of spec 005, all in the catalog with their duplicate matches', () => {
+    expect(CONDITION_OPTIONS).toHaveLength(12);
+    for (const o of CONDITION_OPTIONS) {
+      expect(conceptByKey(o.key)?.group, o.key).toBe('condition');
+      expect(o.matches, o.key).toContain(o.key);
+      for (const m of o.matches) expect(conceptByKey(m), m).toBeDefined();
+    }
+  });
+
+  it('offers curated medications coded with RxNorm and ATC', () => {
+    const items = MEDICATION_GROUPS.flatMap((g) => g.items);
+    expect(items.map((i) => i.key)).toContain('acetazolamide');
+    for (const i of items) {
+      const c = conceptByKey(i.key);
+      expect(c?.group, i.key).toBe('medication');
+      expect(c?.equivalents.map((e) => e.system), i.key).toEqual([
+        'http://www.nlm.nih.gov/research/umls/rxnorm',
+        'http://www.whocc.no/atc',
+      ]);
+    }
+  });
+
+  it('has the studies and results of spec 005', () => {
+    expect(['ecg', 'chest-xray', 'stress-test'].map((k) => conceptByKey(k)?.group)).toEqual(['study', 'study', 'study']);
+    expect(conceptByKey('normal')?.code).toBe('17621005');
+    expect(conceptByKey('abnormal')?.code).toBe('263654008');
   });
 });

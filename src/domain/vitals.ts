@@ -154,6 +154,13 @@ function metres(height: VitalReading): number | undefined {
   return undefined;
 }
 
+/** BMI = kg / m², one decimal; undefined unless both values are positive (D14, spec 005 R9). */
+export function computeBmi(weightKg: number | undefined, heightCm: number | undefined): number | undefined {
+  if (weightKg === undefined || heightCm === undefined || !(weightKg > 0) || !(heightCm > 0)) return undefined;
+  const m = heightCm / 100;
+  return Math.round((weightKg / (m * m)) * 10) / 10;
+}
+
 /**
  * The recorded BMI when it is from the day of the newest weight and height or later; otherwise,
  * when weight (kg) and height (cm or m) were measured the same day, BMI = kg / m², one decimal (research R3).
@@ -167,7 +174,7 @@ export function bmiSummary(
   if (bmi && day(bmi.date) >= day(weight.date)) return { reading: bmi, calculated: false };
   const m = metres(height);
   if (weight.unit !== 'kg' || weight.value === undefined || !m) return { reading: bmi, calculated: false };
-  const value = Math.round((weight.value / (m * m)) * 10) / 10;
+  const value = computeBmi(weight.value, m * 100) as number;
   const date = time(weight.date) >= time(height.date) ? weight.date : height.date;
   return { reading: { key: 'bmi', value, unit: 'kg/m2', date, sourceId: weight.sourceId }, calculated: true };
 }

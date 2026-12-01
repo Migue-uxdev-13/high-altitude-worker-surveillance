@@ -11,7 +11,7 @@ export const SYSTEM_ATC = 'http://www.whocc.no/atc';
 export const ALLOWED_SYSTEMS = [SYSTEM_LOINC, SYSTEM_SNOMED, SYSTEM_RXNORM, SYSTEM_ATC] as const;
 export type CodeSystem = (typeof ALLOWED_SYSTEMS)[number];
 
-export const CODE_GROUPS = ['vital-sign', 'laboratory', 'condition', 'medication'] as const;
+export const CODE_GROUPS = ['vital-sign', 'laboratory', 'condition', 'medication', 'study', 'result'] as const;
 export type CodeGroup = (typeof CODE_GROUPS)[number];
 
 export interface CodeRef {
@@ -79,6 +79,10 @@ function medication(key: string, rxnorm: string, display: string, atc: string): 
   };
 }
 
+function coded(group: 'study' | 'result', system: CodeSystem, key: string, code: string, display: string): CodeConcept {
+  return { key, group, system, code, display, equivalents: [{ system, code }] };
+}
+
 const vital = (key: string, code: string, display: string, unit: string, extra?: string[]) =>
   measured('vital-sign', key, code, display, unit, extra);
 const laboratory = (key: string, code: string, display: string, unit: string, extra?: string[]) =>
@@ -132,6 +136,12 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
   condition('epilepsy', '84757009', 'Epilepsy'),
   condition('anemia', '271737000', 'Anemia'),
   condition('obesity', '414916001', 'Obesity'),
+  // Closed list of the clinical data entry (spec 005, research R7)
+  condition('diabetes', '73211009', 'Diabetes mellitus'),
+  condition('arrhythmia', '698247007', 'Cardiac arrhythmia'),
+  condition('hape', '233707008', 'High altitude pulmonary edema'),
+  condition('hace', '230762003', 'High altitude cerebral edema'),
+  condition('polycythemia', '127062003', 'Erythrocytosis'),
   // Synthea tags these "(finding)" but they are clinically relevant: shown with the diseases
   // in the patient chart (spec 003, research R5).
   condition('prediabetes', '714628002', 'Prediabetes'),
@@ -150,6 +160,62 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
   ),
   medication('simvastatin', '312961', 'simvastatin 20 MG Oral Tablet', 'C10AA01'),
   medication('hydrochlorothiazide', '310798', 'hydrochlorothiazide 25 MG Oral Tablet', 'C03AA03'),
+  // Curated list of the clinical data entry (spec 005, research R7)
+  medication('losartan', '979492', 'losartan potassium 50 MG Oral Tablet', 'C09CA01'),
+  medication('enalapril', '858817', 'enalapril maleate 10 MG Oral Tablet', 'C09AA02'),
+  medication('atorvastatin', '617310', 'atorvastatin 20 MG Oral Tablet', 'C10AA05'),
+  medication('metformin', '861007', 'metformin hydrochloride 500 MG Oral Tablet', 'A10BA02'),
+  medication('acetazolamide', '197304', 'acetazolamide 250 MG Oral Tablet', 'S01EC01'),
+
+  // Studies (DiagnosticReport.code) and their coded result (conclusionCode)
+  coded('study', SYSTEM_LOINC, 'ecg', '11524-6', 'EKG study'),
+  coded('study', SYSTEM_LOINC, 'chest-xray', '30745-4', 'XR Chest Views'),
+  coded('study', SYSTEM_LOINC, 'stress-test', '18752-6', 'Exercise stress test study'),
+  coded('result', SYSTEM_SNOMED, 'normal', '17621005', 'Normal'),
+  coded('result', SYSTEM_SNOMED, 'abnormal', '263654008', 'Abnormal'),
+];
+
+/**
+ * The 12 conditions offered by "Add condition" (spec 005 FR-018), in display order. `matches` are
+ * the catalog keys that count as "already recorded as active" (FR-020, research R7).
+ */
+export const CONDITION_OPTIONS: readonly { key: string; label: string; matches: readonly string[] }[] = [
+  { key: 'hypertension', label: 'Hypertension', matches: ['hypertension', 'essential-hypertension'] },
+  { key: 'diabetes', label: 'Diabetes mellitus', matches: ['diabetes', 'diabetes-type-2'] },
+  { key: 'sleep-apnea', label: 'Sleep apnea', matches: ['sleep-apnea', 'obstructive-sleep-apnea'] },
+  { key: 'pregnancy', label: 'Pregnancy', matches: ['pregnancy'] },
+  { key: 'heart-failure', label: 'Heart failure', matches: ['heart-failure'] },
+  { key: 'arrhythmia', label: 'Cardiac arrhythmia', matches: ['arrhythmia'] },
+  { key: 'epilepsy', label: 'Epilepsy', matches: ['epilepsy'] },
+  { key: 'hape', label: 'HAPE', matches: ['hape'] },
+  { key: 'hace', label: 'HACE', matches: ['hace'] },
+  { key: 'anemia', label: 'Anemia', matches: ['anemia'] },
+  { key: 'polycythemia', label: 'Polycythemia', matches: ['polycythemia'] },
+  { key: 'obesity', label: 'Obesity', matches: ['obesity'] },
+];
+
+/** The curated medications of "Add medication" by class (spec 005 FR-021, D10). */
+export const MEDICATION_GROUPS: readonly { group: string; items: readonly { key: string; label: string }[] }[] = [
+  {
+    group: 'Antihypertensives',
+    items: [
+      { key: 'losartan', label: 'Losartan' },
+      { key: 'enalapril', label: 'Enalapril' },
+      { key: 'amlodipine', label: 'Amlodipine' },
+    ],
+  },
+  { group: 'Lipid-lowering', items: [{ key: 'atorvastatin', label: 'Atorvastatin' }] },
+  { group: 'Antidiabetics', items: [{ key: 'metformin', label: 'Metformin' }] },
+  { group: 'Acetazolamide', items: [{ key: 'acetazolamide', label: 'Acetazolamide' }] },
+  {
+    group: 'Other',
+    items: [
+      { key: 'lisinopril', label: 'Lisinopril' },
+      { key: 'metoprolol-succinate', label: 'Metoprolol' },
+      { key: 'simvastatin', label: 'Simvastatin' },
+      { key: 'hydrochlorothiazide', label: 'Hydrochlorothiazide' },
+    ],
+  },
 ];
 
 export function conceptByKey(key: string): CodeConcept | undefined {
