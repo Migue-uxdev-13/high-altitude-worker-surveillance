@@ -83,7 +83,10 @@ function hasCode(codes: readonly string[], coding: { code?: string }[] | undefin
   return (coding ?? []).some((c) => !!c.code && codes.includes(c.code));
 }
 
-function componentValue(o: Observation, codes: readonly string[]): { value?: number; unit?: string } {
+function componentValue(
+  o: Observation,
+  codes: readonly string[],
+): { value?: number; unit?: string } {
   const c = o.component?.find((x) => hasCode(codes, x.code.coding));
   return { value: c?.valueQuantity?.value, unit: c?.valueQuantity?.code ?? c?.valueQuantity?.unit };
 }
@@ -98,7 +101,14 @@ export function vitalReadingFrom(o: Observation | undefined, key: VitalKey): Vit
     const sys = componentValue(o, SYSTOLIC);
     const dia = componentValue(o, DIASTOLIC);
     if (sys.value === undefined && dia.value === undefined) return null;
-    return { key, systolic: sys.value, diastolic: dia.value, unit: sys.unit ?? dia.unit, date, sourceId };
+    return {
+      key,
+      systolic: sys.value,
+      diastolic: dia.value,
+      unit: sys.unit ?? dia.unit,
+      date,
+      sourceId,
+    };
   }
   const value = o.valueQuantity?.value;
   if (typeof value !== 'number') return null;
@@ -127,11 +137,21 @@ export function latestBloodPressure(
   };
   const sys = loose(systolic);
   const dia = loose(diastolic);
-  const newestLoose = [sys, dia].filter((x) => x !== null).sort((a, b) => time(b.date) - time(a.date))[0];
-  if (fromPanel && (!newestLoose || time(fromPanel.date) >= time(newestLoose.date))) return fromPanel;
+  const newestLoose = [sys, dia]
+    .filter((x) => x !== null)
+    .sort((a, b) => time(b.date) - time(a.date))[0];
+  if (fromPanel && (!newestLoose || time(fromPanel.date) >= time(newestLoose.date)))
+    return fromPanel;
   if (!newestLoose) return null;
   if (sys && dia && time(sys.date) === time(dia.date)) {
-    return { key: 'blood-pressure', systolic: sys.value, diastolic: dia.value, unit: sys.unit, date: sys.date, sourceId: sys.id };
+    return {
+      key: 'blood-pressure',
+      systolic: sys.value,
+      diastolic: dia.value,
+      unit: sys.unit,
+      date: sys.date,
+      sourceId: sys.id,
+    };
   }
   const isSys = newestLoose === sys;
   return {
@@ -155,8 +175,12 @@ function metres(height: VitalReading): number | undefined {
 }
 
 /** BMI = kg / m², one decimal; undefined unless both values are positive (D14, spec 005 R9). */
-export function computeBmi(weightKg: number | undefined, heightCm: number | undefined): number | undefined {
-  if (weightKg === undefined || heightCm === undefined || !(weightKg > 0) || !(heightCm > 0)) return undefined;
+export function computeBmi(
+  weightKg: number | undefined,
+  heightCm: number | undefined,
+): number | undefined {
+  if (weightKg === undefined || heightCm === undefined || !(weightKg > 0) || !(heightCm > 0))
+    return undefined;
   const m = heightCm / 100;
   return Math.round((weightKg / (m * m)) * 10) / 10;
 }
@@ -170,13 +194,18 @@ export function bmiSummary(
   weight: VitalReading | null,
   height: VitalReading | null,
 ): { reading: VitalReading | null; calculated: boolean } {
-  if (!weight || !height || day(weight.date) !== day(height.date)) return { reading: bmi, calculated: false };
+  if (!weight || !height || day(weight.date) !== day(height.date))
+    return { reading: bmi, calculated: false };
   if (bmi && day(bmi.date) >= day(weight.date)) return { reading: bmi, calculated: false };
   const m = metres(height);
-  if (weight.unit !== 'kg' || weight.value === undefined || !m) return { reading: bmi, calculated: false };
+  if (weight.unit !== 'kg' || weight.value === undefined || !m)
+    return { reading: bmi, calculated: false };
   const value = computeBmi(weight.value, m * 100) as number;
   const date = time(weight.date) >= time(height.date) ? weight.date : height.date;
-  return { reading: { key: 'bmi', value, unit: 'kg/m2', date, sourceId: weight.sourceId }, calculated: true };
+  return {
+    reading: { key: 'bmi', value, unit: 'kg/m2', date, sourceId: weight.sourceId },
+    calculated: true,
+  };
 }
 
 /** True when `date` is strictly more than `months` calendar months before `today`. */
@@ -195,7 +224,8 @@ const num = (n: number) => String(Math.round(n * 10) / 10);
 
 export function formatVitalValue(r: VitalReading): string {
   if (r.key === 'blood-pressure') {
-    if (r.systolic !== undefined && r.diastolic !== undefined) return `${num(r.systolic)}/${num(r.diastolic)}`;
+    if (r.systolic !== undefined && r.diastolic !== undefined)
+      return `${num(r.systolic)}/${num(r.diastolic)}`;
     if (r.systolic !== undefined) return `Systolic ${num(r.systolic)}`;
     return `Diastolic ${num(r.diastolic as number)}`;
   }
@@ -207,7 +237,12 @@ export type LatestVitals = Partial<
   Record<VitalKey | 'systolic-bp' | 'diastolic-bp', Observation | undefined>
 >;
 
-function summary(key: VitalKey, reading: VitalReading | null, today: Date, calculated = false): VitalSummary {
+function summary(
+  key: VitalKey,
+  reading: VitalReading | null,
+  today: Date,
+  calculated = false,
+): VitalSummary {
   if (!reading) return { key, reading: null, calculated: false, stale: false };
   return {
     key,
@@ -227,7 +262,15 @@ export function summarizeVitals(latest: LatestVitals, today: Date = new Date()):
   return VITAL_KEYS.map((key) => {
     switch (key) {
       case 'blood-pressure':
-        return summary(key, latestBloodPressure(latest['blood-pressure'], latest['systolic-bp'], latest['diastolic-bp']), today);
+        return summary(
+          key,
+          latestBloodPressure(
+            latest['blood-pressure'],
+            latest['systolic-bp'],
+            latest['diastolic-bp'],
+          ),
+          today,
+        );
       case 'bmi':
         return summary(key, bmi.reading, today, bmi.calculated);
       default:
@@ -242,4 +285,37 @@ export function historyReadings(observations: Observation[], key: VitalKey): Vit
     .map((o) => vitalReadingFrom(o, key))
     .filter((r): r is VitalReading => r !== null)
     .sort((a, b) => time(b.date) - time(a.date));
+}
+
+const LATEST_KEYS = [...VITAL_KEYS, 'systolic-bp', 'diastolic-bp'] as const;
+type LatestKey = (typeof LATEST_KEYS)[number];
+
+/** Which newest-value slot an Observation fills, by its codes (catalog equivalents). */
+export function latestKeyOf(o: Observation): LatestKey | undefined {
+  const own = new Set(o.code?.coding?.map((c) => c.code) ?? []);
+  return LATEST_KEYS.find((k) => codes(k).some((c) => own.has(c)));
+}
+
+const effective = (o: Observation | undefined) =>
+  o ? time(o.effectiveDateTime ?? o.effectivePeriod?.start ?? '') : -Infinity;
+
+/**
+ * Newest values after saving an evaluation: each new Observation replaces its slot only when it is
+ * at least as recent (spec 005 research R13). Returns the keys that changed.
+ */
+export function mergeLatestVitals(
+  latest: LatestVitals,
+  saved: Observation[],
+): { latest: LatestVitals; changed: LatestKey[] } {
+  const next: LatestVitals = { ...latest };
+  const changed: LatestKey[] = [];
+  for (const o of saved) {
+    const key = latestKeyOf(o);
+    if (!key || !COUNTED_STATUSES.has(o.status)) continue;
+    if (effective(o) >= effective(next[key])) {
+      next[key] = o;
+      changed.push(key);
+    }
+  }
+  return { latest: next, changed };
 }

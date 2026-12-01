@@ -116,7 +116,12 @@ export function stepValueCounts(v: EvaluationFormValues): {
   scores: number;
   studies: number;
 } {
-  const vitals = VITAL_FIELDS.filter((f) => filled(v[f])).length;
+  const bp = filled(v.systolic) || filled(v.diastolic) ? 1 : 0;
+  const others = (
+    ['heartRate', 'temperature', 'respiratoryRate', 'spo2', 'weight', 'height'] as const
+  ).filter((f) => filled(v[f])).length;
+  const bmi = v.bmiOverridden ? filled(v.bmi) : filled(v.weight) && filled(v.height);
+  const vitals = bp + others + (bmi ? 1 : 0);
   const laboratory = LAB_FIELDS.filter((f) => filled(v[f])).length;
   const llsAny = LLS_SYMPTOMS.some((k) => filled(v.lls[k]));
   const scores = (llsAny ? 1 : 0) + (filled(v.psqi) ? 1 : 0) + (filled(v.framingham) ? 1 : 0);

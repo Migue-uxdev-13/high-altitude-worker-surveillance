@@ -1,6 +1,13 @@
 import { Anchor, Breadcrumbs, Button, Menu, Skeleton, Stack, Text, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArchive, IconDots, IconPencil, IconRestore, IconTrash } from '@tabler/icons-react';
+import {
+  IconArchive,
+  IconDots,
+  IconPencil,
+  IconPlus,
+  IconRestore,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useParams } from 'react-router';
 import { StatusAlert } from '@/components/status';
@@ -40,7 +47,10 @@ export function PatientPage() {
   if (patient.isError) {
     const notFound = patient.error instanceof FhirError && patient.error.kind === 'not-found';
     return (
-      <StatusAlert tone={notFound ? 'neutral' : 'unfit'} title={notFound ? 'Patient not found' : 'Could not load the patient'}>
+      <StatusAlert
+        tone={notFound ? 'neutral' : 'unfit'}
+        title={notFound ? 'Patient not found' : 'Could not load the patient'}
+      >
         <Stack gap="xs" align="flex-start">
           {!notFound && <Text size="sm">{patient.error.message}</Text>}
           <Group2>
@@ -66,13 +76,19 @@ export function PatientPage() {
   const onRestore = async () => {
     try {
       await restore.mutateAsync({ record });
-      notifications.show({ color: 'green', title: 'Patient restored', message: `${name} is back in the list.` });
+      notifications.show({
+        color: 'green',
+        title: 'Patient restored',
+        message: `${name} is back in the list.`,
+      });
     } catch (e) {
       const conflict = e instanceof FhirError && e.kind === 'conflict';
       notifications.show({
         color: 'red',
         title: 'Could not restore the patient',
-        message: conflict ? 'Someone else changed this patient. Reload and try again.' : (e as Error).message,
+        message: conflict
+          ? 'Someone else changed this patient. Reload and try again.'
+          : (e as Error).message,
       });
       if (conflict) void patient.refetch();
     }
@@ -80,17 +96,38 @@ export function PatientPage() {
 
   const actions = archived ? (
     <>
-      <Button leftSection={<IconRestore size={16} stroke={1.75} />} onClick={onRestore} loading={restore.isPending}>
+      <Button
+        leftSection={<IconRestore size={16} stroke={1.75} />}
+        onClick={onRestore}
+        loading={restore.isPending}
+      >
         Restore patient
       </Button>
-      <Button color="red" variant="outline" leftSection={<IconTrash size={16} stroke={1.75} />} onClick={() => setDeleteOpen(true)}>
+      <Button
+        color="red"
+        variant="outline"
+        leftSection={<IconTrash size={16} stroke={1.75} />}
+        onClick={() => setDeleteOpen(true)}
+      >
         Delete permanently
       </Button>
     </>
   ) : (
     <>
-      <Button variant="default" component={Link} to={`/patients/${id}/edit`} leftSection={<IconPencil size={16} stroke={1.75} />}>
+      <Button
+        variant="default"
+        component={Link}
+        to={`/patients/${id}/edit`}
+        leftSection={<IconPencil size={16} stroke={1.75} />}
+      >
         Edit
+      </Button>
+      <Button
+        component={Link}
+        to={`/patients/${id}/evaluations/new`}
+        leftSection={<IconPlus size={16} stroke={1.75} />}
+      >
+        New evaluation
       </Button>
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
@@ -126,17 +163,27 @@ export function PatientPage() {
       {archived && (
         <StatusAlert tone="neutral" title="This patient is archived">
           Archived {formatDateTime(info?.date)}
-          {info?.reason ? ` · Reason: ${info.reason}` : ''}. The record is read-only until it is restored.
+          {info?.reason ? ` · Reason: ${info.reason}` : ''}. The record is read-only until it is
+          restored.
         </StatusAlert>
       )}
       <ChartTabs patientId={id} />
       <Outlet context={{ patientId: id, record, archived } satisfies ChartContext} />
-      <ArchiveDialog patientId={id} patientName={name} opened={archiveOpen} onClose={() => setArchiveOpen(false)} />
-      {archived && <DeleteDialog record={record} opened={deleteOpen} onClose={() => setDeleteOpen(false)} />}
+      <ArchiveDialog
+        patientId={id}
+        patientName={name}
+        opened={archiveOpen}
+        onClose={() => setArchiveOpen(false)}
+      />
+      {archived && (
+        <DeleteDialog record={record} opened={deleteOpen} onClose={() => setDeleteOpen(false)} />
+      )}
     </Stack>
   );
 }
 
 const Group2 = ({ children }: { children: React.ReactNode }) => (
-  <div style={{ display: 'flex', gap: 'var(--mantine-spacing-sm)', alignItems: 'center' }}>{children}</div>
+  <div style={{ display: 'flex', gap: 'var(--mantine-spacing-sm)', alignItems: 'center' }}>
+    {children}
+  </div>
 );
