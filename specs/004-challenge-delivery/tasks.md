@@ -24,8 +24,8 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Versión `0.1.0`: `npm version 0.1.0 --no-git-tag-version` (actualiza `package.json` y `package-lock.json`); en `vite.config.ts` agregar `define: { __APP_VERSION__: JSON.stringify(version) }` leyendo la versión de `package.json`; crear `src/globals.d.ts` con `declare const __APP_VERSION__: string` (research R1; [data-model.md](./data-model.md) `ReleaseVersion.version`)
-- [ ] T002 [P] Ampliar `scripts/check-secrets.mjs` para aceptar varias rutas, cada una archivo o directorio (por defecto `dist`), sin cambiar la salida ni los códigos de salida; tests en `scripts/check-secrets.test.ts` (archivo limpio, archivo con el patrón del host, directorio, varias rutas, ruta inexistente); agregar en `.github/workflows/ci.yml` el paso `node scripts/check-secrets.mjs README.md docs/screenshots` (research R5, [contracts/deliverables.md](./contracts/deliverables.md) §check-secrets)
+- [X] T001 [P] Versión `0.1.0`: `npm version 0.1.0 --no-git-tag-version` (actualiza `package.json` y `package-lock.json`); en `vite.config.ts` agregar `define: { __APP_VERSION__: JSON.stringify(version) }` leyendo la versión de `package.json`; crear `src/globals.d.ts` con `declare const __APP_VERSION__: string` (research R1; [data-model.md](./data-model.md) `ReleaseVersion.version`)
+- [X] T002 [P] Ampliar `scripts/check-secrets.mjs` para aceptar varias rutas, cada una archivo o directorio (por defecto `dist`), sin cambiar la salida ni los códigos de salida; tests en `scripts/check-secrets.test.ts` (archivo limpio, archivo con el patrón del host, directorio, varias rutas, ruta inexistente); agregar en `.github/workflows/ci.yml` el paso `node scripts/check-secrets.mjs README.md docs/screenshots` (research R5, [contracts/deliverables.md](./contracts/deliverables.md) §check-secrets)
 
 ---
 
