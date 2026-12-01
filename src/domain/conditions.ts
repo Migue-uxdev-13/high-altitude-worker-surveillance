@@ -1,5 +1,5 @@
 import type { Condition } from 'fhir/r4';
-import { conceptByKey } from '../fhir/codes';
+import { conceptByKey } from '@/fhir/codes';
 
 export type ConditionKind = 'disorder' | 'finding';
 export interface ConditionItem {
@@ -79,13 +79,20 @@ export function toConditionItem(condition: Condition): ConditionItem {
   return item;
 }
 
+/** Epoch ms of an onset, or undefined when missing or unparseable (offsets may differ). */
+function onsetTime(onset: string | undefined): number | undefined {
+  if (!onset) return undefined;
+  const t = Date.parse(onset);
+  return Number.isNaN(t) ? undefined : t;
+}
+
 function compareItems(a: ConditionItem, b: ConditionItem): number {
-  if (a.onset && b.onset) {
-    if (a.onset !== b.onset) return a.onset < b.onset ? 1 : -1;
-  } else if (a.onset) {
-    return -1;
-  } else if (b.onset) {
-    return 1;
+  const ta = onsetTime(a.onset);
+  const tb = onsetTime(b.onset);
+  if (ta !== tb) {
+    if (ta === undefined) return 1;
+    if (tb === undefined) return -1;
+    return tb - ta;
   }
   return a.name.localeCompare(b.name);
 }

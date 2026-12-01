@@ -158,3 +158,18 @@ describe('groupConditions', () => {
     expect(g.findings).toEqual([]);
   });
 });
+
+describe('onset ordering across offsets', () => {
+  it('compares instants, not strings', () => {
+    const c = (id: string, onsetDateTime: string): Condition => ({
+      resourceType: 'Condition',
+      id,
+      subject: { reference: 'Patient/p' },
+      code: { coding: [{ system: 'http://snomed.info/sct', code: id, display: `${id} (disorder)` }] },
+      onsetDateTime,
+    });
+    // 2020-01-01T23:00-05:00 is 2020-01-02T04:00Z, later than 2020-01-02T01:00Z.
+    const { disorders } = groupConditions([c('a', '2020-01-02T01:00:00Z'), c('b', '2020-01-01T23:00:00-05:00')]);
+    expect(disorders.map((d) => d.id)).toEqual(['b', 'a']);
+  });
+});
