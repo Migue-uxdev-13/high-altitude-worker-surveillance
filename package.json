@@ -18,7 +18,9 @@
     "validate-codes": "tsx scripts/validate-codes.ts",
     "spike:delete": "tsx --env-file=.env.local scripts/spikes/delete-spike.ts",
     "spike:latency": "tsx --env-file=.env.local scripts/spikes/latency.ts",
-    "e2e:patients": "tsx scripts/e2e-patient-flow.ts"
+    "e2e:patients": "tsx scripts/e2e-patient-flow.ts",
+    "spike:chart": "tsx --env-file=.env.local scripts/spikes/chart-latency.mts",
+    "spike:chart-survey": "tsx --env-file=.env.local scripts/spikes/chart-data-survey.mts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

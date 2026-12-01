@@ -60,5 +60,4 @@ Verificado con `npm run e2e:patients` (11/11, FHIR a través del proxy) y con un
 `_revinclude=*` tarda más de 3 min (búsqueda por tipo, research R5); caché de búsquedas de HAPI
 (`Cache-Control: no-cache`, R5b).
 
-**Pendiente (T032):** revisar la vista a 375 px en el preview; el redimensionado automático de la
-ventana no se aplicó en la prueba.
+**T032 (2026-11-30):** el responsable revisó manualmente la vista a 375 px y la dio por buena.

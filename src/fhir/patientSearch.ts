@@ -12,6 +12,9 @@
 
 export const PAGE_SIZE = 20;
 
+/** Single-key sort: `family,given` drops patients on this server. */
+export const PATIENT_SORT = 'family';
+
 export type PatientFilter = { term?: string; showArchived?: boolean };
 
 /** Filters shared by the count and the row searches. */
@@ -26,11 +29,6 @@ export function buildPatientFilterParams(o: PatientFilter): Record<string, strin
 /** How many patients match the filter (answers in ~0.13 s). */
 export function buildPatientCountParams(o: PatientFilter): Record<string, string> {
   return { ...buildPatientFilterParams(o), _summary: 'count' };
-}
-
-/** The single patient at position `offset` of the filtered list, sorted by family name. */
-export function buildPatientRowParams(o: PatientFilter, offset: number): Record<string, string> {
-  return { ...buildPatientFilterParams(o), _sort: 'family', _count: '1', _offset: String(offset) };
 }
 
 /** Offsets of the rows on page `pageIndex` (0-based) when `total` patients match. */

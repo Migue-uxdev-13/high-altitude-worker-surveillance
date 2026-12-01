@@ -147,6 +147,8 @@ export interface RequestOptions {
   absoluteUrl?: string;
   /** Skip the Authorization header (used for the proxy, which injects the token itself). */
   noAuth?: boolean;
+  /** Extra request headers (e.g. `Cache-Control: no-cache` to bypass HAPI's search cache). */
+  headers?: Record<string, string>;
 }
 
 export interface FhirClient {
@@ -161,7 +163,7 @@ export function createClient({ baseUrl, token }: Env): FhirClient {
   const secrets = [token, baseUrl];
   return {
     async request(method, path, options = {}) {
-      const headers: Record<string, string> = { Accept: 'application/fhir+json' };
+      const headers: Record<string, string> = { Accept: 'application/fhir+json', ...options.headers };
       if (!options.noAuth) headers.Authorization = `Bearer ${token}`;
       if (options.body !== undefined) headers['Content-Type'] = 'application/fhir+json';
       const url = options.absoluteUrl ?? `${baseUrl}/${path}`;

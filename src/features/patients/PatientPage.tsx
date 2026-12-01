@@ -4,6 +4,7 @@ import { IconArchive, IconDots, IconPencil, IconRestore, IconTrash } from '@tabl
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { StatusAlert } from '@/components/status';
+import { ClinicalSummary } from '@/features/chart/ClinicalSummary';
 import { archiveInfo, displayName, isArchived } from '@/domain/patient';
 import { FhirError } from '@/fhir/errors';
 import { usePatient, useRestorePatient } from './api';
@@ -12,7 +13,7 @@ import { DeleteDialog } from './DeleteDialog';
 import { formatDateTime } from './format';
 import { PatientHeader } from './PatientHeader';
 
-/** Minimal patient page (spec 002); spec 003 adds the clinical summary. */
+/** Patient page: header and actions (spec 002) plus the read-only clinical summary (spec 003). */
 export function PatientPage() {
   const { id = '' } = useParams();
   const patient = usePatient(id);
@@ -120,9 +121,7 @@ export function PatientPage() {
           {info?.reason ? ` · Reason: ${info.reason}` : ''}. The record is read-only until it is restored.
         </StatusAlert>
       )}
-      <Text size="sm" c="dimmed">
-        Clinical summary arrives in the next release.
-      </Text>
+      <ClinicalSummary patientId={id} />
       <ArchiveDialog patientId={id} patientName={name} opened={archiveOpen} onClose={() => setArchiveOpen(false)} />
       {archived && <DeleteDialog record={record} opened={deleteOpen} onClose={() => setDeleteOpen(false)} />}
     </Stack>

@@ -184,12 +184,15 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - Cada sección tiene su propio estado de carga, error y reintento.
 
 **Aceptación:**
-- [ ] Al abrir un paciente de ejemplo se ven las 4 secciones. Las que no tienen datos dicen "No data".
-- [ ] La PA se muestra como `120/80 mmHg` desde los componentes.
-- [ ] Un medicamento activo de Synthea (MedicationRequest) aparece en la lista.
-- [ ] Los hallazgos sociales no aparecen mezclados con las enfermedades.
-- [ ] Una sección lenta o con error no bloquea las demás.
-- [ ] Hay tests de `vitals.ts` (último valor, cálculo de IMC, extracción de PA).
+- [x] Al abrir un paciente de ejemplo se ven las 4 secciones. Las que no tienen datos dicen "Not recorded" o su estado vacío (spec 003).
+- [x] La PA se muestra como `120/80 mmHg` desde los componentes.
+- [x] Un medicamento activo de Synthea (MedicationRequest) aparece en la lista.
+- [x] Los hallazgos sociales no aparecen mezclados con las enfermedades.
+- [x] Una sección lenta o con error no bloquea las demás.
+- [x] Hay tests de `vitals.ts` (último valor, cálculo de IMC, extracción de PA).
+
+> Implementado en `specs/003-patient-chart` (2026-11-30). Las consultas usan la búsqueda por posición
+> (D23) en lugar de una búsqueda por sección: cada sección responde en < 1 s.
 
 #### Fase 3. Entrega del challenge
 - Deploy a producción en Vercel.
