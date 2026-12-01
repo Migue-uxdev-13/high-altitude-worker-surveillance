@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart header and tabs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="width: 100%; display: flex; flex-direction: column; gap: 16px; font-family: var(--font-sans); color: var(--text); font-size: 14px; line-height: 20px;">
+<header class="haws-ph">
+<div style="min-width: 0;">
+<h1 class="haws-ph-name">Rodrigo Andrés Muñoz Pérez</h1>
+<div class="haws-ph-meta"><span>Male</span><span class="haws-num">3 Mar 1988 (38 y)</span><span>RUT <b class="haws-mono">12.345.678-5</b></span></div>
+<div class="haws-ph-badges">
+<x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Active</x-import>
+<x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import>
+</div>
+</div>
+<div class="haws-ph-actions">
+<x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="pencil">Edit</x-import>
+<a href="EvaluationWizardType.dc.html" class="haws-btn haws-btn-filled"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>New evaluation</a>
+<x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="dots" aria-label="More actions"></x-import>
+</div>
+</header>
+<nav class="haws-tabs" aria-label="Patient chart">
+<a href="ChartOverviewEvaluations.dc.html" class="haws-tab" style="text-decoration: none;" aria-current="{{ ovCur }}" aria-selected="{{ ovSel }}">Overview</a>
+<a href="EvaluationsTab.dc.html" class="haws-tab" style="text-decoration: none;" aria-current="{{ evCur }}" aria-selected="{{ evSel }}">Evaluations</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "evaluations"], "default": "overview"}, "$preview": {"width": 1440, "height": 200}}'>
+class Component extends DCLogic {
+renderVals() {
+const tab = this.props.tab ?? 'overview';
+const ov = tab === 'overview';
+return { no: false, ovSel: ov ? 'true' : 'false', evSel: ov ? 'false' : 'true', ovCur: ov ? 'page' : 'false', evCur: ov ? 'false' : 'page' };
+}
+}
+</script>
+</body>
+</html>

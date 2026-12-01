@@ -1,5 +1,6 @@
 import type { Condition } from 'fhir/r4';
 import { conceptByKey } from '@/fhir/codes';
+import { PROJECT_TAG_SYSTEM } from '@/fhir/tags';
 
 export type ConditionKind = 'disorder' | 'finding';
 export interface ConditionItem {
@@ -7,6 +8,10 @@ export interface ConditionItem {
   name: string;
   kind: ConditionKind;
   onset?: string;
+  /** Created by this app (meta.tag), shown as "added in this app" (spec 005 DS53). */
+  addedInThisApp: boolean;
+  /** The record, for "Mark as entered in error" and the duplicate check (spec 005). */
+  resource: Condition;
 }
 export interface ConditionGroups {
   disorders: ConditionItem[];
@@ -72,9 +77,19 @@ export function isListedCondition(condition: Condition): boolean {
 }
 
 export function toConditionItem(condition: Condition): ConditionItem {
-  const name = stripSemanticTag(displayText(condition) ?? '') || 'Unnamed condition';
+  const own = !!condition.meta?.tag?.some((t) => t.system === PROJECT_TAG_SYSTEM);
+  // For conditions the app created, its label in code.text wins (e.g. "Polycythemia" for SNOMED
+  // "Erythrocytosis", spec 005 R7); other systems keep the SNOMED display first (spec 003).
+  const label = own && condition.code?.text ? condition.code.text : displayText(condition);
+  const name = stripSemanticTag(label ?? '') || 'Unnamed condition';
   const onset = condition.onsetDateTime ?? condition.onsetPeriod?.start ?? condition.recordedDate;
-  const item: ConditionItem = { id: condition.id ?? '', name, kind: classifyCondition(condition) };
+  const item: ConditionItem = {
+    id: condition.id ?? '',
+    name,
+    kind: classifyCondition(condition),
+    addedInThisApp: own,
+    resource: condition,
+  };
   if (onset) item.onset = onset;
   return item;
 }

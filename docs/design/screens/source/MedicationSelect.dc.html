@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grouped search select</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-field" style="position: relative;">
+<label class="p4-label" for="med-search"><span>Medication<span class="p4-req" aria-hidden="true">*</span></span></label>
+<div class="p4-box"><span class="p4-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z"></path><path d="M20 20l-4.8-4.8"></path></svg></span><input id="med-search" role="combobox" aria-expanded="{{ expanded }}" aria-controls="med-list" aria-autocomplete="list" placeholder="Search by name or class" value="{{ query }}" onChange="{{ noop }}" style="padding-left: 0;"><span class="p4-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></span></div>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<div id="med-list" role="listbox" aria-label="Medications" style="position: absolute; top: 64px; left: 0; right: 0; z-index: 5; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: 4px 0; max-height: 340px; overflow-y: auto;">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+<div role="group" aria-label="{{ g.name }}">
+<div class="p4-overline" style="padding: 8px 12px 4px;">{{ g.name }}</div>
+<sc-for list="{{ g.items }}" as="m" hint-placeholder-count="2">
+<div role="option" aria-selected="{{ m.sel }}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 12px; font-size: 14px; cursor: pointer; background: {{ m.bg }};"><span>{{ m.n }}</span><span style="font-size: 12px; color: var(--text-muted);">{{ m.note }}</span></div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"query": {"editor": "text", "default": ""}, "open": {"editor": "boolean", "default": true}, "selected": {"editor": "text", "default": "Losartan"}, "$preview": {"width": 480, "height": 440}}'>
+class Component extends DCLogic {
+renderVals() {
+const o = this.props.open === true || this.props.open === 'true' || this.props.open === undefined;
+const sel = this.props.selected ?? 'Losartan';
+const G = [['Antihypertensives', ['Losartan', 'Enalapril', 'Amlodipine']], ['Lipid-lowering', ['Atorvastatin']], ['Antidiabetics', ['Metformin']], ['Acetazolamide', ['Acetazolamide']], ['Other', ['[OTHER MEDICATIONS FROM THE PLAN]']]];
+return { open: o, expanded: o ? 'true' : 'false', query: this.props.query ?? '', noop: () => {},
+groups: G.map(([name, xs]) => ({ name, items: xs.map((n) => ({ n, note: n === sel ? 'Highlighted' : '', sel: n === sel ? 'true' : 'false', bg: n === sel ? 'var(--primary-soft)' : 'transparent' })) })) };
+}
+}
+</script>
+</body>
+</html>

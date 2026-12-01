@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New evaluation · review states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / <a href="ChartOverviewEvaluations.dc.html">Rodrigo Andrés Muñoz Pérez</a> / New evaluation</nav>
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">New evaluation · review states</h1>
+</div>
+<section aria-label="A · A step has errors" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; border-bottom: 1px dashed var(--border-control);">
+<h2 class="p4-overline" style="font-size: 12px;">A · A step has errors</h2>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;"><dc-import name="Stepper" states="error|data|data|data|data|current" captions="1 issue|7 values|1 value|6 values|2 studies|Check and save" hint-size="100%,56px"></dc-import></div>
+<x-import component-from-global-scope="HAWS.Alert" tone="unfit" title="Fix 1 step before saving">Type &amp; date: select an evaluation type. <a href="EvaluationWizardTypeErrors.dc.html" style="color: inherit; font-weight: 600;">Go to Type &amp; date</a></x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<section class="haws-card" aria-labelledby="rv-typedate" style="border-color: var(--unfit-border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-typedate">Type &amp; date</h2><a href="EvaluationWizardType.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Type &amp; date">Edit</a></div>
+<div class="haws-card-body"><div class="p4-msg p4-msg-error" style="margin-bottom: 8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg><span>Select an evaluation type.</span></div><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Evaluation type</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="color: var(--error-text);">Not selected</span></dd><dt style="color: var(--text-muted);">Date and time</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 Dec 2026, 09:40</dd><dt style="color: var(--text-muted);">Professional</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Dr. Paula Vergara</dd></dl></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-vitalsigns" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-vitalsigns">Vital signs</h2><a href="EvaluationWizardVitals.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Vital signs">Edit</a></div>
+<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Blood pressure</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">128/82 mmHg</dd><dt style="color: var(--text-muted);">Heart rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">72 /min</dd><dt style="color: var(--text-muted);">SpO₂</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">93 %</dd><dt style="color: var(--text-muted);">Weight</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">80 kg</dd><dt style="color: var(--text-muted);">Height</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">175 cm</dd><dt style="color: var(--text-muted);">BMI</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">26.1 kg/m² <span style="color: var(--text-muted); font-size: 12px;">calculated</span></dd><dt style="color: var(--text-muted);">Temperature, respiratory rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="color: var(--text-muted);">Not recorded</span></dd></dl></div>
+</section>
+</div>
+<div style="border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;"><dc-import name="WizardFooter" back="EvaluationWizardStudies.dc.html" last="true" blocked-reason="Fix the step with errors before saving" hint-size="100%,61px"></dc-import></div>
+</section>
+<section aria-label="B · Only type and date entered" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; border-bottom: 1px dashed var(--border-control);">
+<h2 class="p4-overline" style="font-size: 12px;">B · Only type and date entered</h2>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;"><dc-import name="Stepper" states="done|empty|empty|empty|empty|current" captions="Completed|No data|No data|No data|No data|Check and save" hint-size="100%,56px"></dc-import></div>
+<x-import component-from-global-scope="HAWS.Alert" tone="review" title="Add at least one measurement, score or study">An evaluation needs at least one recorded value before it can be saved.</x-import>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<section class="haws-card" aria-labelledby="rv-typedate" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-typedate">Type &amp; date</h2><a href="EvaluationWizardType.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Type &amp; date">Edit</a></div>
+<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Evaluation type</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Periodic occupational</dd><dt style="color: var(--text-muted);">Date and time</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 Dec 2026, 09:40</dd><dt style="color: var(--text-muted);">Professional</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Dr. Paula Vergara</dd></dl></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-vitalsigns" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-vitalsigns">Vital signs</h2><a href="EvaluationWizardVitals.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Vital signs">Edit</a></div>
+<div class="haws-card-body"><p style="margin: 0; color: var(--text-muted);">Nothing recorded</p></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-laboratory" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-laboratory">Laboratory</h2><a href="EvaluationWizardLab.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Laboratory">Edit</a></div>
+<div class="haws-card-body"><p style="margin: 0; color: var(--text-muted);">Nothing recorded</p></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-scores" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-scores">Scores</h2><a href="EvaluationWizardScores.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Scores">Edit</a></div>
+<div class="haws-card-body"><p style="margin: 0; color: var(--text-muted);">Nothing recorded</p></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-studies" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-studies">Studies</h2><a href="EvaluationWizardStudies.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Studies">Edit</a></div>
+<div class="haws-card-body"><p style="margin: 0; color: var(--text-muted);">Nothing recorded</p></div>
+</section>
+</div>
+<div style="border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;"><dc-import name="WizardFooter" back="EvaluationWizardStudies.dc.html" last="true" blocked-reason="Add at least one measurement, score or study" hint-size="100%,61px"></dc-import></div>
+</section>
+<section aria-label="C · Saving" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; border-bottom: 1px dashed var(--border-control);">
+<h2 class="p4-overline" style="font-size: 12px;">C · Saving</h2>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;"><dc-import name="Stepper" states="done|data|data|data|data|current" captions="Completed|7 values|1 value|6 values|2 studies|Saving" hint-size="100%,56px"></dc-import></div>
+<x-import component-from-global-scope="HAWS.Alert" tone="info" title="Saving the evaluation">All records are sent together. The steps cannot be edited until saving finishes.</x-import>
+<div inert="" style="opacity: .5;"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<section class="haws-card" aria-labelledby="rv-typedate" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-typedate">Type &amp; date</h2><a href="EvaluationWizardType.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Type &amp; date">Edit</a></div>
+<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Evaluation type</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Periodic occupational</dd><dt style="color: var(--text-muted);">Date and time</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 Dec 2026, 09:40</dd><dt style="color: var(--text-muted);">Professional</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Dr. Paula Vergara</dd></dl></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-vitalsigns" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-vitalsigns">Vital signs</h2><a href="EvaluationWizardVitals.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Vital signs">Edit</a></div>
+<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Blood pressure</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">128/82 mmHg</dd><dt style="color: var(--text-muted);">Heart rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">72 /min</dd><dt style="color: var(--text-muted);">SpO₂</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">93 %</dd><dt style="color: var(--text-muted);">Weight</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">80 kg</dd><dt style="color: var(--text-muted);">Height</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">175 cm</dd><dt style="color: var(--text-muted);">BMI</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">26.1 kg/m² <span style="color: var(--text-muted); font-size: 12px;">calculated</span></dd><dt style="color: var(--text-muted);">Temperature, respiratory rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="color: var(--text-muted);">Not recorded</span></dd></dl></div>
+</section>
+</div></div>
+<div style="border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;"><dc-import name="WizardFooter" back="EvaluationWizardStudies.dc.html" last="true" saving="true" hint-size="100%,61px"></dc-import></div>
+</section>
+<section aria-label="D · Save failed" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; border-bottom: 1px dashed var(--border-control);">
+<h2 class="p4-overline" style="font-size: 12px;">D · Save failed</h2>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;"><dc-import name="Stepper" states="done|data|data|data|data|current" captions="Completed|7 values|1 value|6 values|2 studies|Not saved" hint-size="100%,56px"></dc-import></div>
+<x-import component-from-global-scope="HAWS.Alert" tone="unfit" title="Nothing was saved">The FHIR server did not respond after 40 s. Your data is still here. Retry, or check back in a few minutes.<div style="margin-top: 8px;"><x-import component-from-global-scope="HAWS.Button" size="sm" left-icon="refresh">Retry</x-import></div></x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;">
+<section class="haws-card" aria-labelledby="rv-typedate" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-typedate">Type &amp; date</h2><a href="EvaluationWizardType.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Type &amp; date">Edit</a></div>
+<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Evaluation type</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Periodic occupational</dd><dt style="color: var(--text-muted);">Date and time</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">1 Dec 2026, 09:40</dd><dt style="color: var(--text-muted);">Professional</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">Dr. Paula Vergara</dd></dl></div>
+</section>
+<section class="haws-card" aria-labelledby="rv-vitalsigns" style="border-color: var(--border);">
+<div class="haws-card-head"><h2 class="haws-card-title" id="rv-vitalsigns">Vital signs</h2><a href="EvaluationWizardVitals.dc.html" style="font-size: 13px; font-weight: 500;" aria-label="Edit Vital signs">Edit</a></div>
+<div class="haws-card-body"><dl style="margin: 0; display: grid; grid-template-columns: minmax(160px, auto) minmax(0, 1fr); gap: 6px 24px; font-size: 13px; line-height: 18px;"><dt style="color: var(--text-muted);">Blood pressure</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">128/82 mmHg</dd><dt style="color: var(--text-muted);">Heart rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">72 /min</dd><dt style="color: var(--text-muted);">SpO₂</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">93 %</dd><dt style="color: var(--text-muted);">Weight</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">80 kg</dd><dt style="color: var(--text-muted);">Height</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">175 cm</dd><dt style="color: var(--text-muted);">BMI</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;">26.1 kg/m² <span style="color: var(--text-muted); font-size: 12px;">calculated</span></dd><dt style="color: var(--text-muted);">Temperature, respiratory rate</dt><dd class="haws-num" style="margin: 0; font-size: 14px; line-height: 20px;"><span style="color: var(--text-muted);">Not recorded</span></dd></dl></div>
+</section>
+</div>
+<div style="border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;"><dc-import name="WizardFooter" back="EvaluationWizardStudies.dc.html" last="true"  hint-size="100%,61px"></dc-import></div>
+</section>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2900}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

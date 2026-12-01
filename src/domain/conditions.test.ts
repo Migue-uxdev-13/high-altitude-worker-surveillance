@@ -124,7 +124,7 @@ describe('toConditionItem', () => {
       onsetPeriod: { start: '2019-01-01' },
       recordedDate: '2018-01-01',
     });
-    expect(toConditionItem(c)).toEqual({ id: 'c1', name: 'A', kind: 'disorder', onset: '2020-01-01' });
+    expect(toConditionItem(c)).toMatchObject({ id: 'c1', name: 'A', kind: 'disorder', onset: '2020-01-01', addedInThisApp: false });
   });
   it('falls back to onsetPeriod.start then recordedDate', () => {
     expect(toConditionItem(cond('A', { onsetPeriod: { start: '2019-01-01' }, recordedDate: '2018-01-01' })).onset).toBe('2019-01-01');
@@ -142,6 +142,12 @@ describe('toConditionItem', () => {
     const c = cond('Real (disorder)');
     c.code!.text = 'Other';
     expect(toConditionItem(c).name).toBe('Real');
+  });
+  it('shows the label of a condition created by the app (spec 005)', () => {
+    const c = cond('Erythrocytosis');
+    c.code!.text = 'Polycythemia';
+    c.meta = { tag: [{ system: 'https://github.com/Migue-uxdev-13/high-altitude-worker-surveillance', code: 'app' }] };
+    expect(toConditionItem(c)).toMatchObject({ name: 'Polycythemia', addedInThisApp: true, kind: 'disorder' });
   });
 });
 

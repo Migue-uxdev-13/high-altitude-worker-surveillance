@@ -118,6 +118,15 @@ describe('createFhirClient', () => {
     expect(res.etag).toBe('W/"3"');
   });
 
+  it('transaction: sends Prefer return=representation only when asked', async () => {
+    const response: Bundle = { resourceType: 'Bundle', type: 'transaction-response' };
+    const { client, calls } = setup([json(response), json(response)]);
+    await client.transaction({ resourceType: 'Bundle', type: 'transaction', entry: [] }, { prefer: 'representation' });
+    await client.transaction({ resourceType: 'Bundle', type: 'transaction', entry: [] });
+    expect(header(calls[0]!, 'Prefer')).toBe('return=representation');
+    expect(header(calls[1]!, 'Prefer')).toBeNull();
+  });
+
   it('transaction: POSTs the bundle to the base URL', async () => {
     const response: Bundle = { resourceType: 'Bundle', type: 'transaction-response' };
     const { client, calls } = setup([json(response)]);

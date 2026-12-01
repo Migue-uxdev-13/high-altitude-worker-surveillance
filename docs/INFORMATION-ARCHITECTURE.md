@@ -239,17 +239,17 @@ flowchart TD
     S2 --> S3["Step 3 · Laboratory<br/>Hb · Hct · glucose · creatinine · HbA1c · lipids"]
     S3 --> S4["Step 4 · Scores<br/>Lake Louise (per symptom) · PSQI · Framingham %"]
     S4 --> S5["Step 5 · Studies<br/>ECG · chest X-ray · stress test (date + conclusion)"]
-    S5 --> RV["Review: summary + live fitness light preview"]
+    S5 --> RV["Review: summary by step (no fitness light until Phase 6)"]
     RV -->|back to any step| S1
     RV --> SV{Valid & plausible?}
     SV -- no --> FX[Highlight step with issue] --> S2
     SV -- yes --> TX["POST transaction Bundle<br/>Encounter + Observations + DiagnosticReports"]
     TX --> R{All-or-nothing}
-    R -- success --> OK[Update caches] --> SUR([Surveillance tab])
+    R -- success --> OK[Update caches with the response] --> DET([Evaluation detail])
     R -- error --> ER[Nothing saved · show error · keep wizard data] --> RV
 ```
 
-> Los pasos no aplicables según el tipo se omiten (por ejemplo, *Acclimatization* solo pide vitales básicos y Lake Louise; *Exit* pide Hb y evaluación médica).
+> **Implementado en la spec 005:** cada paso es una ruta (`/patients/:id/evaluations/new/:step`) y se puede saltar a cualquiera; solo *Type & date* es obligatorio. Todos los pasos se muestran para cualquier tipo de evaluación. La revisión no muestra el semáforo (llega en la Fase 6) y, al guardar, se abre el detalle de la evaluación (`/patients/:id/evaluations/:encId`). Salir o recargar con datos sin guardar pide confirmación.
 
 ### 5.8 🅱 Revisar el semáforo y registrar la decisión de aptitud
 

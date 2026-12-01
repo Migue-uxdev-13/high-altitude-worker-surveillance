@@ -11,8 +11,48 @@ export const PATIENT_ARCHIVE_EXT = `${FHIR_CANONICAL_BASE}/StructureDefinition/p
 export const PATIENT_ARCHIVE_DATE = 'date';
 export const PATIENT_ARCHIVE_REASON = 'reason';
 
-/** Local CodeSystem for AuditEvent.subtype: archive | restore | delete. */
+/** Local CodeSystem for AuditEvent.subtype: archive | restore | delete | entered-in-error. */
 export const AUDIT_ACTION_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/audit-action`;
+
+/** Local CodeSystems of the clinical data entry (spec 005, research R8; docs/fhir-profiles.md). */
+export const EVALUATION_TYPE_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/evaluation-type`;
+export const ALTITUDE_SCORES_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/altitude-scores`;
+export const ENTERED_IN_ERROR_REASON_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/entered-in-error-reason`;
+/** Client-generated id of an evaluation, used to avoid duplicates on retry (research R3). */
+export const EVALUATION_IDENTIFIER_SYSTEM = `${FHIR_CANONICAL_BASE}/identifier/evaluation`;
+
+export const EVALUATION_TYPES = {
+  'pre-employment': 'Pre-employment',
+  periodic: 'Periodic occupational',
+  surveillance: 'Surveillance',
+  sporadic: 'Sporadic exposure',
+  'extreme-altitude': 'Extreme altitude',
+  'pre-exit': 'Pre-exit',
+  'acclimatization-arrival': 'Acclimatization · arrival',
+  'acclimatization-24h': 'Acclimatization · 24 h',
+  'acclimatization-48h': 'Acclimatization · 48 h',
+} as const;
+export type EvaluationType = keyof typeof EVALUATION_TYPES;
+
+export const ALTITUDE_SCORES = {
+  'lake-louise-total': 'Lake Louise score (2018), total',
+  'lls-headache': 'Headache',
+  'lls-gastrointestinal': 'Gastrointestinal symptoms',
+  'lls-fatigue': 'Fatigue and/or weakness',
+  'lls-dizziness': 'Dizziness / light-headedness',
+  'lls-functional': 'Functional score',
+  'psqi-global': 'PSQI global score',
+  'framingham-cl': '10-year coronary heart disease risk, Framingham adapted for Chile',
+} as const;
+export type AltitudeScore = keyof typeof ALTITUDE_SCORES;
+
+export const ENTERED_IN_ERROR_REASONS = {
+  'wrong-patient': 'Wrong patient',
+  'wrong-value': 'Wrong value',
+  duplicate: 'Duplicate',
+  other: 'Other',
+} as const;
+export type EnteredInErrorReason = keyof typeof ENTERED_IN_ERROR_REASONS;
 
 /** Chilean RUN/RUT identifier (CL Core example). */
 export const RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN';

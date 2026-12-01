@@ -1,6 +1,6 @@
 # Handoff: estado del proyecto y cómo continuar
 
-> **Fecha:** 2026-12-01 · **Último merge:** PR #11 (Home) en `main`. **Hito A entregado** (specs 001–004).
+> **Fecha:** 2026-12-01 · **Último merge:** PR #13 en `main`. **Hito A entregado** (specs 001–004); la spec 005 (Hito B, Fase 4) está en PR.
 > Es un traspaso para retomar en una sesión nueva. Las reglas y el mapa de documentos están en
 > [`CLAUDE.md`](../CLAUDE.md); aquí solo va el **estado**, lo **aprendido** y el **siguiente paso**.
 
@@ -11,7 +11,7 @@
 | Producción | <https://high-altitude-worker-surveillance.vercel.app>: Home (`/`), pacientes (lista, búsqueda, alta, edición, archivo y eliminación) y ficha clínica (signos vitales con historial, condiciones y medicamentos) |
 | Repositorio | `Migue-uxdev-13/high-altitude-worker-surveillance`, `main` protegida (check `ci` obligatorio, sin push directo, aplica también a admins) |
 | Previews | Vercel, protegidos con Vercel Authentication (solo el responsable los abre) |
-| Tests | 347 unitarios + `npm run e2e:patients` (11/11 contra el servidor; requiere `npm run dev`) |
+| Tests | 743 unitarios + `npm run e2e:patients` (11/11 contra el servidor; requiere `npm run dev`) |
 
 ### Specs
 
@@ -22,13 +22,15 @@
 | `003-patient-chart` | ✅ 27/27 | Ficha clínica: signos vitales con historial, condiciones y medicamentos |
 | `004-challenge-delivery` | ✅ 19/19 | Verificación en producción, README en inglés (D24), About completa, versión 0.1.0. Etiqueta `v0.1.0-challenge` sobre `d610d96` |
 | Home (PR #11, sin spec) | ✅ | Pantalla de inicio (DS38–DS41) con perfil de demostración fijo, *Recently opened* en `localStorage`, logo → Home, botón × en la búsqueda |
+| `005-clinical-data-entry` | 🔄 en PR | Asistente de evaluación (6 pasos, una transacción), pestaña *Evaluations* y detalle, agregar condición y medicamento, anulación con auditoría. D25 (total Lake Louise), D26 (Framingham local) |
 
-## 2. Siguiente paso: Hito B
+## 2. Siguiente paso
 
-1. ✅ Etiqueta `v0.1.0-challenge` publicada sobre `d610d96`; About en producción muestra `Version 0.1.0`.
-2. Pendiente sin bloquear: que una persona externa siga el README (SC-003 de la 004).
-3. Después, el **Hito B** (constitución I lo permite con el Hito A entregado): Fase 4 de
-   `docs/PLAN.md` (registro de datos clínicos) con Spec Kit.
+1. Merge del PR de la spec 005 y verificación en producción (quickstart §1, §6 y §7 con un
+   paciente de prueba).
+2. Pendientes sin bloquear: revisar a mano la vista a 375 px del asistente; que una persona
+   externa siga el README (SC-003 de la 004).
+3. Después, la **Fase 5** de `docs/PLAN.md` (datos ocupacionales e inscripción) con Spec Kit.
 
 **Lo que ya sirve para el Hito B:**
 - `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).
@@ -37,6 +39,9 @@
 - `src/domain/vitals.ts`, `conditions.ts` y `medications.ts`: insumos del motor de reglas (Fase 6).
 - El paciente creado en la app con RUT se excluyó de las capturas públicas; usar solo
   pacientes Synthea o claramente ficticios en material público.
+- De la 005: `evaluationKeys` y `useEvaluationGroup` (`src/features/evaluations/api.ts`) para leer
+  evaluaciones; `src/fhir/enteredInError.ts` para anular cualquier recurso con auditoría; los
+  CodeSystems locales en `src/fhir/profiles.ts` y `docs/fhir-profiles.md`.
 
 ## 3. Comportamientos del servidor HAPI del challenge (medidos)
 
@@ -52,6 +57,9 @@
 | `AuditEvent?entity=` omite eventos existentes | Verificar la auditoría con `_tag` |
 | Repite el id del tenant en mensajes de error | El proxy lo enmascara como `[tenant]` |
 | En Vercel, la función recibe la URL original + el parámetro `path` del rewrite; el import debe usar `.js` | Resuelto en `server/fhirProxy.ts` y `api/fhir.ts` |
+| Transacción de 26 recursos con `urn:uuid` y `Prefer: return=representation` ≈ 0,7 s, devuelve cada recurso con su ETag | La evaluación se guarda en una transacción y el detalle se siembra con la respuesta (spec 005 R2) |
+| Un `If-Match` vencido dentro de una transacción → 409 y no cambia nada | Conflicto de anulación atómico (spec 005 R5) |
+| No valida el invariante con-5 de `Condition` | La app igual quita `clinicalStatus` al anular (constitución II) |
 
 Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-management/research.md` (R5, R5b, R6).
 

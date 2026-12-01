@@ -46,6 +46,8 @@ Construir una app web para médicos y enfermeras de policlínico de faena o de m
 | D22 | Contacto | Teléfono y email opcionales en el formulario de paciente, con validación de formato |
 | D23 | Latencia de la lista | Medido el 2026-11-30: toda búsqueda cuesta ~1 s por resultado (11 pacientes ≈ 12 s, también con `_elements=id`), mientras que una búsqueda de 0–1 resultados o una lectura por id tarda ~0,13 s; además ~7 % de las peticiones se quedan pegadas 10–24 s al azar. La lista se carga como `_summary=count` + una búsqueda `_count=1&_offset=k` por fila, en paralelo (0,3–1 s). Las lecturas rápidas se **duplican si no responden en 2 s** (`src/fhir/hedge.ts`, solo GET) y el proxy corta la petición perdedora (`supportsCancellation`). La lista sin búsqueda y el conteo se guardan en `localStorage` 24 h para mostrarse al instante y refrescarse en segundo plano; no se guardan búsquedas ni datos clínicos. Aceptable porque solo hay datos ficticios (principio VI); con datos reales requiere revisión de privacidad |
 | D24 | Idioma del README | `README.md` en **inglés** para los evaluadores del Medblocks FHIR App Challenge (decisión del responsable, 2026-12-01). Es la única excepción a la regla de idioma de la constitución: specs, planes y `docs/` siguen en español. Justificada en `specs/004-challenge-delivery/plan.md` (Complexity Tracking) |
+| D25 | Puntajes calculados (excepción a D14) | El **total de Lake Louise** lo calcula la app como la suma de los 4 síntomas y no es editable (spec 005, aclaración 2026-12-01): es una suma sin interpretación clínica y evita incoherencias entre síntomas y total. Los demás puntajes (PSQI, Framingham) los sigue ingresando el clínico |
+| D26 | Framingham | La tabla que usa MINSAL es la **función de Framingham adaptada a la población chilena** (riesgo coronario a 10 años; Icaza et al., Rev Méd Chile 2009; Universidad de Talca). No coincide con LOINC 65853-4 (riesgo cardiovascular general, D'Agostino) ni con 65851-8 (riesgo coronario, Wilson 1998, sin calibrar): se registra con el código local `framingham-cl` del CodeSystem `altitude-scores` (spec 005, research R1) |
 
 ---
 
@@ -223,9 +225,9 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - **Anular un dato clínico** (D21): "Mark as entered in error" en una Observation, Condition, MedicationStatement o DiagnosticReport. El dato queda en el servidor (`status` o `verificationStatus` = `entered-in-error`), desaparece de la ficha y del semáforo, y se registra un `AuditEvent` con el motivo. No hay borrado físico de datos clínicos individuales.
 
 **Aceptación:**
-- [ ] Una evaluación completa se guarda en una sola transacción y aparece en la ficha.
-- [ ] `validate-codes` cubre las listas SNOMED, RxNorm y ATC.
-- [ ] Hay tests de los *builders* (formulario → recurso FHIR válido).
+- [x] Una evaluación completa se guarda en una sola transacción y aparece en la ficha (spec 005, verificado contra el servidor).
+- [x] `validate-codes` cubre las listas SNOMED, RxNorm y ATC (67 códigos válidos).
+- [x] Hay tests de los *builders* (formulario → recurso FHIR válido).
 
 #### Fase 5. Datos ocupacionales e inscripción
 - Seed de `Organization` (mandantes y contratistas) y `Location` (faenas con altitud).
@@ -295,7 +297,7 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 | La URL de la app es pública y el proxy permite escribir y borrar | Terceros podrían modificar o borrar datos | Datos ficticios. Borrado definitivo con requisitos (D21) y `AuditEvent`. Los pacientes de ejemplo se pueden recargar desde Medblocks. Protección del despliegue en el roadmap |
 | Borrado en cascada no soportado y `$expunge` bloqueado (**confirmado**, spike 001) | Borrado incompleto o historial recuperable | La app lista y borra los dependientes en una transacción; aviso en la UI de que el historial se conserva |
 | Uso de `DiagnosticReport.conclusionCode` y de ODH sin conformidad formal | Observaciones de un revisor FHIR | Documentado como convención en `docs/` |
-| Framingham 65853-4 podría no coincidir con la tabla de MINSAL | Código semánticamente incorrecto | Verificar en la Fase 4; si no coincide, usar un código local |
+| Framingham 65853-4 podría no coincidir con la tabla de MINSAL | Código semánticamente incorrecto | **Resuelto (D26):** no coincide; se usa el código local `framingham-cl` |
 
 ---
 

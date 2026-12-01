@@ -8,6 +8,8 @@ export interface MedicationItem {
   dose?: string;
   date?: string;
   source: MedicationSource;
+  /** Reported medications only: the record, for "Mark as entered in error" (spec 005). */
+  statement?: MedicationStatement;
 }
 
 export const SOURCE_LABEL: Record<MedicationSource, string> = {
@@ -56,6 +58,7 @@ export function fromStatement(s: MedicationStatement): MedicationItem {
     dose: firstDose((s.dosage ?? []).map((d) => d.text)),
     date: s.effectivePeriod?.start ?? s.effectiveDateTime ?? s.dateAsserted,
     source: 'statement',
+    statement: s,
   };
 }
 

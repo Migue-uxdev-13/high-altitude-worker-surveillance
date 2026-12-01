@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New evaluation · Vital signs with error</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / <a href="ChartOverviewEvaluations.dc.html">Rodrigo Andrés Muñoz Pérez</a> / New evaluation</nav>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em;">New evaluation</h1>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted);">Only Type &amp; date is required. Move between steps freely; nothing is lost until you leave.</p>
+</div>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;">
+<dc-import name="Stepper" states="done|error|empty|empty|empty|empty" captions="Completed|1 issue|No data|No data|No data|Check and save" hint-size="100%,56px"></dc-import>
+</div>
+
+<div class="p4-wizard-body" style="display: flex; flex-direction: column; gap: 16px;">
+<section class="haws-card" aria-labelledby="c-vitalsigns">
+<div class="haws-card-head"><h2 class="haws-card-title" id="c-vitalsigns">Vital signs</h2><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Leave a field empty if it was not measured.</span></div>
+<div class="haws-card-body" style="display: flex; flex-direction: column; gap: 16px;">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; align-items: start;">
+<dc-import name="BPField" size="lg" sys="128" dia="" state="error" message="Enter the diastolic value too, or clear both." hint-size="100%,92px"></dc-import>
+<dc-import name="NumberField" size="lg" label="Heart rate" value="72" unit="/min" state="normal" field-id="v-hr" hint-size="100%,70px"></dc-import>
+<dc-import name="NumberField" size="lg" label="Temperature" value="" unit="°C" state="normal" field-id="v-temp" hint-size="100%,70px"></dc-import>
+<dc-import name="NumberField" size="lg" label="Respiratory rate" value="" unit="/min" state="normal" field-id="v-rr" hint-size="100%,70px"></dc-import>
+<dc-import name="NumberField" size="lg" label="SpO₂" value="93" unit="%" state="normal" field-id="v-spo2" hint-size="100%,70px"></dc-import>
+<dc-import name="NumberField" size="lg" label="Weight" value="80" unit="kg" state="normal" field-id="v-w" hint-size="100%,70px"></dc-import>
+<dc-import name="NumberField" size="lg" label="Height" value="175" unit="cm" state="normal" field-id="v-h" hint-size="100%,70px"></dc-import>
+<dc-import name="CalcField" size="lg" label="BMI" value="26.1" unit="kg/m²" hint-size="100%,94px"></dc-import>
+</div>
+</div>
+</section>
+</div>
+</main>
+<div style="height: 24px;"></div>
+<div style="position: sticky; bottom: 0; z-index: 3;"><dc-import name="WizardFooter" back="EvaluationWizardType.dc.html" next="EvaluationWizardLab.dc.html" hint-size="100%,61px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 780}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

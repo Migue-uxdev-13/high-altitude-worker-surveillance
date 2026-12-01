@@ -128,8 +128,14 @@ export function createFhirClient(options: { baseUrl?: string; fetch?: typeof fet
       return { resource: (await body<T>(res)) ?? resource, etag: res.headers.get('ETag') ?? undefined };
     },
 
-    async transaction(bundle: Bundle, opts: Opts = {}): Promise<Bundle> {
-      const res = await send(baseUrl, { method: 'POST', body: JSON.stringify(bundle), signal: opts.signal });
+    /** `prefer: 'representation'` asks the server to return each resource with its ETag (spec 005 R2). */
+    async transaction(bundle: Bundle, opts: Opts & { prefer?: 'representation' } = {}): Promise<Bundle> {
+      const res = await send(baseUrl, {
+        method: 'POST',
+        body: JSON.stringify(bundle),
+        signal: opts.signal,
+        headers: opts.prefer ? { Prefer: 'return=representation' } : undefined,
+      });
       return (await body<Bundle>(res)) as Bundle;
     },
 

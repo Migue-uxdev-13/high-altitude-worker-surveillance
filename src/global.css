@@ -50,3 +50,19 @@ td[data-numeric],
   color: var(--haws-text);
   border-bottom-color: var(--haws-primary);
 }
+
+/* Chart tabs (ChartHeader.dc.html, DS42) */
+.haws-tab {
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--haws-text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  text-decoration: none;
+}
+.haws-tab.active {
+  color: var(--haws-text);
+  font-weight: 600;
+  border-bottom-color: var(--haws-primary);
+}

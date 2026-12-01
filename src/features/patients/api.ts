@@ -8,6 +8,7 @@ import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
 import { isDefaultListKey, loadStoredList } from './listStorage';
 import { chartKeys } from '@/features/chart/api';
 import { forgetRecentPatient } from '@/features/home/recentPatients';
+import { evaluationKeys } from '@/features/evaluations/api';
 import { searchByOffset } from '@/fhir/offsetSearch';
 import { ACTIVE_COUNT_PARAMS, buildPatientFilterParams, PATIENT_SORT, pageOffsets } from '@/fhir/patientSearch';
 import {
@@ -237,6 +238,7 @@ export function useDeletePatient() {
     onSuccess: ({ id }) => {
       qc.removeQueries({ queryKey: patientKeys.detail(id) });
       qc.removeQueries({ queryKey: chartKeys.all(id) });
+      qc.removeQueries({ queryKey: evaluationKeys.list(id) });
       removePatientFromLists(qc, id);
       forgetRecentPatient(id);
       void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });

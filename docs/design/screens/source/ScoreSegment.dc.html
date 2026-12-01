@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lake Louise symptom (0-3)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-score" role="radiogroup" aria-labelledby="{{ gid }}-l" aria-describedby="{{ gid }}-d" style="font-family: var(--font-sans); color: var(--text);">
+<div style="display: flex; flex-direction: column; min-width: 0;">
+<span id="{{ gid }}-l" style="font-size: 14px; line-height: 20px; font-weight: 500;">{{ label }}</span>
+<span id="{{ gid }}-d" style="font-size: 12px; line-height: 16px; color: var(--text-muted);">{{ desc }}</span>
+</div>
+<div class="p4-seg">
+<sc-for list="{{ opts }}" as="o" hint-placeholder-count="4"><label><input type="radio" name="{{ gid }}" value="{{ o.v }}" checked="{{ o.checked }}" onChange="{{ noop }}">{{ o.v }}</label></sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "Headache"}, "value": {"editor": "enum", "options": ["", "0", "1", "2", "3"], "default": "1"}, "desc": {"editor": "text", "default": "1 · Mild headache"}, "group": {"editor": null}, "$preview": {"width": 520, "height": 64}}'>
+class Component extends DCLogic {
+renderVals() {
+const v = String(this.props.value ?? '');
+const gid = this.props.group ?? 'll-headache';
+return { label: this.props.label ?? 'Headache', desc: this.props.desc ?? 'Not answered', gid, opts: [0, 1, 2, 3].map((n) => ({ v: n, checked: v === String(n) })), noop: () => {} };
+}
+}
+</script>
+</body>
+</html>

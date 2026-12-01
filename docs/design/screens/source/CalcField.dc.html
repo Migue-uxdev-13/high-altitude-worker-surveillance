@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calculated field</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="p4-field" data-size="{{ size }}">
+<div class="p4-label"><label for="calc-bmi">{{ label }}</label><sc-if value="{{ notOverridden }}" hint-placeholder-val="{{ true }}"><span class="p4-tag">calculated</span></sc-if><sc-if value="{{ overridden }}" hint-placeholder-val="{{ false }}"><span class="p4-tag">entered manually</span></sc-if></div>
+<sc-if value="{{ notOverridden }}" hint-placeholder-val="{{ true }}">
+<div class="p4-box" data-calculated=""><input id="calc-bmi" value="{{ value }}" readonly aria-describedby="calc-bmi-h"><span class="p4-unit">{{ unit }}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;"><span class="p4-desc" id="calc-bmi-h">From weight and height.</span><button class="p4-linkbtn" type="button">Override</button></div>
+</sc-if>
+<sc-if value="{{ overridden }}" hint-placeholder-val="{{ false }}">
+<div class="p4-box"><input id="calc-bmi" inputmode="decimal" value="{{ value }}" onChange="{{ noop }}" aria-describedby="calc-bmi-h"><span class="p4-unit">{{ unit }}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;"><span class="p4-desc" id="calc-bmi-h">Calculated value: <span class="p4-num">{{ calcValue }}</span> {{ unit }}</span><button class="p4-linkbtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 11A7.5 7.5 0 0 0 5.6 7.5"></path><path d="M4.5 4v3.8h3.8"></path><path d="M4.5 13a7.5 7.5 0 0 0 13.9 3.5"></path><path d="M19.5 20v-3.8h-3.8"></path></svg>Recalculate</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "BMI"}, "value": {"editor": "text", "default": "26.1"}, "unit": {"editor": "text", "default": "kg/m²"}, "calcValue": {"editor": "text", "default": "26.1"}, "overridden": {"editor": "boolean", "default": false}, "size": {"editor": "enum", "options": ["md", "lg"], "default": "md"}, "$preview": {"width": 320, "height": 110}}'>
+class Component extends DCLogic {
+renderVals() {
+const size = this.props.size ?? 'md';
+const o = this.props.overridden === true || this.props.overridden === 'true';
+return { size, label: this.props.label ?? 'BMI', value: this.props.value ?? '26.1', unit: this.props.unit ?? 'kg/m²', calcValue: this.props.calcValue ?? '26.1', overridden: o, notOverridden: !o, noop: () => {} };
+}
+}
+</script>
+</body>
+</html>

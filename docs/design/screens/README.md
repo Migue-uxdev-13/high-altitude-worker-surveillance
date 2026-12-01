@@ -1,11 +1,13 @@
-# Pantallas del Hito A
+# Pantallas de Claude Design
 
 > **Estado:** v1, generadas con Claude Design el 2026-11-30 a partir de `docs/DESIGN-SYSTEM.md`.
-> *Home* y el header con *Home* se agregaron el 2026-12-01.
+> *Home* y el header con *Home* se agregaron el 2026-12-01. Las pantallas de la **Fase 4 · spec 005**
+> (registro de datos clínicos) se agregaron el 2026-12-01 y usan además `haws-p4.css`.
 > **Previews en vivo:** canvas "HAWS · Hito A screens"
 > <https://claude.ai/code/artifact/5289ce78-1a78-467e-97f1-45307209c7d1>.
 > **Fuentes:** `source/` guarda una copia exacta de cada artboard (`*.dc.html`), el índice del
-> canvas (`canvas.json`), los tokens como CSS (`haws-theme.css`) y el bundle de referencia
+> canvas (`canvas.json`), los tokens como CSS (`haws-theme.css`), los estilos de los componentes de la
+> Fase 4 (`haws-p4.css`) y el bundle de referencia
 > (`ds/haws/components/`).
 
 Los `.dc.html` no se abren solos en el navegador: necesitan el runtime de Claude Design
@@ -32,6 +34,48 @@ spec las traduce a componentes React + Mantine según `docs/design/components/` 
 | Archivar paciente (diálogo) | `ArchiveDialog.dc.html` | Fase 1 · D21 | Motivo opcional |
 | Eliminar definitivamente (diálogo) | `DeleteDialog.dc.html` | Fase 1 · D21 | Confirmar con el nombre, motivo obligatorio, aviso de `$expunge` |
 | About | `About.dc.html` | Fase 3 | Propósito, disclaimer, datos sintéticos, normativa, servidor |
+
+### Fase 4 · spec 005 (registro de datos clínicos)
+
+| Pantalla | Archivo | Estado que muestra |
+| --- | --- | --- |
+| Hoja de componentes | `Phase4Components.dc.html` | Todos los componentes nuevos con sus estados (DS44–DS50) |
+| Stepper (componente) | `Stepper.dc.html` | 6 pasos: actual, completado, con datos, sin datos, con error; compacto bajo 768 px |
+| Encabezado de ficha + pestañas (componente) | `ChartHeader.dc.html` | `PatientHeader` con *New evaluation*; pestañas *Overview* · *Evaluations* |
+| Pie del asistente (componente) | `WizardFooter.dc.html` | *Cancel* · *Back* · *Next* / *Save evaluation*, guardando y bloqueado con motivo |
+| Toast (componente) | `Toast.dc.html` | Confirmación abajo a la derecha |
+| Campo numérico con unidad | `NumberField.dc.html` | Normal, error, valor inusual, inusual confirmado; tamaños `md` y `lg` |
+| Presión arterial | `BPField.dc.html` | Sistólica / diastólica con un solo sufijo `mmHg`; error si falta una |
+| Campo calculado | `CalcField.dc.html` | IMC "calculated" de solo lectura; *Override* → "entered manually" + *Recalculate* |
+| Puntaje 0–3 | `ScoreSegment.dc.html` | Control segmentado con la descripción del nivel elegido |
+| Resultado de estudio | `ResultSegment.dc.html` | *Normal* / *Abnormal* / *Not specified* |
+| Fecha y hora | `DateTimeField.dc.html` | Fecha con hora o solo fecha; error "Cannot be in the future." |
+| Área de texto | `TextareaField.dc.html` | Contador de caracteres y nota |
+| Grupo de radios | `RadioGroupField.dc.html` | En fila o en columna |
+| Select agrupado con búsqueda | `MedicationSelect.dc.html` | Lista flotante de medicamentos por clase |
+| Ficha · Overview con datos nuevos | `ChartOverviewEvaluations.dc.html` | *New evaluation*, *Add condition*, *Add medication*, menú *Mark as entered in error*; prescripción sin menú |
+| Historial de un signo vital | `VitalSignHistory.dc.html` | Presión arterial, de la más reciente a la más antigua, con origen y menú por medición |
+| Pestaña *Evaluations* | `EvaluationsTab.dc.html` | 2 evaluaciones (fecha, tipo, profesional, *Open*) |
+| Pestaña *Evaluations* · vacía | `EvaluationsTabEmpty.dc.html` | "No evaluations recorded." + *New evaluation* |
+| Asistente · Type & date | `EvaluationWizardType.dc.html` | Tipo, fecha y hora, profesional prellenado |
+| Asistente · Type & date con errores | `EvaluationWizardTypeErrors.dc.html` | Alerta "Complete 2 required fields" y errores por campo |
+| Asistente · Vital signs | `EvaluationWizardVitals.dc.html` | Campos grandes; IMC 26.1 calculado |
+| Asistente · Vital signs con error | `EvaluationWizardVitalsError.dc.html` | Sistólica sin diastólica |
+| Asistente · Laboratory | `EvaluationWizardLab.dc.html` | Fecha de muestra; grupos *Blood count*, *Metabolic*, *Lipids* |
+| Asistente · Laboratory con validación | `EvaluationWizardLabValidation.dc.html` | Hb 26 inusual (pide confirmar) y glucosa 0 inválida |
+| Asistente · Scores | `EvaluationWizardScores.dc.html` | Lake Louise con total "1 / 12" de solo lectura, PSQI, Framingham |
+| Asistente · Studies | `EvaluationWizardStudies.dc.html` | ECG normal, Rx sin datos, test de esfuerzo anormal sin conclusión (aviso) |
+| Asistente · Review | `EvaluationWizardReview.dc.html` | Resumen por paso con *Edit*, "confirmed unusual value", "Nothing recorded" |
+| Asistente · estados de Review | `EvaluationWizardReviewStates.dc.html` | A: paso con errores · B: solo tipo y fecha · C: guardando · D: error al guardar con *Retry* |
+| Descartar evaluación (diálogo) | `DiscardEvaluationDialog.dc.html` | *Keep editing* / *Discard evaluation* |
+| Detalle de evaluación | `EvaluationDetail.dc.html` | Grupos con valores, menú por dato, *Mark evaluation as entered in error*, toast "Evaluation saved" |
+| Detalle · estados por grupo | `EvaluationDetailStates.dc.html` | Cargando, cargando lento, vacío y error, cada grupo por su cuenta |
+| Agregar condición (diálogo) | `AddConditionDialog.dc.html` | Lista cerrada sin *Pregnancy* (paciente masculino), estados, inicio y nota |
+| Agregar condición · ya activa (diálogo) | `AddConditionDuplicateDialog.dc.html` | Alerta "Already recorded as active" y *Add condition anyway* |
+| Agregar medicamento (diálogo) | `AddMedicationDialog.dc.html` | Select agrupado abierto, dosis, inicio; "Saved as Reported (MedicationStatement)." |
+| Anular un dato (diálogo) | `MarkEnteredInErrorDialog.dc.html` | Dato nombrado, motivo obligatorio, aviso de que queda en el historial |
+| Anular la evaluación (diálogo) | `MarkEvaluationEnteredInErrorDialog.dc.html` | "This evaluation and its 14 records will be marked", todo o nada |
+| Anular · conflicto (diálogo) | `MarkEnteredInErrorConflictDialog.dc.html` | "Someone else changed this record" con *Reload* |
 
 ## Decisiones nuevas que aparecen en las pantallas
 
@@ -60,8 +104,37 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 | DS39 | Home | Es la pantalla al iniciar la app (`/`). Saludo `h1` con el nombre del profesional y la fecha + "Choose where to start." |
 | DS40 | Home | Grilla de 2 columnas con cuatro bloques: tarjeta **Patients** (icono `search`, descripción y conteo de pacientes activos), atajo **New patient** en `primary` (lleno), *Recently opened* (los 3 últimos pacientes abiertos, con RUT y fecha, y enlace *All patients*) y tarjeta **About** ("Synthetic data only · FHIR R4") |
 | DS41 | Home | Columna lateral *Signed in as*: avatar con iniciales, nombre, rol, clínica, faena y altitud, RUT, email, inicio de sesión, badges *Clinician* y *High-altitude program*, botón *Sign out*; debajo, alerta `info` "Decision support only" |
+| DS42 | Ficha | Las pestañas pasan a ser **Overview · Evaluations** (reemplaza DS29 en ese punto). El encabezado del paciente lleva **New evaluation** (`filled`) junto a *Edit* y *More actions* |
+| DS43 | Asistente | Página propia `/patients/:id/evaluations/new` con breadcrumb `Patients / <nombre> / New evaluation`, una línea de ayuda ("Only Type & date is required…"), el stepper y un pie fijo. Los pasos son enlaces: se puede saltar a cualquiera |
+| DS44 | Stepper | Cinco estados: actual (petrol lleno), completado (check), con datos (número teñido + "7 values"), sin datos ("No data") y con error (contorno rojo + "1 issue"). El último paso dice "Check and save". Bajo 768 px se reduce a "Step 2 of 6" |
+| DS45 | Pie del asistente | *Cancel* a la izquierda; *Back* y *Next* a la derecha; en *Review*, *Save evaluation*. Guardando: "Saving…" deshabilitado y la nota "Saving can take up to 40 s. Keep this page open."; bloqueado: botón deshabilitado con el motivo al lado |
+| DS46 | Validación | Dos niveles en el campo: error en rojo "Not a valid value. Must be …" (bloquea); valor inusual en ámbar "Unusual value (plausible range min–max unit)." con la casilla *Confirm unusual value*. Una vez confirmado, *Review* lo marca "confirmed unusual value". Un paso con errores muestra arriba una alerta `unfit` con cuántos campos faltan |
+| DS47 | Campos | Unidad fija como sufijo gris dentro del campo. En *Vital signs* los campos son grandes (`lg`, cifra de 22 px); en *Laboratory* y *Scores*, tamaño normal, agrupados con `overline` (*Blood count*, *Metabolic*, *Lipids*). La PA va en un solo campo con `/` |
+| DS48 | IMC | Calculado: solo lectura, fondo `surface-muted`, etiqueta "calculated" y acción *Override*. Sobrescrito: etiqueta "entered manually", "Calculated value: 26.1 kg/m²" y *Recalculate* |
+| DS49 | Scores | Lake Louise con control segmentado 0–3 por síntoma y la descripción del nivel elegido debajo ("1 · Mild headache"). Total "1 / 12" de solo lectura en la cabecera del bloque. El puntaje funcional dice "Not answered · Not added to the total" |
+| DS50 | Studies | Un bloque por estudio con fecha, resultado segmentado y conclusión. Si el resultado es *Abnormal* sin conclusión, la nota pasa a ámbar: "A conclusion is recommended because the result is abnormal." Un estudio sin fecha ni resultado no se registra |
+| DS51 | Review | Una tarjeta por paso con *Edit*; filas etiqueta/valor con unidad; los campos vacíos se agrupan en una fila "Not recorded"; los pasos sin datos dicen "Nothing recorded". Guardando: alerta `info` y pasos no editables. Error: alerta `unfit` "Nothing was saved" con *Retry* |
+| DS52 | Evaluaciones | La pestaña es una tabla con fecha y hora, tipo, profesional y *Open*, de la más reciente a la más antigua, con el conteo arriba. El detalle tiene breadcrumb `Patients / <nombre> / Evaluations / <tipo>`, encabezado con tipo, fecha, profesional, paciente y el id del Encounter en mono, y la acción **Mark evaluation as entered in error** (`danger-outline`) |
+| DS53 | Anulación | Cada dato anulable tiene un botón `dots` con el menú *Mark as entered in error*. Las prescripciones no lo tienen y la sección lo explica: "Prescriptions come from the prescribing system and cannot be marked as entered in error here." Las condiciones agregadas en la app dicen "added in this app" |
+| DS54 | Diálogos | Anular: nombra el dato ("Hemoglobin 17.2 g/dL · 1 Dec 2026, 09:40") y su contexto, motivos en radios en columna, alerta `neutral` "The record stays in the server history". Anular la evaluación: alerta `unfit` con el número de datos por grupo. Condición duplicada: alerta `review` y el botón cambia a *Add condition anyway* |
+| DS55 | Historial | El historial de un signo vital se abre bajo los tiles con el código LOINC, de la medición más reciente a la más antigua; cada fila indica el origen (tipo de evaluación y profesional, o "Imported record") |
+| DS56 | Toasts | Abajo a la derecha, `shadow-xl`, uno a la vez, con ícono de check: "Evaluation saved", "Condition added", "Medication added", "Marked as entered in error" |
 
 ## Observaciones pendientes
+
+- **Fase 4** (implementada en la spec 005, 2026-12-01):
+  - Los datos anulados **no aparecen** en el detalle (manda la spec; la nota de "struck through"
+    de `VitalSignHistory` no se implementó).
+  - Cada dato del detalle, cada medición del historial, cada condición y cada medicamento
+    declarado tiene su menú *Mark as entered in error* (FR-023).
+  - El diálogo de la evaluación dice "this evaluation" y el botón espera a que carguen los 4
+    grupos (conteo y ETags). Usa los mismos motivos que un dato (FR-026b).
+  - El historial de un signo vital sigue siendo un modal (spec 003); se le agregó el origen por
+    fila y el menú. Abrirlo bajo los tiles (DS55) queda para cuando se rediseñe la ficha.
+  - El rótulo de Framingham es "10-year coronary risk (Chilean table)" por D26.
+  - Los toasts quedaron abajo a la derecha en toda la app (DS56).
+  - Pendiente: revisar a mano la vista a 375 px del asistente (el navegador de prueba no permitió
+    cambiar el ancho).
 
 - **Home** (implementada el 2026-12-01; resuelto con el responsable):
   - El panel *Signed in as* y el saludo usan un **perfil de demostración fijo y ficticio**
