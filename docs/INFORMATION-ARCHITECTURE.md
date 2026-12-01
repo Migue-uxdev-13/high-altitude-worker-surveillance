@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart TD
-    ROOT["/ → redirect"] --> PL
+    ROOT["🅰 Home<br/>/"] --> PL
 
     subgraph GLOBAL["Navegación global (header)"]
         PL["🅰 Patients<br/>/patients"]
@@ -69,6 +69,7 @@ flowchart TD
 
 | Ruta | Pantalla | Hito | Contenido | Acciones | Recursos FHIR |
 |---|---|---|---|---|---|
+| `/` | **Home** | 🅰 | Saludo y fecha; tarjetas Patients (con conteo de activos), New patient, *Recently opened* (3 últimos, guardados en el navegador) y About; panel *Signed in as* con un perfil de demostración (DS38–DS41) | Open Patients · New patient · Open a recent chart · About | Patient (`_summary=count`) |
 | `/patients` | **Patients** | 🅰 | Tabla: nombre, género, fecha de nacimiento y edad, RUT, columna *Surveillance* (🅱: faena y altitud, o *Not enrolled*). Búsqueda por nombre. Filtro *Show archived*. Paginación | Search · New patient · Open chart · Archive | Patient (🅱 + Observation ODH) |
 | `/patients/new` | **New patient** | 🅰 | Formulario: given name(s), family name(s), gender (male / female), birth date, RUT (opcional), phone, email | Save · Cancel | Patient (`POST` + `If-None-Exist`) |
 | `/patients/:id/edit` | **Edit patient** | 🅰 | Mismo formulario, precargado. Aviso si el gender actual es other/unknown | Save · Cancel | Patient (`PUT` + `If-Match`) |

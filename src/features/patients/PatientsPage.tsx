@@ -1,4 +1,4 @@
-import { Button, Group, Progress, Skeleton, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
+import { Button, CloseButton, Group, Progress, Skeleton, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
@@ -67,8 +67,14 @@ export function PatientsPage() {
           aria-label="Search by name"
           placeholder="Search by name"
           leftSection={<IconSearch size={16} stroke={1.75} />}
+          rightSection={
+            term ? <CloseButton size="sm" aria-label="Clear search" onClick={() => setTerm('')} /> : null
+          }
           value={term}
           onChange={(e) => setTerm(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && term) setTerm('');
+          }}
           style={{ flex: '1 1 260px', maxWidth: 420 }}
         />
         <Switch label="Show archived" checked={showArchived} onChange={(e) => setShowArchived(e.currentTarget.checked)} />

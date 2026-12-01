@@ -11,3 +11,42 @@ td[data-numeric],
 .mantine-Table-td[data-numeric] {
   font-variant-numeric: tabular-nums;
 }
+
+/* Home cards (Home.dc.html, DS40) */
+.home-card,
+.home-quick {
+  text-decoration: none;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+.home-card:hover {
+  border-color: var(--haws-border-control);
+  background: var(--haws-surface-muted);
+}
+.home-quick:hover {
+  background: var(--haws-primary-hover);
+}
+.home-card:focus-visible,
+.home-quick:focus-visible,
+.home-row:focus-visible {
+  outline: 2px solid var(--haws-focus-ring);
+  outline-offset: 2px;
+}
+.home-row {
+  text-decoration: none;
+}
+.home-row:hover {
+  background: var(--haws-surface-muted);
+}
+
+/* Header navigation (AppHeader.dc.html, DS38): active link marked with the primary underline. */
+.haws-nav-link {
+  color: var(--haws-text-muted);
+  border-bottom: 2px solid transparent;
+  padding-block: 4px;
+}
+.haws-nav-link.active {
+  color: var(--haws-text);
+  border-bottom-color: var(--haws-primary);
+}

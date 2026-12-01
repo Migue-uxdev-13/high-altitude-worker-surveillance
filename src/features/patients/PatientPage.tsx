@@ -1,12 +1,13 @@
 import { Anchor, Breadcrumbs, Button, Menu, Skeleton, Stack, Text, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconArchive, IconDots, IconPencil, IconRestore, IconTrash } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { StatusAlert } from '@/components/status';
 import { ClinicalSummary } from '@/features/chart/ClinicalSummary';
 import { archiveInfo, displayName, isArchived } from '@/domain/patient';
 import { FhirError } from '@/fhir/errors';
+import { recordRecentPatient } from '@/features/home/recentPatients';
 import { usePatient, useRestorePatient } from './api';
 import { ArchiveDialog } from './ArchiveDialog';
 import { DeleteDialog } from './DeleteDialog';
@@ -20,6 +21,12 @@ export function PatientPage() {
   const restore = useRestorePatient();
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const loaded = patient.data?.resource;
+
+  // Home's "Recently opened" (DS40): remember this chart once the patient has loaded.
+  useEffect(() => {
+    if (loaded) recordRecentPatient(loaded);
+  }, [loaded]);
 
   if (patient.isPending) {
     return (
