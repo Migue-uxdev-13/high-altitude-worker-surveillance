@@ -31,7 +31,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 ## Phase 2: Foundational
 
-- [ ] T003 Crear `specs/004-challenge-delivery/checklists/verification.md` con las tres tablas vacías de [data-model.md](./data-model.md): requisitos (`ChallengeRequirement.id`, `ChallengeRequirement.result`, `ChallengeRequirement.evidence`), los 10 pacientes (`SamplePatient.result` y columnas de datos) y los 5 estados (`CrossCuttingState`). Enumerar los IDs: W1-1 listar, W1-2 crear con validación, W1-3 editar, W1-4 buscar por nombre; W2-1 demográficos, W2-2 PA, W2-3 FC, W2-4 T°, W2-5 FR, W2-6 SpO₂, W2-7 talla, W2-8 peso, W2-9 IMC, W2-10 condiciones activas, W2-11 medicamentos activos, W2-12 historial (valor agregado)
+- [X] T003 Crear `specs/004-challenge-delivery/checklists/verification.md` con las tres tablas vacías de [data-model.md](./data-model.md): requisitos (`ChallengeRequirement.id`, `ChallengeRequirement.result`, `ChallengeRequirement.evidence`), los 10 pacientes (`SamplePatient.result` y columnas de datos) y los 5 estados (`CrossCuttingState`). Enumerar los IDs: W1-1 listar, W1-2 crear con validación, W1-3 editar, W1-4 buscar por nombre; W2-1 demográficos, W2-2 PA, W2-3 FC, W2-4 T°, W2-5 FR, W2-6 SpO₂, W2-7 talla, W2-8 peso, W2-9 IMC, W2-10 condiciones activas, W2-11 medicamentos activos, W2-12 historial (valor agregado)
 
 **Checkpoint**: setup listo; las historias pueden empezar.
 
@@ -43,8 +43,8 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 **Independent Test**: `checklists/verification.md` completo, con 100 % de requisitos en `pass` o con motivo.
 
-- [ ] T004 [US1] En producción (extensión de Chrome): lista, búsqueda por nombre, paginación y validación del formulario de alta **sin guardar** (W1-1, W1-2 parcial, W1-4); registrar en `checklists/verification.md`
-- [ ] T005 [US1] Abrir la ficha de los 10 pacientes Synthea en producción y registrar por paciente [data-model.md](./data-model.md) `SamplePatient.name`, `SamplePatient.vitals`, `SamplePatient.conditions`, `SamplePatient.medications` y `SamplePatient.result` (SC-002); abrir al menos un historial (W2-1 a W2-12)
+- [X] T004 [US1] En producción (extensión de Chrome): lista, búsqueda por nombre, paginación y validación del formulario de alta **sin guardar** (W1-1, W1-2 parcial, W1-4); registrar en `checklists/verification.md`
+- [X] T005 [US1] Abrir la ficha de los 10 pacientes Synthea en producción y registrar por paciente [data-model.md](./data-model.md) `SamplePatient.name`, `SamplePatient.vitals`, `SamplePatient.conditions`, `SamplePatient.medications` y `SamplePatient.result` (SC-002); abrir al menos un historial (W2-1 a W2-12)
 - [ ] T006 [US1] Estados transversales (FR-003), uno por fila de [data-model.md](./data-model.md) `CrossCuttingState`: cargando por sección, vacío y error con *Retry* (petición bloqueada en la página) en producción; guardando y confirmación en producción si T007 se autoriza, y si no en localhost contra el mismo servidor; registrar dónde se verificó cada uno
 - [ ] T007 [US1] Escrituras (W1-2 guardado, W1-3 editar, archivo y eliminación): **pedir confirmación explícita al responsable** antes de enviar formularios en producción con un paciente ficticio de prueba, que se archiva y elimina al terminar (FR-005). Sin confirmación: correr `npm run e2e:patients` y registrar esos requisitos como cubiertos por el e2e (research R6)
 - [ ] T008 [US1] Corregir dentro de la spec los defectos que impidan un requisito del challenge; registrar el resto como `pending` con motivo (FR-004)
@@ -74,8 +74,8 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 **Independent Test**: `/about` coincide con `About.dc.html` y muestra la versión en el pie.
 
-- [ ] T013 [P] [US3] Reescribir `src/features/about/AboutPage.tsx` según [contracts/deliverables.md](./contracts/deliverables.md) §About y `docs/design/screens/source/About.dc.html` (research R2): propósito, *Decision support only*, *Synthetic data only*, *What this version does* (con el historial y la carga rápida), *Regulatory references*, *Server and performance*, y el pie [data-model.md](./data-model.md) `ReleaseVersion.aboutFooter` con `__APP_VERSION__` (depende de T001)
-- [ ] T014 [US3] Verificar `/about` en localhost (quickstart §2) y registrar en `checklists/verification.md`
+- [X] T013 [P] [US3] Reescribir `src/features/about/AboutPage.tsx` según [contracts/deliverables.md](./contracts/deliverables.md) §About y `docs/design/screens/source/About.dc.html` (research R2): propósito, *Decision support only*, *Synthetic data only*, *What this version does* (con el historial y la carga rápida), *Regulatory references*, *Server and performance*, y el pie [data-model.md](./data-model.md) `ReleaseVersion.aboutFooter` con `__APP_VERSION__` (depende de T001)
+- [X] T014 [US3] Verificar `/about` en localhost (quickstart §2) y registrar en `checklists/verification.md`
 
 **Checkpoint**: About lista.
 
