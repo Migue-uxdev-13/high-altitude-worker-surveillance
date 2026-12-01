@@ -31,7 +31,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 ## Phase 2: Foundational
 
-- [ ] T003 Crear `specs/004-challenge-delivery/checklists/verification.md` con las tres tablas vacías de [data-model.md](./data-model.md): requisitos (`ChallengeRequirement.id`, `ChallengeRequirement.result`, `ChallengeRequirement.evidence`), los 10 pacientes (`SamplePatient.result` y columnas de datos) y los 5 estados (`CrossCuttingState`)
+- [ ] T003 Crear `specs/004-challenge-delivery/checklists/verification.md` con las tres tablas vacías de [data-model.md](./data-model.md): requisitos (`ChallengeRequirement.id`, `ChallengeRequirement.result`, `ChallengeRequirement.evidence`), los 10 pacientes (`SamplePatient.result` y columnas de datos) y los 5 estados (`CrossCuttingState`). Enumerar los IDs: W1-1 listar, W1-2 crear con validación, W1-3 editar, W1-4 buscar por nombre; W2-1 demográficos, W2-2 PA, W2-3 FC, W2-4 T°, W2-5 FR, W2-6 SpO₂, W2-7 talla, W2-8 peso, W2-9 IMC, W2-10 condiciones activas, W2-11 medicamentos activos, W2-12 historial (valor agregado)
 
 **Checkpoint**: setup listo; las historias pueden empezar.
 
@@ -44,8 +44,8 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 **Independent Test**: `checklists/verification.md` completo, con 100 % de requisitos en `pass` o con motivo.
 
 - [ ] T004 [US1] En producción (extensión de Chrome): lista, búsqueda por nombre, paginación y validación del formulario de alta **sin guardar** (W1-1, W1-2 parcial, W1-4); registrar en `checklists/verification.md`
-- [ ] T005 [US1] Abrir la ficha de los 10 pacientes Synthea en producción y registrar por paciente los indicadores con valor, enfermedades/hallazgos y medicamentos (`SamplePatient.result`, SC-002); abrir al menos un historial (W2-1 a W2-12)
-- [ ] T006 [US1] Estados transversales en producción (FR-003): cargando por sección, vacío, error con *Retry* (petición bloqueada en la página), guardando y confirmación; registrar dónde se verificó cada uno
+- [ ] T005 [US1] Abrir la ficha de los 10 pacientes Synthea en producción y registrar por paciente [data-model.md](./data-model.md) `SamplePatient.name`, `SamplePatient.vitals`, `SamplePatient.conditions`, `SamplePatient.medications` y `SamplePatient.result` (SC-002); abrir al menos un historial (W2-1 a W2-12)
+- [ ] T006 [US1] Estados transversales (FR-003), uno por fila de [data-model.md](./data-model.md) `CrossCuttingState`: cargando por sección, vacío y error con *Retry* (petición bloqueada en la página) en producción; guardando y confirmación en producción si T007 se autoriza, y si no en localhost contra el mismo servidor; registrar dónde se verificó cada uno
 - [ ] T007 [US1] Escrituras (W1-2 guardado, W1-3 editar, archivo y eliminación): **pedir confirmación explícita al responsable** antes de enviar formularios en producción con un paciente ficticio de prueba, que se archiva y elimina al terminar (FR-005). Sin confirmación: correr `npm run e2e:patients` y registrar esos requisitos como cubiertos por el e2e (research R6)
 - [ ] T008 [US1] Corregir dentro de la spec los defectos que impidan un requisito del challenge; registrar el resto como `pending` con motivo (FR-004)
 
@@ -96,7 +96,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 - [ ] T017 [P] Documentación: agregar **D24** (README en inglés, 2026-12-01) a la tabla de decisiones de `docs/PLAN.md`, marcar la aceptación de la Fase 3 y actualizar `docs/HANDOFF.md` (Hito A entregado; siguiente paso: Hito B) (FR-023, FR-024)
 - [ ] T018 Correr `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `node scripts/check-secrets.mjs`; todo en verde
-- [ ] T019 Push y PR con la descripción completa; avisar al responsable cuando esté completo para el merge
+- [ ] T019 Push y PR con la descripción completa; pedir al responsable que revise el preview de Vercel (`/about`, protegido) y el README renderizado en GitHub (definición de terminado de la constitución); avisar cuando esté completo para el merge
 
 ---
 
@@ -104,7 +104,7 @@ producción se validan con quickstart.md y `checklists/verification.md`.
 
 - **Setup**: T001 ∥ T002. **Foundational**: T003.
 - **US1** (T004–T008): necesita T003; T008 depende de lo que encuentren T004–T007.
-- **US2**: T009 → T010 → T011; T012 al final (depende de una persona externa).
+- **US2**: T009 → T010 → T011; T012 al final (depende de una persona externa). T009 conviene después de T013, para que las capturas muestren la versión final.
 - **US3**: T013 (después de T001) → T014. Independiente de US1 y US2.
 - **US4**: después del merge (T019); T015 → T016.
 - **Polish**: T017 en cualquier momento antes de T019; T018 → T019.
