@@ -117,8 +117,8 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 
 **Independent Test**: bloquear `*/api/fhir/Condition*` en DevTools → solo *Active conditions* muestra error con **Retry**; las demás cargan.
 
-- [ ] T022 [US5] Revisar en `src/features/chart/VitalSignsSection.tsx`, `ConditionsSection.tsx` y `MedicationsSection.tsx` que cada sección use `sectionState` (T004): `refreshing` con datos previos visibles, *Retry* = `refetch()` de su propia consulta, aviso de lentitud a los 5 s; ajustar lo que falte
-- [ ] T023 [US5] Verificar en localhost (quickstart §5 y §6) el bloqueo de una sección, el throttling "Slow 3G", la reapertura desde caché (< 1 s), el paciente archivado y el paciente sin datos clínicos; corregir lo que falle en `src/features/chart/`
+- [X] T022 [US5] Revisar en `src/features/chart/VitalSignsSection.tsx`, `ConditionsSection.tsx` y `MedicationsSection.tsx` que cada sección use `sectionState` (T004): `refreshing` con datos previos visibles, *Retry* = `refetch()` de su propia consulta, aviso de lentitud a los 5 s; ajustar lo que falte
+- [X] T023 [US5] Verificar en localhost (quickstart §5 y §6) el bloqueo de una sección, el throttling "Slow 3G", la reapertura desde caché (< 1 s), el paciente archivado y el paciente sin datos clínicos; corregir lo que falle en `src/features/chart/`
 
 **Checkpoint**: todas las historias funcionales.
 
