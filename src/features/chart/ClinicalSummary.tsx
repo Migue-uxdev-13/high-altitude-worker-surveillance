@@ -1,5 +1,6 @@
 import { SimpleGrid, Skeleton, Stack } from '@mantine/core';
 import { SectionCard } from '@/components/SectionCard';
+import { VitalSignsSection } from './VitalSignsSection';
 
 /**
  * Read-only clinical summary of the patient chart (DS29): vital signs full width, then active
@@ -7,7 +8,6 @@ import { SectionCard } from '@/components/SectionCard';
  * empties and fails on its own (constitution VII).
  */
 export function ClinicalSummary({ patientId }: { patientId: string }) {
-  void patientId;
   const placeholder = (title: string) => (
     <SectionCard
       title={title}
@@ -20,7 +20,7 @@ export function ClinicalSummary({ patientId }: { patientId: string }) {
   );
   return (
     <Stack gap="md">
-      {placeholder('Vital signs')}
+      <VitalSignsSection patientId={patientId} />
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
         {placeholder('Active conditions')}
         {placeholder('Active medications')}

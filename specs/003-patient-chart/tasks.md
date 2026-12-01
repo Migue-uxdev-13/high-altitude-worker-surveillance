@@ -51,7 +51,7 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 
 **Independent Test**: abrir un paciente Synthea con mediciones → 8 tiles en orden; PA `sist/diast mmHg`; SpO₂ "Not recorded".
 
-- [ ] T008 [P] [US1] Implementar `src/domain/vitals.ts` con tests table-driven en `src/domain/vitals.test.ts` (fixture `synthea-vitals.json` + casos sintéticos):
+- [X] T008 [P] [US1] Implementar `src/domain/vitals.ts` con tests table-driven en `src/domain/vitals.test.ts` (fixture `synthea-vitals.json` + casos sintéticos):
   - `VITAL_KEYS` en el orden de [data-model.md](./data-model.md) §VitalKey y catálogo;
   - `vitalReadingFrom(observation, key)` → [data-model.md](./data-model.md) `VitalReading.value`, `VitalReading.systolic`, `VitalReading.diastolic`, `VitalReading.unit`, `VitalReading.date`, `VitalReading.sourceId` (ignora estados distintos de final/amended/corrected);
   - `latestBloodPressure(panel, systolic, diastolic)` (research R2; incluye PA parcial "Systolic 128");
@@ -60,9 +60,9 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
   - `displayUnit(ucum)` (`Cel` → `°C`, `mm[Hg]` → `mmHg`, `[degF]` → `°F`) → `VitalSummary.unit`;
   - `formatVitalValue(reading)` → `VitalSummary.display`;
   - `summarizeVitals(latest, today)` → `VitalSummary[]` de las 8 claves, con [data-model.md](./data-model.md) `VitalSummary.reading` en `null` cuando falta
-- [ ] T009 [US1] Agregar `useVitalsLatest(patientId)` en `src/features/chart/api.ts`: las 10 búsquedas de `chartSearch.ts` en paralelo con `FAST_READ_HEDGE_MS`, una sola consulta `chartKeys.vitalsLatest(id)`, devuelve `summarizeVitals(...)` (depende de T005, T008)
-- [ ] T010 [P] [US1] Crear `src/features/chart/VitalTile.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §VitalTile y `docs/design/components/VitalTile.md`: valor `fz={26}` con `tabular-nums`, unidad, fecha (`formatDateTime`), "Not recorded" sin fecha, marca `review` "Over 12 months old", " · calculated from weight and height" en el IMC, `UnstyledButton` con nombre accesible y `onOpen`
-- [ ] T011 [US1] Crear `src/features/chart/VitalSignsSection.tsx`: `SectionCard` "Vital signs" con `SimpleGrid cols={{ base: 2, sm: 4 }}` de 8 `VitalTile`, skeleton de 8 tiles, nota "Latest value of each measure. Select a tile to see its history." y conectarla en `ClinicalSummary` (depende de T009, T010)
+- [X] T009 [US1] Agregar `useVitalsLatest(patientId)` en `src/features/chart/api.ts`: las 10 búsquedas de `chartSearch.ts` en paralelo con `FAST_READ_HEDGE_MS`, una sola consulta `chartKeys.vitalsLatest(id)`, devuelve `summarizeVitals(...)` (depende de T005, T008)
+- [X] T010 [P] [US1] Crear `src/features/chart/VitalTile.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §VitalTile y `docs/design/components/VitalTile.md`: valor `fz={26}` con `tabular-nums`, unidad, fecha (`formatDateTime`), "Not recorded" sin fecha, marca `review` "Over 12 months old", " · calculated from weight and height" en el IMC, `UnstyledButton` con nombre accesible y `onOpen`
+- [X] T011 [US1] Crear `src/features/chart/VitalSignsSection.tsx`: `SectionCard` "Vital signs" con `SimpleGrid cols={{ base: 2, sm: 4 }}` de 8 `VitalTile`, skeleton de 8 tiles, nota "Latest value of each measure. Select a tile to see its history." y conectarla en `ClinicalSummary` (depende de T009, T010)
 
 **Checkpoint**: US1 funcional en localhost con un paciente Synthea.
 
@@ -89,7 +89,7 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 
 **Independent Test**: paciente con hipertensión y hallazgos sociales → hipertensión en la lista; "Findings (n) · not diseases" cerrado.
 
-- [ ] T016 [P] [US3] Implementar `src/domain/conditions.ts` con tests en `src/domain/conditions.test.ts` (fixture `synthea-conditions.json` + casos sintéticos): `CONDITION_PROMOTED` (códigos de T001), `classifyCondition` según research R5 → [data-model.md](./data-model.md) `ConditionItem.kind`; nombre sin etiqueta semántica → `ConditionItem.name`; `ConditionItem.onset`; filtro de `verificationStatus`; `groupConditions(conditions)` → `ConditionGroups` (orden por `onset` descendente, sin fecha al final). Casos: Prediabetes y Chronic pain promovidos; obesidad y empleo como hallazgo; `(situation)` como hallazgo; sin etiqueta como enfermedad; refuted y entered-in-error excluidos
+- [X] T016 [P] [US3] Implementar `src/domain/conditions.ts` con tests en `src/domain/conditions.test.ts` (fixture `synthea-conditions.json` + casos sintéticos): `CONDITION_PROMOTED` (códigos de T001), `classifyCondition` según research R5 → [data-model.md](./data-model.md) `ConditionItem.kind`; nombre sin etiqueta semántica → `ConditionItem.name`; `ConditionItem.onset`; filtro de `verificationStatus`; `groupConditions(conditions)` → `ConditionGroups` (orden por `onset` descendente, sin fecha al final). Casos: Prediabetes y Chronic pain promovidos; obesidad y empleo como hallazgo; `(situation)` como hallazgo; sin etiqueta como enfermedad; refuted y entered-in-error excluidos
 - [ ] T017 [US3] Agregar `useConditions(patientId)` en `src/features/chart/api.ts`: `searchByOffset` sobre `activeConditionsFilter` con `_sort=_id`, `max: 50`, `FAST_READ_HEDGE_MS`; devuelve `{ groups, total, shown }` (depende de T002, T005, T016)
 - [ ] T018 [US3] Crear `src/features/chart/ConditionsSection.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §ConditionsSection: lista de enfermedades, "No active diseases recorded." cuando solo hay hallazgos, `Collapse` cerrado "Findings (`n`) · not diseases", vacío "No active conditions recorded.", error "Could not load conditions", "Showing 50 of N" si se alcanza el tope; conectarla en `ClinicalSummary` (depende de T017)
 
@@ -103,7 +103,7 @@ junto con la función que prueban, en el mismo `*.test.ts`, usando los fixtures 
 
 **Independent Test**: paciente Synthea con prescripciones → filas con dosis o "No dosage recorded" y "Prescription (MedicationRequest)".
 
-- [ ] T019 [P] [US4] Implementar `src/domain/medications.ts` con tests en `src/domain/medications.test.ts` (fixture `synthea-medication-requests.json` + MedicationStatement sintéticos): `activeMedications(requests, statements)` según research R7 → [data-model.md](./data-model.md) `MedicationItem.id` (clave `${source}/${id}`), `MedicationItem.name`, `MedicationItem.dose` (sin "(qualifier value)"), `MedicationItem.date`, `MedicationItem.source`; orden por fecha descendente, sin fecha al final; sin deduplicar; descarta estados distintos de `active`
+- [X] T019 [P] [US4] Implementar `src/domain/medications.ts` con tests en `src/domain/medications.test.ts` (fixture `synthea-medication-requests.json` + MedicationStatement sintéticos): `activeMedications(requests, statements)` según research R7 → [data-model.md](./data-model.md) `MedicationItem.id` (clave `${source}/${id}`), `MedicationItem.name`, `MedicationItem.dose` (sin "(qualifier value)"), `MedicationItem.date`, `MedicationItem.source`; orden por fecha descendente, sin fecha al final; sin deduplicar; descarta estados distintos de `active`
 - [ ] T020 [US4] Agregar `useMedications(patientId)` en `src/features/chart/api.ts`: dos `searchByOffset` en paralelo (MedicationRequest y MedicationStatement, `_sort=_id`, `max: 50`) dentro de una consulta `chartKeys.medications(id)`; si una falla, falla la consulta (FR-029) (depende de T002, T005, T019)
 - [ ] T021 [US4] Crear `src/features/chart/MedicationsSection.tsx` según [contracts/ui-components.md](./contracts/ui-components.md) §MedicationsSection (vacío "No active medications recorded.", error "Could not load medications") y conectarla en `ClinicalSummary` (depende de T020)
 
