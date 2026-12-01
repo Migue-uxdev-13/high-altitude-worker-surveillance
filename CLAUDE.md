@@ -37,6 +37,7 @@ npm test               # Vitest
 npm run typecheck
 npm run lint
 npm run validate-codes # catálogo src/fhir/codes.ts contra tx.fhir.org
+npm run seed:worksites # empresas y faenas ficticias de la 006 (idempotente)
 npm run spike:delete   # experimentos de eliminación (limpia por tag)
 npm run spike:latency  # tiempos de búsqueda
 npm run spike:chart    # latencia de las consultas de la ficha (003)

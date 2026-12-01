@@ -19,6 +19,7 @@
     "spike:delete": "tsx --env-file=.env.local scripts/spikes/delete-spike.ts",
     "spike:latency": "tsx --env-file=.env.local scripts/spikes/latency.ts",
     "e2e:patients": "tsx scripts/e2e-patient-flow.ts",
+    "seed:worksites": "tsx --env-file=.env.local scripts/seed-worksites.mts",
     "spike:chart": "tsx --env-file=.env.local scripts/spikes/chart-latency.mts",
     "spike:chart-survey": "tsx --env-file=.env.local scripts/spikes/chart-data-survey.mts",
     "spike:entry": "tsx --env-file=.env.local scripts/spikes/entry-spike.mts",
