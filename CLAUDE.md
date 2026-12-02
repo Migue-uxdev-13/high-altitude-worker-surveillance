@@ -38,6 +38,7 @@ npm run typecheck
 npm run lint
 npm run validate-codes # catálogo src/fhir/codes.ts contra tx.fhir.org
 npm run seed:worksites # empresas y faenas ficticias de la 006 (idempotente)
+npm run seed:surveillance # 3 trabajadores de prueba de la 008 (verde, policitemia, Lake Louise 7; idempotente)
 npm run fitness:report # semáforo y vigencia de cada paciente activo (007), solo lectura
 npm run spike:delete   # experimentos de eliminación (limpia por tag)
 npm run spike:latency  # tiempos de búsqueda

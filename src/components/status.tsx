@@ -9,14 +9,39 @@ import {
 import type { ReactNode } from 'react';
 
 /** Tones from docs/design/components/Alert.md and Badge.md, backed by --haws-* variables. */
-export type Tone = 'info' | 'review' | 'unfit' | 'neutral' | 'primary';
+export type Tone = 'info' | 'review' | 'unfit' | 'neutral' | 'primary' | 'fit';
 
 const toneVars: Record<Tone, { bg: string; border: string; text: string }> = {
-  info: { bg: 'var(--haws-primary-soft)', border: 'var(--haws-primary)', text: 'var(--haws-primary-soft-text)' },
-  primary: { bg: 'var(--haws-primary-soft)', border: 'var(--haws-primary)', text: 'var(--haws-primary-soft-text)' },
-  review: { bg: 'var(--haws-review-surface)', border: 'var(--haws-review-border)', text: 'var(--haws-review-text)' },
-  unfit: { bg: 'var(--haws-unfit-surface)', border: 'var(--haws-unfit-border)', text: 'var(--haws-unfit-text)' },
-  neutral: { bg: 'var(--haws-surface-muted)', border: 'var(--haws-border)', text: 'var(--haws-text)' },
+  info: {
+    bg: 'var(--haws-primary-soft)',
+    border: 'var(--haws-primary)',
+    text: 'var(--haws-primary-soft-text)',
+  },
+  primary: {
+    bg: 'var(--haws-primary-soft)',
+    border: 'var(--haws-primary)',
+    text: 'var(--haws-primary-soft-text)',
+  },
+  review: {
+    bg: 'var(--haws-review-surface)',
+    border: 'var(--haws-review-border)',
+    text: 'var(--haws-review-text)',
+  },
+  unfit: {
+    bg: 'var(--haws-unfit-surface)',
+    border: 'var(--haws-unfit-border)',
+    text: 'var(--haws-unfit-text)',
+  },
+  neutral: {
+    bg: 'var(--haws-surface-muted)',
+    border: 'var(--haws-border)',
+    text: 'var(--haws-text)',
+  },
+  fit: {
+    bg: 'var(--haws-fit-surface)',
+    border: 'var(--haws-fit-border)',
+    text: 'var(--haws-fit-text)',
+  },
 };
 
 const toneIcons: Record<Tone, ReactNode> = {
@@ -25,6 +50,7 @@ const toneIcons: Record<Tone, ReactNode> = {
   review: <IconAlertTriangle size={20} stroke={1.75} />,
   unfit: <IconAlertTriangle size={20} stroke={1.75} />,
   neutral: <IconInfoCircle size={20} stroke={1.75} />,
+  fit: <IconCircleCheck size={20} stroke={1.75} />,
 };
 
 export function StatusAlert({ tone, ...props }: AlertProps & { tone: Tone }) {
@@ -45,7 +71,11 @@ export function StatusAlert({ tone, ...props }: AlertProps & { tone: Tone }) {
   );
 }
 
-export function StatusBadge({ tone, icon, ...props }: BadgeProps & { tone: Tone; icon?: ReactNode }) {
+export function StatusBadge({
+  tone,
+  icon,
+  ...props
+}: BadgeProps & { tone: Tone; icon?: ReactNode }) {
   const v = toneVars[tone];
   return (
     <Badge

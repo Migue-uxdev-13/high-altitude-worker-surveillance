@@ -9,7 +9,8 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useParams } from 'react-router';
+import { Link, Outlet, useMatch, useParams } from 'react-router';
+import { useCurrentAssignments } from '@/features/occupational/api';
 import { StatusAlert } from '@/components/status';
 import { archiveInfo, displayName, isArchived } from '@/domain/patient';
 import { FhirError } from '@/fhir/errors';
@@ -26,6 +27,9 @@ import { PatientHeader } from './PatientHeader';
 /** Patient page: header and actions (spec 002), tabs Overview · Evaluations (spec 005, DS42) and the tab content. */
 export function PatientPage() {
   const { id = '' } = useParams();
+  // Inside Surveillance the main action is Record fitness decision (DS66).
+  const onSurveillance = !!useMatch('/patients/:id/surveillance');
+  const enrolled = (useCurrentAssignments(id).data?.length ?? 0) > 0;
   const patient = usePatient(id);
   const restore = useRestorePatient();
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -125,11 +129,17 @@ export function PatientPage() {
       </Button>
       <Button
         component={Link}
+        variant={onSurveillance && enrolled ? 'default' : 'filled'}
         to={`/patients/${id}/evaluations/new`}
         leftSection={<IconPlus size={16} stroke={1.75} />}
       >
         New evaluation
       </Button>
+      {onSurveillance && enrolled && (
+        <Button component={Link} to={`/patients/${id}/surveillance?record=1`}>
+          Record fitness decision
+        </Button>
+      )}
       <HeaderEnrollAction record={record} />
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
@@ -169,7 +179,7 @@ export function PatientPage() {
           restored.
         </StatusAlert>
       )}
-      <ChartTabs patientId={id} />
+      <ChartTabs patientId={id} patient={record.resource} />
       <Outlet context={{ patientId: id, record, archived } satisfies ChartContext} />
       <ArchiveDialog
         patientId={id}
