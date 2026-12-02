@@ -220,7 +220,8 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* no cambia.
   si hay más puntos que los mostrados. Se calcula al mostrar.
 - **Control de aclimatación**: evaluación de tipo llegada, 24 h o 48 h con SpO₂, PA, síntomas de
   Lake Louise, total, funcional, profesional y fecha.
-- **Subida a faena**: grupo de controles que empieza en una llegada.
+- **Subida a faena**: grupo de controles de una misma estadía, normalmente desde una llegada y
+  dentro de los 7 días siguientes; puede no tener llegada ("No arrival control").
 - **Alerta de descenso**: resultado de la regla de Lake Louise para un control (sí/no y motivo). No
   se guarda.
 

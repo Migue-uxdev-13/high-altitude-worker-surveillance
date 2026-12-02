@@ -119,6 +119,15 @@ export function useEncounterById(encounterId: string | undefined) {
   });
 }
 
+/**
+ * Trends and acclimatization (spec 009) are derived from the same records: after a save or an
+ * annulment they are read again the next time they are shown.
+ */
+export function invalidateLongitudinal(qc: QueryClient, patientId: string) {
+  void qc.invalidateQueries({ queryKey: ['trends', patientId] });
+  void qc.invalidateQueries({ queryKey: ['acclimatization', patientId] });
+}
+
 /** Puts a saved evaluation in every cache that shows it, without searching again (R13). */
 export function storeSavedEvaluation(
   qc: QueryClient,
@@ -144,6 +153,7 @@ export function storeSavedEvaluation(
       });
     }
   }
+  invalidateLongitudinal(qc, patientId);
 }
 
 const retryable = (e: unknown) =>
@@ -201,6 +211,7 @@ type HistoryData = InfiniteData<HistoryPage>;
 
 /** Removes annulled records from every cached view and fixes the newest values they held. */
 async function forgetRecords(qc: QueryClient, patientId: string, ids: Set<string>) {
+  invalidateLongitudinal(qc, patientId);
   // Evaluation detail groups
   for (const [key, list] of qc.getQueriesData<EvaluationRecord[]>({ queryKey: ['evaluation'] })) {
     if (key.length === 3 && Array.isArray(list) && list.some((r) => ids.has(r.id as string))) {

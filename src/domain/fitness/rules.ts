@@ -2,6 +2,14 @@ import dayjs from 'dayjs';
 import { cockcroftGault } from '../cockcroftGault';
 import { ageAt } from '../validity';
 import { CONTRAINDICATIONS } from './catalog';
+import {
+  BMI_MAX,
+  BMI_STRESS_MIN,
+  DIASTOLIC_MAX,
+  HB_HIGH,
+  HB_LOW,
+  SYSTOLIC_MAX,
+} from './thresholds';
 import type {
   ConditionFact,
   ConditionGroup,
@@ -20,17 +28,11 @@ import type {
 
 type Rule = (s: FitnessSnapshot, today: string) => Reason[];
 
-const HB_HIGH = { male: 18.5, female: 17.5 } as const;
-const HB_LOW = { male: 12, female: 11 } as const;
-const BMI_MAX = 35;
-const BMI_STRESS_MIN = 30;
 const FRAMINGHAM_HIGH = 10;
 const FRAMINGHAM_STRESS_MIN = 6;
 const HBA1C_MAX = 7;
 const CLEARANCE_MIN = 60;
 const TRIGLYCERIDES_MAX = 500;
-const SYSTOLIC_MAX = 139;
-const DIASTOLIC_MAX = 89;
 const FRAMINGHAM_AGES = [35, 74] as const;
 const OUTDATED_MONTHS = 12;
 
