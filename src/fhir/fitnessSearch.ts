@@ -31,7 +31,7 @@ export const FITNESS_LATEST_KEYS = [
 ] as const;
 export type FitnessLatestKey = (typeof FITNESS_LATEST_KEYS)[number];
 
-export type FitnessStudyKey = 'stress-test' | 'chest-xray';
+export type FitnessStudyKey = 'stress-test' | 'chest-xray' | 'ecg';
 
 /** Rows of a list read: the chart's own cap (research R6b of spec 003). */
 export const FITNESS_LIST_MAX = '50';
@@ -51,6 +51,22 @@ export function latestStudyParams(patientId: string, key: FitnessStudyKey): Para
     patient: patientId,
     code: codeParam(key),
     'status:not': 'entered-in-error',
+    _sort: '-date',
+    _count: '1',
+  };
+}
+
+/** Newest ECG (exams table, spec 008). */
+export function ecgParams(patientId: string): Params {
+  return latestStudyParams(patientId, 'ecg');
+}
+
+/** Newest Pittsburgh (PSQI) global score (exams table, spec 008). */
+export function psqiParams(patientId: string): Params {
+  return {
+    patient: patientId,
+    code: `${ALTITUDE_SCORES_SYSTEM}|psqi-global`,
+    status: OBSERVATION_STATUSES,
     _sort: '-date',
     _count: '1',
   };

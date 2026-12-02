@@ -20,11 +20,13 @@
     "spike:latency": "tsx --env-file=.env.local scripts/spikes/latency.ts",
     "e2e:patients": "tsx scripts/e2e-patient-flow.ts",
     "seed:worksites": "tsx --env-file=.env.local scripts/seed-worksites.mts",
+    "seed:surveillance": "tsx --tsconfig tsconfig.node.json --env-file=.env.local scripts/seed-surveillance.mts",
     "spike:chart": "tsx --env-file=.env.local scripts/spikes/chart-latency.mts",
     "spike:chart-survey": "tsx --env-file=.env.local scripts/spikes/chart-data-survey.mts",
     "spike:entry": "tsx --env-file=.env.local scripts/spikes/entry-spike.mts",
     "spike:enrollment": "tsx --env-file=.env.local scripts/spikes/enrollment-spike.mts",
     "spike:fitness": "tsx --env-file=.env.local scripts/spikes/fitness-spike.mts",
+    "spike:decision": "tsx --env-file=.env.local scripts/spikes/decision-spike.mts",
     "fitness:report": "tsx --tsconfig tsconfig.node.json --env-file=.env.local scripts/fitness-report.mts"
   },
   "dependencies": {

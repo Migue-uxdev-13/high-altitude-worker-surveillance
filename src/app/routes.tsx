@@ -7,6 +7,7 @@ import { PatientsPage } from '@/features/patients/PatientsPage';
 import { OverviewTab } from '@/features/patients/OverviewTab';
 import { EvaluationDetailPage } from '@/features/evaluations/EvaluationDetailPage';
 import { EvaluationsTab } from '@/features/evaluations/EvaluationsTab';
+import { SurveillanceTab } from '@/features/surveillance/SurveillanceTab';
 import { EvaluationWizardPage } from '@/features/evaluations/wizard/EvaluationWizardPage';
 import { WorksiteDetailPage } from '@/features/occupational/WorksiteDetailPage';
 import { WorksitesPage } from '@/features/occupational/WorksitesPage';
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
         element: <PatientPage />,
         children: [
           { index: true, element: <OverviewTab /> },
+          { path: 'surveillance', element: <SurveillanceTab /> },
           { path: 'evaluations', element: <EvaluationsTab /> },
         ],
       },

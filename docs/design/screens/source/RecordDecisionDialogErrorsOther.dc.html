@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record fitness decision · Other without reason</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="haws-overlay" style="width: 720px; height: 1220px; box-sizing: border-box; align-items: center; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text);">
+<div class="haws-modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="max-width: 560px;">
+<div class="haws-modal-head">
+<h2 class="haws-modal-title" id="dlg-title">Record fitness decision</h2>
+<button class="haws-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+</div>
+<div class="haws-modal-body">
+<p style="margin: 0; color: var(--text-muted); font-size: 13px; line-height: 18px;">Camila Fernanda Rojas Tapia · Pampa Norte · 3,100 m</p>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span class="p4-overline">Current fitness light (reference)</span><dc-import name="FitnessPanel" case="green" compact="true" link="false" hint-size="100%,70px"></dc-import></div>
+<dc-import name="RadioGroupField" label="Decision" options="Fit|Fit with restrictions|Temporarily unfit|Permanently unfit" value="Fit with restrictions" required="true" dir="column" group="dec" hint-size="100%,170px"></dc-import>
+<fieldset class="p4-field" data-state="normal" style="padding-left: 24px; border-left: 1px solid var(--border);"><legend class="p4-label"><span>Restrictions<span class="p4-req" aria-hidden="true">*</span></span></legend><div class="p4-radios" data-dir="column" style="gap: 0;"><label style="display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer;"><input type="checkbox" onChange="{{ noop }}" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">No work above 5,500 m</label><label style="display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer;"><input type="checkbox" onChange="{{ noop }}" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">No night shifts</label><label style="display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer;"><input type="checkbox" onChange="{{ noop }}" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">Requires follow-up in 3 months</label><label style="display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer;"><input type="checkbox" checked onChange="{{ noop }}" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary);">Other</label></div><div class="p4-field" data-state="error" style="padding-left: 24px;"><label class="p4-label" for="oth">Describe the restriction</label><input class="p4-text" id="oth" value="" aria-invalid="true" aria-describedby="oth-e" onChange="{{ noop }}"><div class="p4-msg p4-msg-error" id="oth-e"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2l-7.6 13.2a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg><span>Describe the reason.</span></div></div></fieldset>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;"><dc-import name="DateTimeField" label="Date" value="2 Dec 2026" date-only="true" required="true" hint="Defaults to today." field-id="dd" hint-size="100%,78px"></dc-import><div class="p4-field"><label class="p4-label" for="by"><span>Recorded by<span class="p4-req" aria-hidden="true">*</span></span></label><input class="p4-text" id="by" value="Dr. Paula Vergara" aria-describedby="by-h" onChange="{{ noop }}"><div class="p4-desc" id="by-h">Prefilled with the last professional used in this browser.</div></div></div>
+<dc-import name="TextareaField" label="Notes" value="" max="500" rows="3" note="Optional." field-id="dn" hint-size="100%,140px"></dc-import>
+</div>
+<div class="haws-modal-foot">
+<x-import component-from-global-scope="HAWS.Button" variant="default">Cancel</x-import>
+<a href="SurveillanceGreen.dc.html" class="haws-btn haws-btn-filled">Record fitness decision</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 720, "height": 1220}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

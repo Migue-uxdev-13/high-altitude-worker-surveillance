@@ -105,6 +105,14 @@ describe('measuredFrom (research R6)', () => {
     ],
   ] as const)('ignores an %s value', (_, o, kind) => expect(measuredFrom(o, kind)).toBeUndefined());
 
+  it('keeps the evaluation (Encounter) of an app value for "Open evaluation"', () =>
+    expect(
+      measuredFrom(
+        obs('e2', '718-7', 15, 'g/dL', '2026-10-01', { encounter: { reference: 'Encounter/enc-1' } }),
+        'hemoglobin',
+      )?.encounter,
+    ).toBe('enc-1'));
+
   it('a sample-data value has source "sample"', () =>
     expect(measuredFrom(obs('e', '718-7', 15, 'g/dL'), 'hemoglobin')?.source).toBe('sample'));
 });

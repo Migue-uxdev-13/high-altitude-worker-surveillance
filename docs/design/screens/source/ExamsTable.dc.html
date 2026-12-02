@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exams table</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<section class="haws-card" aria-labelledby="ex-t" style="font-family: var(--font-sans); color: var(--text); font-size: 14px; line-height: 20px;">
+<div class="haws-card-head"><h2 class="haws-card-title" id="ex-t">Exams</h2><span style="font-size: 12px; color: var(--text-muted);">Status applies to the occupational exam and the chest X-ray</span></div>
+<div class="haws-table-wrap" style="border: 0; border-radius: 0 0 var(--radius-md) var(--radius-md);"><table class="haws-table">
+<caption style="position: absolute; left: -9999px;">Exams and their validity</caption>
+<thead><tr><th scope="col">Exam</th><th scope="col">Date</th><th scope="col">Result / value</th><th scope="col">Valid until</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr style="cursor: default;">
+<th scope="row" style="background: transparent; color: var(--text); font-weight: 500; text-align: left; border-bottom: 1px solid var(--border);">{{ r.exam }}<sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 400; color: var(--text-muted);">{{ r.sub }}</div></sc-if></th>
+<td class="haws-num">{{ r.date }}</td>
+<td class="haws-num">{{ r.value }}</td>
+<td class="haws-num">{{ r.valid }}</td>
+<td>
+<sc-if value="{{ r.isValid }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="fit">Valid</x-import></sc-if>
+<sc-if value="{{ r.isDue }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="review">Due soon</x-import></sc-if>
+<sc-if value="{{ r.isExpired }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="unfit">Expired</x-import></sc-if>
+<sc-if value="{{ r.isRequired }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="HAWS.Badge" tone="review">Required</x-import></sc-if>
+<sc-if value="{{ r.isDash }}" hint-placeholder-val="{{ true }}"><span class="haws-muted" aria-label="Not applicable">—</span></sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody></table></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"case": {"editor": "enum", "options": ["rodrigo", "extreme", "green", "examples", "duesoon", "nodata"], "default": "rodrigo"}, "$preview": {"width": 1100, "height": 420}}'>
+class Component extends DCLogic {
+renderVals() {
+const c = this.props.case ?? 'rodrigo';
+const NR = 'Not recorded';
+const D = {
+rodrigo: [['Occupational exam', 'Periodic', '1 Dec 2026', 'Completed', '1 Dec 2028', 'valid'], ['Chest X-ray', '', '1 Dec 2026', 'Normal', '1 Dec 2031', 'valid'], ['Stress test', '', '14 Oct 2026', 'Normal', '—', 'dash'], ['ECG', '', '1 Dec 2026', 'Normal', '—', 'dash'], ['Hemoglobin', '', '1 Dec 2026', '18.9 g/dL', '—', 'dash'], ['Sleep (PSQI)', '', '1 Dec 2026', '6 / 21', '—', 'dash']],
+extreme: [['Occupational exam', 'Periodic', '14 Sep 2024', 'Completed', 'Expired on 14 Sep 2026', 'expired'], ['Chest X-ray', '', '14 Sep 2024', 'Normal', '14 Sep 2029', 'valid'], ['Stress test', 'Required above 5,500 m', NR, '—', '—', 'required'], ['ECG', '', '14 Sep 2024', 'Normal', '—', 'dash'], ['Hemoglobin', '', '14 Sep 2024', '15.1 g/dL', '—', 'dash'], ['Sleep (PSQI)', '', NR, '—', '—', 'dash']],
+green: [['Occupational exam', 'Periodic', '1 Dec 2026', 'Completed', '1 Dec 2028', 'valid'], ['Chest X-ray', '', '1 Dec 2026', 'Normal', '1 Dec 2031', 'valid'], ['Stress test', '', NR, '—', '—', 'dash'], ['ECG', '', '1 Dec 2026', 'Normal', '—', 'dash'], ['Hemoglobin', '', '1 Dec 2026', '13.4 g/dL', '—', 'dash'], ['Sleep (PSQI)', '', '1 Dec 2026', '4 / 21', '—', 'dash']],
+examples: [['Occupational exam', 'Periodic', '14 Sep 2024', 'Completed', 'Expired on 14 Sep 2026', 'expired'], ['Chest X-ray', 'Older than 5 years', '10 Jun 2020', 'Normal', '10 Jun 2025', 'expired'], ['Stress test', '', NR, '—', '—', 'dash'], ['ECG', '', '1 Dec 2026', 'Normal', '—', 'dash'], ['Hemoglobin', '', '1 Dec 2026', '18.9 g/dL', '—', 'dash'], ['Sleep (PSQI)', '', '1 Dec 2026', '6 / 21', '—', 'dash']],
+duesoon: [['Occupational exam', 'Pre-employment', '20 Jan 2025', 'Completed', '20 Jan 2027', 'due'], ['Chest X-ray', '', NR, '—', '—', 'dash'], ['Stress test', '', NR, '—', '—', 'dash'], ['ECG', '', NR, '—', '—', 'dash'], ['Hemoglobin', '', NR, '—', '—', 'dash'], ['Sleep (PSQI)', '', NR, '—', '—', 'dash']],
+nodata: [['Occupational exam', '', NR, '—', '—', 'dash'], ['Chest X-ray', '', NR, '—', '—', 'dash'], ['Stress test', '', NR, '—', '—', 'dash'], ['ECG', '', NR, '—', '—', 'dash'], ['Hemoglobin', '', NR, '—', '—', 'dash'], ['Sleep (PSQI)', '', NR, '—', '—', 'dash']]
+};
+return { rows: (D[c] ?? D.rodrigo).map(([exam, sub, date, value, valid, st]) => ({ exam, sub, hasSub: !!sub, date, value, valid, isValid: st === 'valid', isDue: st === 'due', isExpired: st === 'expired', isRequired: st === 'required', isDash: st === 'dash' })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Physician decision · states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600;">Physician decision · states</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start;"><section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">With restrictions, previous decisions, menu open</h2><dc-import name="DecisionCard" case="rodrigo" menu-open="true" hint-size="100%,320px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Expired, differs from the fitness light</h2><dc-import name="DecisionCard" case="extreme" hint-size="100%,240px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Saved without expiry: no valid occupational exam</h2><dc-import name="DecisionCard" case="noexam" hint-size="100%,260px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">No decision</h2><dc-import name="DecisionCard" case="none" hint-size="100%,180px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Archived patient: decision visible, no Record button and no menu</h2><dc-import name="DecisionCard" case="archived" hint-size="100%,200px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Exam status examples: Expired · Due soon</h2><dc-import name="ExamsTable" case="examples" hint-size="100%,380px"></dc-import><dc-import name="ExamsTable" case="duesoon" hint-size="100%,380px"></dc-import></section></div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1600}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

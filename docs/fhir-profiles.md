@@ -133,6 +133,32 @@ no duplicar la evaluación (spec 005, research R3).
   inventado de `fhir-modeling-decisions.md` §B).
 - Faenas: `{BASE}/identifier/worksite` con un código por faena (`cerro-alto`, …).
 
+## Decisión de aptitud (spec 008)
+
+Un `DiagnosticReport` por decisión del médico (D17), separado del semáforo, que no se guarda.
+
+| Elemento | Valor |
+|---|---|
+| `category` | `{BASE}/CodeSystem/altitude-surveillance#fitness` |
+| `code` | `{BASE}/CodeSystem/altitude-surveillance#fitness-decision` "Fitness for high-altitude work" |
+| `effectivePeriod` | `start` = fecha de la decisión; `end` = vencimiento del examen ocupacional vigente, solo en *Fit* y *Fit with restrictions* |
+| `performer` | `display` del profesional (*Recorded by*) |
+| `encounter` | última evaluación de la app, si existe |
+| `conclusion` | notas (≤ 500) |
+| `conclusionCode[0]` | `{BASE}/CodeSystem/fitness-decision` |
+| `conclusionCode[1..]` | `{BASE}/CodeSystem/fitness-restriction` (solo *Fit with restrictions*) |
+| `extension` | `{BASE}/StructureDefinition/fitness-light-at-decision`, `valueCode` = color del semáforo al decidir |
+
+**CodeSystem `fitness-decision`:** `fit` *Fit* · `fit-with-restrictions` *Fit with restrictions* ·
+`temporarily-unfit` *Temporarily unfit* · `permanently-unfit` *Permanently unfit*.
+
+**CodeSystem `fitness-restriction`:** `no-extreme-altitude` *No work above 5,500 m* ·
+`no-night-shifts` *No night shifts* · `follow-up-3-months` *Requires follow-up in 3 months* ·
+`other` *Other* (exige notas).
+
+Se anula con `status = entered-in-error` y `AuditEvent` (spec 005). Solo cuentan los registros con
+la etiqueta del proyecto.
+
 ## Identificador RUT
 
 Inspirado en CL Core (solo el identificador; no se valida el perfil completo):

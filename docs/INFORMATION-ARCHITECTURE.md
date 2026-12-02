@@ -274,6 +274,12 @@ flowchart TD
     SV -.-> DIS["Always visible: 'Decision support. Fitness for work is signed by a physician.'"]
 ```
 
+> **Implementado en la spec 008:** pestaña *Surveillance* con el semáforo (motor de la spec 007),
+> la decisión de aptitud como `DiagnosticReport` con códigos locales (vigencia = vencimiento del
+> examen ocupacional; restricciones de una lista cerrada; *Recorded by*), la exposición, la tabla de
+> exámenes y el semáforo compacto en *Overview*. La decisión no se vincula obligatoriamente a una
+> evaluación: se enlaza a la última si existe.
+
 ### 5.9 🅱 Anular un dato clínico
 
 ```mermaid

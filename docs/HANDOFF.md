@@ -25,7 +25,8 @@
 | `005-clinical-data-entry` | ✅ 39/39 | Asistente de evaluación (6 pasos, una transacción), pestaña *Evaluations* y detalle, agregar condición y medicamento, anulación con auditoría. D25 (total Lake Louise), D26 (Framingham local) |
 | PR #15 (sin spec) | ✅ | Tabaquismo en *Scores*, Framingham chileno sugerido y sobrescribible (D27, `docs/terminology/framingham-chile.md`), revisión con tiles por grupo |
 | `006-occupational-enrollment` | ✅ | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed `npm run seed:worksites` cargado en el servidor |
-| `007-fitness-engine` | 🔄 en PR | Motor de reglas sin pantallas: semáforo con razones trazables (`evaluateFitness`), vigencia (`examValidity`), Cockcroft-Gault, mapper FHIR → resumen (`toSnapshot`) y `npm run fitness:report` de solo lectura. Reglas y fuentes en `docs/terminology/fitness-rules.md` |
+| `007-fitness-engine` | ✅ | Motor de reglas sin pantallas: semáforo con razones trazables (`evaluateFitness`), vigencia (`examValidity`), Cockcroft-Gault, mapper FHIR → resumen (`toSnapshot`) y `npm run fitness:report` de solo lectura. Reglas y fuentes en `docs/terminology/fitness-rules.md` |
+| `008-surveillance-tab` | 🔄 en PR | Pestaña *Surveillance*: semáforo con razones expandibles y nota SEREMI, decisión de aptitud (`DiagnosticReport` local, vigencia del examen, restricciones, anulación), exposición, tabla de 6 exámenes, punto de color en la pestaña y semáforo compacto en *Overview*; `npm run seed:surveillance` (Camila Rojas, Rodrigo Muñoz, Valentina Díaz) cargado en el servidor |
 
 ## 2. Siguiente paso
 
@@ -35,9 +36,9 @@
    - que una persona externa siga el README (SC-003 de la 004).
    El paciente de prueba "Spike Evaluacion Prueba" queda archivado a propósito (decisión del
    responsable).
-2. Después, la **Fase 7** de `docs/PLAN.md` (vista de vigilancia): panel del semáforo con un hook que
-   reutilice las cachés de la ficha y las lecturas de `src/fhir/fitnessSearch.ts`, tendencias,
-   aclimatación, tabla de exámenes y resultado de aptitud.
+2. Después, la **spec 009** (segunda parte de la Fase 7): tendencias (Hb con cortes, PA, IMC, SpO₂)
+   y pestaña *Acclimatization* (llegada, 24 h, 48 h, alerta de Lake Louise). Valentina Díaz (seed)
+   tiene Lake Louise 7 a las 24 h para probarla.
 
 **Lo que ya sirve para el Hito B:**
 - `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).

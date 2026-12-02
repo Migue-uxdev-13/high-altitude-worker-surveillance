@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record fitness decision · no valid exam</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div class="haws-overlay" style="width: 720px; height: 1080px; box-sizing: border-box; align-items: center; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text);">
+<div class="haws-modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="max-width: 560px;">
+<div class="haws-modal-head">
+<h2 class="haws-modal-title" id="dlg-title">Record fitness decision</h2>
+<button class="haws-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+</div>
+<div class="haws-modal-body">
+<p style="margin: 0; color: var(--text-muted); font-size: 13px; line-height: 18px;">Valentina Isidora Díaz Fuentes · Cumbre Andina · 5,520 m</p>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span class="p4-overline">Current fitness light (reference)</span><dc-import name="FitnessPanel" case="extreme" compact="true" link="false" hint-size="100%,70px"></dc-import></div>
+<dc-import name="RadioGroupField" label="Decision" options="Fit|Fit with restrictions|Temporarily unfit|Permanently unfit" value="Fit" required="true" dir="column" group="dec" hint-size="100%,170px"></dc-import>
+<x-import component-from-global-scope="HAWS.Alert" tone="review" title="No valid occupational exam">The decision is saved without an expiry date.</x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;"><dc-import name="DateTimeField" label="Date" value="2 Dec 2026" date-only="true" required="true" hint="Defaults to today." field-id="dd" hint-size="100%,78px"></dc-import><div class="p4-field"><label class="p4-label" for="by"><span>Recorded by<span class="p4-req" aria-hidden="true">*</span></span></label><input class="p4-text" id="by" value="Dr. Paula Vergara" aria-describedby="by-h" onChange="{{ noop }}"><div class="p4-desc" id="by-h">Prefilled with the last professional used in this browser.</div></div></div>
+<dc-import name="TextareaField" label="Notes" value="" max="500" rows="3" note="Optional." field-id="dn" hint-size="100%,140px"></dc-import>
+</div>
+<div class="haws-modal-foot">
+<x-import component-from-global-scope="HAWS.Button" variant="default">Cancel</x-import>
+<a href="SurveillanceGreen.dc.html" class="haws-btn haws-btn-filled">Record fitness decision</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 720, "height": 1080}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

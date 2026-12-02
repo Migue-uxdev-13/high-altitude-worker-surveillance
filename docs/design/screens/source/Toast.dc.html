@@ -23,7 +23,7 @@ body{margin:0}
 <button class="haws-close" type="button" aria-label="Dismiss" style="width: 28px; height: 28px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"text": {"editor": "enum", "options": ["Evaluation saved", "Condition added", "Medication added", "Marked as entered in error", "Enrolled in surveillance", "Worksite changed", "Exposure ended"], "default": "Evaluation saved"}, "$preview": {"width": 360, "height": 56}}'>
+<script type="text/x-dc" data-dc-script data-props='{"text": {"editor": "enum", "options": ["Evaluation saved", "Condition added", "Medication added", "Marked as entered in error", "Enrolled in surveillance", "Worksite changed", "Exposure ended", "Fitness decision recorded"], "default": "Evaluation saved"}, "$preview": {"width": 360, "height": 56}}'>
 class Component extends DCLogic {
 renderVals() { return { text: this.props.text ?? 'Evaluation saved' }; }
 }

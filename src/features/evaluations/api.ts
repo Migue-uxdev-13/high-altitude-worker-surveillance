@@ -70,9 +70,14 @@ async function fetchGroup(
 }
 
 export function useEvaluations(patientId: string) {
-  return useQuery({
+  return useQuery(evaluationsQuery(patientId));
+}
+
+/** Shared with the fitness light (spec 008): the app's evaluations of a patient. */
+export function evaluationsQuery(patientId: string) {
+  return {
     queryKey: evaluationKeys.list(patientId),
-    queryFn: async ({ signal }) =>
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
       (
         await searchByOffset<Encounter>(fhirClient, 'Encounter', evaluationListFilter(patientId), {
           sort: EVALUATIONS_SORT,
@@ -81,7 +86,7 @@ export function useEvaluations(patientId: string) {
           ...FAST,
         })
       ).resources as SavedEncounter[],
-  });
+  };
 }
 
 export function useEvaluation(encounterId: string) {

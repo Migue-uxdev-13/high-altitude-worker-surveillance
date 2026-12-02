@@ -20,8 +20,8 @@ body{margin:0}
 <div style="width: 100%; display: flex; flex-direction: column; gap: 16px; font-family: var(--font-sans); color: var(--text); font-size: 14px; line-height: 20px;">
 <header class="haws-ph">
 <div style="min-width: 0;">
-<h1 class="haws-ph-name">Rodrigo Andrés Muñoz Pérez</h1>
-<div class="haws-ph-meta"><span>Male</span><span class="haws-num">3 Mar 1988 (38 y)</span><span>RUT <b class="haws-mono">12.345.678-5</b></span></div>
+<h1 class="haws-ph-name">{{ pt.name }}</h1>
+<div class="haws-ph-meta"><span>{{ pt.sex }}</span><span class="haws-num">{{ pt.birth }}</span><span>RUT <b class="haws-mono">{{ pt.rut }}</b></span></div>
 <div class="haws-ph-badges">
 <x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Active</x-import>
 <sc-if value="{{ notEnrolled }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="HAWS.Badge" tone="neutral" icon="{{ no }}">Not enrolled</x-import></sc-if>
@@ -31,31 +31,44 @@ body{margin:0}
 </div>
 <div class="haws-ph-actions">
 <x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="pencil">Edit</x-import>
-<sc-if value="{{ canEnroll }}" hint-placeholder-val="{{ false }}"><a href="EnrollDialog.dc.html" class="haws-btn haws-btn-default"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6.5-11l3.5 6l2-3l6 8z"></path><path d="M8 11.5l1.5 1.5l1.5-1.5"></path></svg>Enroll in surveillance</a></sc-if>
-<sc-if value="{{ enrollDisabled }}" hint-placeholder-val="{{ false }}"><span title="{{ reason }}" tabindex="0" style="display: inline-flex; border-radius: var(--radius-sm);"><button type="button" class="haws-btn haws-btn-default" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6.5-11l3.5 6l2-3l6 8z"></path><path d="M8 11.5l1.5 1.5l1.5-1.5"></path></svg>Enroll in surveillance</button></span></sc-if>
-<a href="EvaluationWizardType.dc.html" class="haws-btn haws-btn-filled"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>New evaluation</a>
+<sc-if value="{{ canEnroll }}" hint-placeholder-val="{{ false }}"><a href="EnrollDialog.dc.html" class="haws-btn haws-btn-default">Enroll in surveillance</a></sc-if>
+<sc-if value="{{ enrollDisabled }}" hint-placeholder-val="{{ false }}"><span title="{{ reason }}" tabindex="0" style="display: inline-flex; border-radius: var(--radius-sm);"><button type="button" class="haws-btn haws-btn-default" disabled>Enroll in surveillance</button></span></sc-if>
+<sc-if value="{{ evalFilled }}" hint-placeholder-val="{{ true }}"><a href="EvaluationWizardType.dc.html" class="haws-btn haws-btn-filled"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>New evaluation</a></sc-if>
+<sc-if value="{{ evalDefault }}" hint-placeholder-val="{{ false }}"><a href="EvaluationWizardType.dc.html" class="haws-btn haws-btn-default"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>New evaluation</a></sc-if>
 <x-import component-from-global-scope="HAWS.Button" variant="default" left-icon="dots" aria-label="More actions"></x-import>
 </div>
 </header>
 <nav class="haws-tabs" aria-label="Patient chart">
 <a href="{{ ovHref }}" class="haws-tab" style="text-decoration: none;" aria-current="{{ ovCur }}" aria-selected="{{ ovSel }}">Overview</a>
+<sc-if value="{{ three }}" hint-placeholder-val="{{ false }}"><a href="{{ svHref }}" class="haws-tab" style="text-decoration: none;" aria-current="{{ svCur }}" aria-selected="{{ svSel }}">Surveillance<sc-if value="{{ hasDot }}" hint-placeholder-val="{{ false }}"><span class="haws-tab-dot" style="background: {{ dot }};" aria-hidden="true"></span><span style="position: absolute; left: -9999px;">, {{ dotLabel }}</span></sc-if></a></sc-if>
 <a href="EvaluationsTab.dc.html" class="haws-tab" style="text-decoration: none;" aria-current="{{ evCur }}" aria-selected="{{ evSel }}">Evaluations</a>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "evaluations"], "default": "overview"}, "exposure": {"editor": "enum", "options": ["", "none", "disabled", "cerro", "cumbre"], "default": ""}, "reason": {"editor": "text", "default": "Only adults (18 or older) can be enrolled."}, "$preview": {"width": 1440, "height": 200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "surveillance", "evaluations"], "default": "overview"}, "tabs": {"editor": "enum", "options": ["2", "3"], "default": "2"}, "patient": {"editor": "enum", "options": ["rodrigo", "camila", "valentina"], "default": "rodrigo"}, "exposure": {"editor": "enum", "options": ["", "none", "disabled", "cerro", "cumbre", "pampa"], "default": ""}, "light": {"editor": "enum", "options": ["", "fit", "review", "unfit"], "default": ""}, "reason": {"editor": "text", "default": "Only adults (18 or older) can be enrolled."}, "$preview": {"width": 1440, "height": 200}}'>
 class Component extends DCLogic {
 renderVals() {
 const tab = this.props.tab ?? 'overview';
 const ex = this.props.exposure ?? '';
-const ov = tab === 'overview';
-const S = { cerro: ['Cerro Alto', '4,200 m', false], cumbre: ['Cumbre Andina', '5,520 m', true] };
+const PT = { rodrigo: { name: 'Rodrigo Andrés Muñoz Pérez', sex: 'Male', birth: '3 Mar 1988 (38 y)', rut: '12.345.678-5' },
+camila: { name: 'Camila Fernanda Rojas Tapia', sex: 'Female', birth: '21 Jul 1994 (32 y)', rut: '16.782.904-K' },
+valentina: { name: 'Valentina Isidora Díaz Fuentes', sex: 'Female', birth: '30 Sep 2001 (25 y)', rut: '19.234.567-8' } };
+const pk = this.props.patient ?? 'rodrigo';
+const S = { cerro: ['Cerro Alto', '4,200 m', false], cumbre: ['Cumbre Andina', '5,520 m', true], pampa: ['Pampa Norte', '3,100 m', false] };
 const site = S[ex];
 const H = { none: 'ChartNotEnrolled.dc.html', cerro: 'ChartEnrolled.dc.html', cumbre: 'ChartEnrolledExtreme.dc.html' };
-return { no: false, ovSel: ov ? 'true' : 'false', evSel: ov ? 'false' : 'true', ovCur: ov ? 'page' : 'false', evCur: ov ? 'false' : 'page',
-ovHref: H[ex] ?? 'ChartOverviewEvaluations.dc.html',
+const SV = { rodrigo: 'SurveillanceRed.dc.html', camila: 'SurveillanceGreen.dc.html', valentina: 'SurveillanceExtreme.dc.html' };
+const L = { fit: ['var(--fit-solid)', 'No contraindications found'], review: ['var(--review-solid)', 'Requires medical review'], unfit: ['var(--unfit-solid)', 'Contraindication found'] };
+const lt = L[this.props.light ?? ''];
+const three = (this.props.tabs ?? '2') === '3';
+const sel = (k) => tab === k ? 'true' : 'false';
+const cur = (k) => tab === k ? 'page' : 'false';
+return { no: false, pt: PT[pk] ?? PT.rodrigo, three, ovSel: sel('overview'), svSel: sel('surveillance'), evSel: sel('evaluations'), ovCur: cur('overview'), svCur: cur('surveillance'), evCur: cur('evaluations'),
+ovHref: H[ex] ?? 'ChartOverviewEvaluations.dc.html', svHref: ex === 'none' ? 'SurveillanceNotEnrolled.dc.html' : (SV[pk] ?? 'SurveillanceRed.dc.html'),
+hasDot: !!lt, dot: lt ? lt[0] : 'transparent', dotLabel: lt ? lt[1] : '',
 notEnrolled: !site, enrolled: !!site, site: site ? site[0] : '', alt: site ? site[1] : '', extreme: !!(site && site[2]),
-canEnroll: ex === 'none', enrollDisabled: ex === 'disabled', reason: this.props.reason ?? 'Only adults (18 or older) can be enrolled.' };
+canEnroll: ex === 'none', enrollDisabled: ex === 'disabled', reason: this.props.reason ?? 'Only adults (18 or older) can be enrolled.',
+evalFilled: tab !== 'surveillance', evalDefault: tab === 'surveillance' };
 }
 }
 </script>

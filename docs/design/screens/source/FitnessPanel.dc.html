@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fitness light</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="font-family: var(--font-sans); color: var(--text); font-size: 14px; line-height: 20px; width: 100%;">
+<sc-if value="{{ isFull }}" hint-placeholder-val="{{ true }}">
+<section class="{{ cls }}" aria-label="Fitness light">
+<div class="haws-fl-head" style="align-items: flex-start;">
+<sc-if value="{{ colored }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="HAWS.Icon" name="{{ icon }}" size="{{ s24 }}"></x-import></sc-if>
+<sc-if value="{{ computing }}" hint-placeholder-val="{{ false }}"><span class="haws-spinner" aria-hidden="true" style="margin-top: 4px;"></span></sc-if>
+<sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><span style="color: var(--text-muted); display: flex; margin-top: 2px;"><x-import component-from-global-scope="HAWS.Icon" name="info-circle" size="{{ s20 }}"></x-import></span></sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;">
+<div class="haws-fl-label" role="status">{{ label }}</div>
+<div class="haws-fl-sub">{{ sub }}</div>
+<sc-if value="{{ colored }}" hint-placeholder-val="{{ true }}"><div class="haws-fl-sub">Evaluated on recorded conditions</div></sc-if>
+<sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px;"><x-import component-from-global-scope="HAWS.Button" size="sm" left-icon="refresh">Retry</x-import></div></sc-if>
+</div>
+</div>
+<sc-if value="{{ hasReasons }}" hint-placeholder-val="{{ true }}">
+<ul class="haws-fl-reasons">
+<sc-for list="{{ reasons }}" as="r" hint-placeholder-count="2">
+<li class="haws-fl-reason" data-level="{{ r.lvl }}">
+<x-import component-from-global-scope="HAWS.Icon" name="{{ r.icon }}" size="{{ s16 }}" label="{{ r.lvlLabel }}"></x-import>
+<details open="{{ r.open }}">
+<summary style="cursor: pointer;">{{ r.text }}</summary>
+<dl style="margin: 8px 0 4px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; font-size: 13px; line-height: 18px;">
+<sc-for list="{{ r.rows }}" as="kv" hint-placeholder-count="3"><dt style="color: var(--text-muted);">{{ kv.k }}</dt><dd class="haws-num" style="margin: 0;">{{ kv.v }}</dd></sc-for>
+</dl>
+<sc-if value="{{ r.link }}" hint-placeholder-val="{{ true }}"><a href="EvaluationDetail.dc.html" style="font-size: 13px; font-weight: 500;">Open evaluation</a></sc-if>
+</details>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ noReasons }}" hint-placeholder-val="{{ false }}"><div class="haws-fl-reasons" style="padding: 8px 16px; font-size: 13px; line-height: 18px;">{{ okText }}</div></sc-if>
+<div class="haws-fl-disclaimer"><x-import component-from-global-scope="HAWS.Icon" name="info-circle" size="{{ s14 }}"></x-import>Decision support. Fitness for work is signed by a physician.</div>
+</section>
+</sc-if>
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">
+<div class="{{ cls }}">
+<div class="haws-fl-compact" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; box-sizing: border-box; width: 100%;">
+<span style="display: inline-flex; align-items: center; gap: 8px;"><x-import component-from-global-scope="HAWS.Icon" name="{{ icon }}" size="{{ s16 }}"></x-import><span class="haws-fl-label">{{ label }}</span><span style="font-size: 13px;">· {{ countText }}</span></span>
+<sc-if value="{{ showLink }}" hint-placeholder-val="{{ true }}"><a href="{{ svHref }}" style="font-size: 13px; font-weight: 500; color: inherit;">View surveillance</a></sc-if>
+</div>
+<div class="haws-fl-disclaimer">Decision support. Fitness for work is signed by a physician.</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"case": {"editor": "enum", "options": ["rodrigo", "extreme", "green", "nodata", "computing", "error"], "default": "rodrigo"}, "compact": {"editor": "boolean", "default": false}, "link": {"editor": "boolean", "default": true}, "$preview": {"width": 640, "height": 440}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = (v) => v === true || v === 'true';
+const c = this.props.case ?? 'rodrigo';
+const LV = { fit: ['circle-check', 'No contraindications found'], review: ['alert-triangle', 'Requires medical review'], unfit: ['octagon-x', 'Contraindication found'] };
+const R = (lvl, text, rows, open, link) => ({ lvl, text, rows: rows.map(([k, v]) => ({ k, v })), open: !!open, link: !!link, icon: LV[lvl][0], lvlLabel: LV[lvl][1] });
+const D = {
+rodrigo: ['unfit', [R('unfit', 'Hemoglobin 18.9 g/dL above 18.5 (male): polycythemia', [['Value', '18.9 g/dL'], ['Date', '1 Dec 2026'], ['Source', 'Recorded in this app'], ['Classification', 'Transitory']], true, true)], 'rodrigo'],
+extreme: ['review', [R('review', 'Exercise stress test required for extreme altitude (5,520 m): no normal test in the last year', [['Last test', 'Not recorded'], ['Worksite', 'Cumbre Andina · 5,520 m'], ['Source', 'Recorded in this app']], true, false),
+R('review', 'Occupational exam expired on 14 Sep 2026', [['Exam', 'Periodic · 14 Sep 2024'], ['Valid until', '14 Sep 2026'], ['Source', 'Sample data']], false, true),
+R('review', 'Missing triglycerides', [['Value', 'Not recorded'], ['Needed for', 'Cardiovascular risk rules']], false, false)], 'valentina'],
+green: ['fit', [], 'camila'],
+nodata: ['review', [R('review', 'Missing occupational exam', [['Value', 'Not recorded']], true, false), R('review', 'Missing hemoglobin', [['Value', 'Not recorded']], false, false),
+R('review', 'Missing blood pressure', [['Value', 'Not recorded']], false, false), R('review', 'Missing chest X-ray', [['Value', 'Not recorded']], false, false)], 'rodrigo']
+};
+const SV = { rodrigo: 'SurveillanceRed.dc.html', camila: 'SurveillanceGreen.dc.html', valentina: 'SurveillanceExtreme.dc.html' };
+const compact = t(this.props.compact);
+const computing = c === 'computing', failed = c === 'error';
+const d = D[c] ?? D.rodrigo;
+const lvl = d[0];
+const reasons = (computing || failed) ? [] : d[1];
+const neutral = 'border-color: var(--border); background: var(--surface); color: var(--text);';
+const n = reasons.length;
+return { s14: 14, s16: 16, s20: 20, s24: 24, isFull: !compact, compact, computing, failed, colored: !computing && !failed,
+cls: (computing || failed) ? 'haws-fl p4-fl-neutral' : 'haws-fl haws-fl-' + lvl,
+icon: LV[lvl][0], label: computing ? 'Computing fitness light…' : failed ? 'Could not compute the fitness light' : LV[lvl][1],
+sub: computing ? 'Checking the latest data against the rules. The rest of the tab is already available.' : failed ? 'The rules could not run because data did not load. No color is shown.' : 'Computed 2 Dec 2026, 10:12 from the latest data · not stored · ' + (n === 1 ? '1 reason' : n + ' reasons'),
+reasons, hasReasons: n > 0, noReasons: !computing && !failed && n === 0, okText: 'All rules were checked against the latest data. Lake Louise scores are not part of the fitness light.',
+countText: n === 0 ? 'no reasons' : (n === 1 ? '1 reason' : n + ' reasons'), showLink: t(this.props.link ?? 'true'), svHref: SV[d[2]] };
+}
+}
+</script>
+</body>
+</html>
