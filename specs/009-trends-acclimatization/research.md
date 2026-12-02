@@ -84,6 +84,10 @@ anterior pide los suyos al abrirla. Las subidas cerradas muestran faena, altitud
 de controles, que salen de la lista de evaluaciones y del historial de asignaciones, sin lecturas
 nuevas.
 
+Los valores de un control salen **solo** de su encuentro: no se completan con mediciones de otras
+fechas. Verificado en Valentina: cada control (22, 23 y 24 nov 2026) tiene 4 observaciones con la
+misma fecha y hora que su evaluación.
+
 **Spike:** Valentina, 3 controles → 9 lecturas por encuentro en 0,39 s, todas con datos. La lista
 de evaluaciones: 0,12 s.
 
@@ -97,9 +101,12 @@ todos los signos del encuentro (~1 s por recurso); una búsqueda encadenada por 
 
 1. Ordena los controles por fecha ascendente.
 2. Una llegada abre una subida nueva.
-3. Un 24 h o 48 h se suma a la subida en curso si esta aún no tiene un control de ese tipo; si no
-   hay subida en curso, o ya tiene ese tipo, abre una subida nueva **sin llegada** ("No arrival
-   control"). Así ningún control se pierde ni se sobrescribe.
+3. Un 24 h o 48 h se suma a la subida en curso si esta aún no tiene un control de ese tipo **y** han
+   pasado como máximo 7 días desde el primer control de la subida (decisión del responsable,
+   2026-12-02); si no, abre una subida nueva **sin llegada** ("No arrival control"). Así ningún
+   control se pierde ni se sobrescribe, y un control nunca se junta con una llegada de otra
+   atención (por ejemplo, de un año antes). Tests en el borde: 7 días → misma subida; 7 días y 1
+   minuto → subida nueva.
 4. Devuelve las subidas de la más reciente a la más antigua; dentro de cada una, columnas en orden
    llegada → 24 h → 48 h (también en mobile).
 

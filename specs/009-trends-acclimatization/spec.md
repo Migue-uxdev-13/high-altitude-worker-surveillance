@@ -144,7 +144,10 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* no cambia.
 - **Unidades:** la hemoglobina en g/L se convierte a g/dL como en el motor (spec 007).
 - **Evaluación de aclimatación sin Lake Louise** (solo SpO₂ y PA): se muestra sin total ni alerta.
 - **Control de 24 h sin llegada previa:** se muestra en su propia subida, con la nota "No arrival
-  control".
+  control". Lo mismo si llega más de 7 días después del primer control de la subida: nunca se junta
+  con una llegada de otra atención (por ejemplo, de un año antes).
+- **Valores de un control:** SpO₂, PA y Lake Louise de un control son siempre los de esa misma
+  evaluación; no se completan con mediciones de otras fechas.
 - **Accesibilidad:** cada gráfico tiene un resumen en texto (último valor, fecha, cantidad de
   puntos, si cruzó un corte) y una tabla alternativa con los mismos datos.
 
@@ -192,7 +195,8 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* no cambia.
   "Descend or treat" con el motivo; la regla es una función pura con tests en sus bordes (total 6
   vs 7; síntoma 2 vs 3).
 - **FR-010**: Los controles MUST agruparse por subida a faena: una llegada y los controles de 24 h y
-  48 h posteriores hasta la siguiente llegada; las subidas en orden de la más reciente a la más
+  48 h posteriores hasta la siguiente llegada y **dentro de los 7 días** desde el primer control de
+  la subida (un control posterior abre su propia subida, con la nota "No arrival control"); las subidas en orden de la más reciente a la más
   antigua y, dentro de cada una, llegada → 24 h → 48 h (también en mobile, donde cada control es
   una tarjeta). Solo la subida más reciente va abierta; las
   anteriores se muestran colapsadas (faena, altitud, fecha de inicio y cantidad de controles). Cada

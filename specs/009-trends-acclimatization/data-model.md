@@ -89,7 +89,8 @@ Desde una evaluación de la app (`Encounter`) de tipo `acclimatization-*` y sus 
 | `alertOn` | `kind`? | Control que muestra la alerta: el más reciente que cumple la regla |
 | `current` | boolean | `true` solo en la más reciente |
 
-`groupAscents(controls)` → `Ascent[]` de la más reciente a la más antigua (research R6).
+`groupAscents(controls)` → `Ascent[]` de la más reciente a la más antigua (research R6). Un 24 h o
+48 h solo se suma a una subida dentro de los 7 días desde su primer control (`ASCENT_WINDOW_DAYS = 7`).
 `tabIndicator(ascents)` → el último control de `ascents[0]` cumple la regla.
 `suggestedControlType(ascents)` → `acclimatization-arrival | -24h | -48h` (research R8).
 
