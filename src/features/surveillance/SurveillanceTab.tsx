@@ -15,6 +15,7 @@ import { EnrollAction } from '@/features/occupational/ExposureSection';
 import { worksiteLabel } from '@/features/occupational/labels';
 import { ExtremeBadge } from '@/features/occupational/SurveillanceBadge';
 import { useChartContext } from '@/features/patients/chartContext';
+import { TrendsSection } from '@/features/trends/TrendsSection';
 import { useEnrolledFitness } from './api';
 import { DecisionCard } from './DecisionCard';
 import { ExamsTable } from './ExamsTable';
@@ -129,6 +130,8 @@ export function SurveillanceTab() {
       </Paper>
 
       <ExamsTable rows={rows} patientId={patientId} extrasError={fitness.extrasError} />
+
+      <TrendsSection patient={record.resource} />
 
       {editable && (
         <RecordDecisionDialog

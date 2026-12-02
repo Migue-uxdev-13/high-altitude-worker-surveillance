@@ -41,7 +41,7 @@ export const surveillanceKeys = {
   decisions: (patientId: string) => ['fitness-decisions', patientId] as const,
 };
 
-function latestQuery<T extends Observation | DiagnosticReport>(
+export function latestQuery<T extends Observation | DiagnosticReport>(
   patientId: string,
   key: string,
   type: T['resourceType'],
