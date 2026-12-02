@@ -17,6 +17,14 @@ un seed mínimo de la Fase 8 con 2–3 trabajadores ficticios (policitemia con H
 Lake Louise 7 y un caso verde), idempotente y con la etiqueta del proyecto. Mismo flujo que la
 Fase 5: spec → Claude Design → plan → tareas → implementación."
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: ¿La decisión de aptitud tiene una fecha de vencimiento propia? → A: Sí, la del examen ocupacional vigente: al decidir *Fit* o *Fit with restrictions* se calcula y guarda "valid until <vencimiento del examen>" (spec 007). Las decisiones de no aptitud no tienen vencimiento. Sin examen vigente, la decisión se guarda sin vencimiento y muestra "No valid occupational exam".
+- Q: ¿Cómo se registran las restricciones de "Fit with restrictions"? → A: Casillas con restricciones frecuentes ("No work above 5,500 m", "No night shifts", "Requires follow-up in 3 months", "Other") más las notas; al menos una casilla; "Other" exige notas.
+- Q: ¿Qué filas lleva la tabla de exámenes? → A: Examen ocupacional, Rx de tórax, test de esfuerzo y ECG, más hemoglobina y sueño (Pittsburgh, PSQI) con su último valor y fecha, sin vencimiento calculado.
+
 ## User Scenarios & Testing *(mandatory)*
 
 > **Actor:** el clínico (médico o enfermera de policlínico de faena o de mutualidad). Un solo rol,
@@ -78,10 +86,13 @@ comprobar que aparece como "Last fitness decision" con fecha, y que sigue visibl
 
 1. **Given** el semáforo de un paciente inscrito y activo, **When** el clínico elige *Record
    fitness decision*, marca "Fit" y guarda, **Then** la decisión aparece como "Last fitness
-   decision: Fit · <fecha>" junto al semáforo, sin cambiarlo.
-2. **Given** el diálogo, **When** elige "Fit with restrictions", "Temporarily unfit" o
-   "Permanently unfit" sin notas, **Then** no puede guardar y ve "Describe the restrictions or the
-   reason".
+   decision: Fit · <fecha> · valid until <vencimiento del examen vigente>" junto al semáforo, sin
+   cambiarlo.
+2. **Given** el diálogo, **When** elige "Fit with restrictions", **Then** ve las casillas "No work
+   above 5,500 m", "No night shifts", "Requires follow-up in 3 months" y "Other"; sin marcar ninguna
+   no puede guardar ("Select at least one restriction"), y con "Other" debe escribir notas.
+   **When** elige "Temporarily unfit" o "Permanently unfit" sin notas, **Then** no puede guardar y
+   ve "Describe the reason".
 3. **Given** que la decisión difiere del semáforo (por ejemplo "Fit" con semáforo rojo), **When**
    guarda, **Then** se guarda igual (decide el médico) y la decisión muestra la nota "Differs from
    the fitness light at the time of the decision".
@@ -96,7 +107,8 @@ comprobar que aparece como "Last fitness decision" con fecha, y que sigue visibl
 ### User Story 3 - Tabla de exámenes con vigencia (Priority: P2)
 
 La pestaña muestra una tabla con el último registro de cada tipo de examen: examen ocupacional
-(con su tipo), radiografía de tórax, test de esfuerzo y electrocardiograma, con fecha, resultado,
+(con su tipo), radiografía de tórax, test de esfuerzo, electrocardiograma, hemoglobina y sueño
+(Pittsburgh), con fecha, resultado o valor,
 fecha de vencimiento calculada y estado (vigente, por vencer o vencido) cuando la regla de
 vigencia aplica.
 
@@ -117,6 +129,8 @@ la fila del examen ocupacional dice "Expired" con la fecha de vencimiento.
    recorded"; si la faena es de extrema altitud, se marca como requerido.
 4. **Given** un electrocardiograma, **When** se abre la pestaña, **Then** su fila muestra fecha y
    resultado, sin vencimiento (la guía no le fija uno).
+5. **Given** hemoglobina y un puntaje de Pittsburgh registrados, **When** se abre la pestaña,
+   **Then** sus filas muestran el último valor (con unidad o puntaje) y la fecha, sin vencimiento.
 
 ---
 
@@ -208,13 +222,20 @@ aparecen en la lista con su faena.
 
 - **FR-008**: El clínico MUST poder registrar una decisión de aptitud para un paciente inscrito y
   activo: *Fit*, *Fit with restrictions*, *Temporarily unfit* o *Permanently unfit*, con fecha (hoy
-  por defecto, no futura) y notas (hasta 500 caracteres; obligatorias salvo en *Fit*).
+  por defecto, no futura) y notas (hasta 500 caracteres). *Fit with restrictions* exige marcar al
+  menos una restricción de una lista cerrada ("No work above 5,500 m", "No night shifts",
+  "Requires follow-up in 3 months", "Other"); "Other" y las decisiones de no aptitud exigen notas. Para *Fit* y
+  *Fit with restrictions*, el diálogo muestra y guarda la vigencia "valid until <vencimiento del
+  examen ocupacional vigente>" (spec 007); sin examen vigente, avisa "No valid occupational exam"
+  y guarda sin vencimiento. Las decisiones de no aptitud no tienen vencimiento.
 - **FR-009**: La decisión MUST guardarse como un registro clínico propio, con la etiqueta del
   proyecto, vinculado al paciente y a la última evaluación cuando exista, y con el color del
   semáforo al momento de decidir.
 - **FR-010**: La pestaña MUST mostrar la última decisión no anulada junto al semáforo (resultado,
   fecha, notas, nota de diferencia con el semáforo y "Before the last evaluation" si corresponde) y
-  las anteriores en un historial colapsable.
+  las anteriores en un historial colapsable; las restricciones se muestran como etiquetas. Una
+  decisión de aptitud cuya vigencia ya pasó se
+  muestra como "Expired on <fecha>".
 - **FR-011**: La decisión MUST poder anularse con *Mark as entered in error* y motivo, con
   auditoría, igual que los demás datos clínicos (spec 005).
 - **FR-012**: Tras guardar o anular, la pestaña MUST actualizarse con la respuesta del servidor,
@@ -223,8 +244,9 @@ aparecen en la lista con su faena.
 **Exámenes**
 
 - **FR-013**: La pestaña MUST mostrar una tabla con el último examen ocupacional (tipo y fecha),
-  la última radiografía de tórax, el último test de esfuerzo y el último electrocardiograma, con
-  fecha, resultado y, cuando aplica, vencimiento y estado (*Valid*, *Due soon*, *Expired*) según la
+  la última radiografía de tórax, el último test de esfuerzo, el último electrocardiograma, la
+  última hemoglobina y el último puntaje de Pittsburgh (PSQI), con fecha, resultado o valor y,
+  cuando aplica (examen ocupacional y Rx de tórax), vencimiento y estado (*Valid*, *Due soon*, *Expired*) según la
   vigencia de la spec 007; sin registro, "Not recorded".
 - **FR-014**: El test de esfuerzo MUST marcarse como requerido cuando la faena es de extrema
   altitud y no hay uno normal del último año.
@@ -244,10 +266,13 @@ aparecen en la lista con su faena.
 ### Key Entities *(include if feature involves data)*
 
 - **Decisión de aptitud**: paciente, evaluación vinculada (opcional), resultado (uno de cuatro),
-  fecha, notas, color del semáforo al decidir, estado (vigente o anulada). Es el único dato nuevo
+  fecha, vigencia (hasta el vencimiento del examen ocupacional, solo en aptitud), restricciones
+  (lista cerrada, solo en *Fit with restrictions*), notas, color del
+  semáforo al decidir, estado (vigente o anulada). Es el único dato nuevo
   que se guarda.
 - **Semáforo** (spec 007): se calcula al mostrar; no se guarda.
-- **Fila de examen**: tipo, fecha, resultado, vencimiento y estado, calculados al mostrar.
+- **Fila de examen**: tipo (examen ocupacional, Rx de tórax, test de esfuerzo, ECG, hemoglobina,
+  Pittsburgh), fecha, resultado o valor, y vencimiento y estado cuando aplica; se calcula al mostrar.
 - **Trabajador de prueba**: paciente ficticio con RUT, asignación a faena y evaluaciones.
 
 ## Success Criteria *(mandatory)*
@@ -273,8 +298,8 @@ aparecen en la lista con su faena.
   (*fit*, *fit-with-restrictions*, *temporarily-unfit*, *permanently-unfit*), como en
   `docs/fhir-modeling-decisions.md` (D17), con los códigos en inglés y la base canónica del
   proyecto; se detalla en el plan.
-- **Vigencia de la decisión:** se muestra la fecha; la vigencia del examen la da la tabla de
-  exámenes (spec 007). No se agrega una fecha de vencimiento propia de la decisión.
+- **Vigencia de la decisión:** la de aptitud vence con el examen ocupacional vigente al decidir
+  (aclaración 1); se calcula con la vigencia de la spec 007 y se guarda en la decisión.
 - **Solo un rol:** cualquier clínico puede registrar la decisión (sin firma ni login; la firma
   médica está en el roadmap).
 - **Datos del semáforo:** las mismas 18 lecturas de la spec 007, reutilizando las cachés de la
