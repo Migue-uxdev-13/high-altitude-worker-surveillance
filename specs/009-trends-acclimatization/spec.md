@@ -18,6 +18,14 @@ muestra su tendencia de Hb cruzando el corte; el caso de Lake Louise 7 aparece e
 aclimatación, no en el semáforo. Mismo flujo: spec → clarify → Claude Design → plan → tareas →
 implementación."
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: ¿Para qué pacientes se muestra la pestaña *Acclimatization*? → A: Solo para inscritos en vigilancia; los no inscritos ven un estado vacío con *Enroll in surveillance* (o su motivo si no es elegible), igual que *Surveillance*.
+- Q: ¿Cuántas mediciones muestra cada tendencia? → A: Las 20 más recientes de cada concepto, con la nota "Last 20 measurements" cuando hay más.
+- Q: ¿La alerta "Descend or treat" se ve también fuera de la pestaña *Acclimatization*? → A: Sí, como un indicador rojo en la pestaña *Acclimatization* cuando el último control de la subida más reciente tiene la alerta (con texto oculto para lectores de pantalla); no se muestra en *Overview* ni en *Surveillance*.
+
 ## User Scenarios & Testing *(mandatory)*
 
 > **Actor:** el clínico de policlínico de faena o de mutualidad. Un solo rol, sin login. Textos de
@@ -104,6 +112,13 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
    siguientes) y la más reciente aparece primero.
 5. **Given** que no hay controles, **When** abre la pestaña, **Then** ve "No acclimatization
    controls recorded." con *New acclimatization control*.
+9. **Given** que el último control de la subida más reciente tiene la alerta, **When** el clínico
+   abre cualquier pestaña de la ficha, **Then** la pestaña *Acclimatization* muestra un indicador
+   rojo ("Descend or treat" para lectores de pantalla); con la alerta solo en subidas anteriores,
+   no hay indicador.
+8. **Given** un paciente **no inscrito**, **When** abre *Acclimatization*, **Then** ve un estado
+   vacío que explica que la aclimatación aplica a inscritos, con *Enroll in surveillance* si es
+   elegible (como en *Surveillance*).
 6. **Given** el clínico elige *New acclimatization control*, **When** lo usa, **Then** se abre el
    asistente de evaluación con el tipo de aclimatación que corresponde ya elegido (llegada, o 24 h /
    48 h si la subida en curso ya tiene la anterior).
@@ -114,9 +129,8 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
 
 ### Edge Cases
 
-- **Paciente no inscrito:** las tendencias y la aclimatación también son útiles antes de inscribir;
-  ver Assumptions (la pestaña *Acclimatization* se muestra igual; las tendencias viven en
-  *Surveillance*, que es solo para inscritos).
+- **Paciente no inscrito:** ni las tendencias (en *Surveillance*) ni *Acclimatization* se muestran;
+  ambas pestañas ofrecen *Enroll in surveillance* (aclaración 1).
 - **Paciente archivado:** todo de solo lectura; sin *New acclimatization control*.
 - **Mediciones anuladas:** no aparecen en tendencias ni en la aclimatación.
 - **Muchas mediciones** (Synthea tiene decenas de PA e IMC por paciente): las tendencias muestran un
@@ -151,7 +165,8 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
 **Aclimatación**
 
 - **FR-007**: La ficha MUST tener la pestaña *Acclimatization* (`/patients/:id/acclimatization`)
-  con los controles de aclimatación del paciente (evaluaciones de tipo llegada, 24 h y 48 h).
+  con los controles de aclimatación del paciente (evaluaciones de tipo llegada, 24 h y 48 h). Solo
+  para inscritos; un no inscrito ve un estado vacío con *Enroll in surveillance* o su motivo.
 - **FR-008**: Cada control MUST mostrar fecha y hora, tipo, SpO₂, PA, cada síntoma de Lake Louise
   (0–3), el total (o "Incomplete"), el puntaje funcional si existe y quién lo registró.
 - **FR-009**: Un control con algún síntoma en 3 o con total mayor que 6 MUST mostrar la alerta
@@ -164,6 +179,9 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
   tipo de aclimatación sugerido (siguiente control de la subida en curso o llegada).
 - **FR-012**: La aclimatación MUST NOT influir en el semáforo (D13); la pestaña *Surveillance* no
   muestra la alerta de descenso.
+- **FR-014**: La pestaña *Acclimatization* MUST mostrar un indicador rojo, con texto oculto "Descend
+  or treat", cuando el último control de la subida más reciente cumple la regla de FR-009
+  (aclaración 3); la regla de "subida más reciente" es la de FR-010.
 - **FR-013**: El seed de la spec 008 MUST bastar para la aceptación: Rodrigo Muñoz (tendencia de Hb)
   y Valentina Díaz (Lake Louise 7 a las 24 h).
 
@@ -197,8 +215,8 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
 - **Dónde van las tendencias:** dentro de *Surveillance*, como dice la arquitectura de información
   (`/patients/:id/surveillance`: "Tendencias"); solo para inscritos, igual que el resto de la
   pestaña.
-- **Aclimatación para todos los activos:** la pestaña *Acclimatization* se muestra para cualquier
-  paciente (un trabajador puede tener controles antes de inscribirse en vigilancia).
+- **Aclimatación solo para inscritos** (aclaración 1): como *Surveillance*; los controles
+  registrados antes de inscribir aparecen al inscribir.
 - **Registro de controles:** con el asistente de evaluación existente (spec 005), que ya tiene los
   tipos de aclimatación; esta spec no agrega formularios nuevos.
 - **Librería de gráficos:** el PLAN nombra Recharts; la elección concreta (y su justificación como
