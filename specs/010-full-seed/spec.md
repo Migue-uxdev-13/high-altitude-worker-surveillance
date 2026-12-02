@@ -24,6 +24,7 @@ seed (ver *Clarifications*)."
 - Q: ¿Qué pasa con `seed:worksites` y `seed:surveillance`? → A: Como pedía el PLAN originalmente: un solo comando de terminal, `npm run seed`; los otros dos se retiran. Es una herramienta solo para desarrolladores y no aparece en la app.
 - Q: ¿Se incluye `--reset` y qué borra? → A: Sí, como en el PLAN, limitado a los 7 trabajadores del seed y sus datos (las empresas, las faenas y lo creado desde la app no se tocan). Debe existir la posibilidad, pero no se usa: el responsable no quiere que se borren, así que no se ejecuta en la verificación y exige confirmación explícita.
 - Q: ¿El motor debe exigir Framingham solo entre 35 y 74 años? → A: No: en trabajo en altura se exige a todo trabajador, sin importar la edad (decisión del responsable). La tabla chilena solo sugiere entre 35 y 74; fuera de ese rango el clínico escribe el valor. Camila y Valentina (29 y 32 años, sin Framingham) reciben en el seed una evaluación con Framingham para seguir verdes.
+- Q: ¿Qué pasa con los demás pacientes activos sin Framingham? → A: El seed agrega un Framingham (etiqueta `seed`) a todos los pacientes activos que no lo tienen, salvo 2 que quedan sin él: los menores de 18 años, que no pueden inscribirse y a los que la vigilancia no aplica (hoy, 2 pacientes de Synthea de 17 años).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,6 +146,8 @@ trabajadores del seed con la etiqueta `seed`.
 - **Trabajador ya existente con datos cambiados** (por ejemplo, evaluaciones anuladas desde la app):
   `npm run seed` no lo repara; solo crea lo que falta. Para restaurarlo existe `--reset --yes`
   (US4), que el responsable no quiere usar por ahora.
+- **Pacientes que no son del seed:** el seed solo les agrega un Framingham si les falta (FR-017);
+  el reset nunca los toca.
 - **Trabajador sin inscripción vigente** (por ejemplo, se terminó su exposición desde la app): el
   seed vuelve a inscribirlo, como en la spec 008.
 - **Fechas relativas:** las evaluaciones se fechan relativas al día de la primera corrida, así que
@@ -195,6 +198,11 @@ trabajadores del seed con la etiqueta `seed`.
   valor).
 - **FR-016**: Todos los trabajadores del seed MUST tener Framingham registrado; Camila y Valentina
   lo reciben en una evaluación nueva de vigilancia (identificador fijo), sin tocar las existentes.
+- **FR-017**: `npm run seed` MUST agregar un Framingham a cada paciente activo de 18 años o más
+  que no tenga uno, como una medición suelta con la etiqueta `seed`, sin modificar sus datos
+  (por ejemplo, los de Synthea). Valor bajo según la edad (1 % bajo 35 años, 4 % de 35 a 74, 5 %
+  desde 75), para no cambiar el color por otra regla; idempotente por un identificador por
+  paciente. Los menores de 18 quedan sin Framingham.
 - **FR-014**: El reset MUST NOT ejecutarse contra el servidor durante la implementación ni la
   verificación (decisión del responsable); se verifica con tests del plan de borrado y con la
   corrida sin `--yes`.

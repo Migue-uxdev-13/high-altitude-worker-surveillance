@@ -17,6 +17,7 @@ npm run validate-codes # sin códigos nuevos
 | 2 | `npm run seed` | Faena Cima Blanca y 4 trabajadores "created"; los 3 de la 008 "already existed"; código 0 | US1, FR-001 |
 | 3 | `npm run seed` otra vez | Todo "already existed"; conteo `seed` igual al del paso 2; código 0 | SC-002 |
 | 4 | `npm run seed -- --reset` (sin `--yes`) | Lista "would delete n records" / "skipped"; conteo `seed` sin cambios | SC-006, FR-014 |
+| 4b | Revisar la línea de Framingham | Adultos activos sin Framingham → "created"; los 2 menores de 18 sin él; segunda corrida "already had one" |
 | 5 | `npm run fitness:report` | Matías amarillo (PA), Fernanda rojo (IMC), Jorge amarillo (examen vencido), Ignacio rojo (faena extrema) y los 3 de la 008 como antes | SC-004 |
 
 **Nunca** correr `--reset --yes` (decisión del responsable).

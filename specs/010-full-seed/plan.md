@@ -15,7 +15,8 @@ test de esfuerzo), con historial de tres controles para PA e IMC. Reutiliza los 
 y es idempotente. `--reset` arma un plan de borrado puro limitado a los trabajadores del seed y solo
 borra con `--yes`, que no se ejecuta en esta spec. Los tests pasan cada trabajador por el motor de
 la spec 007 y comparan color y regla. Además, el motor pasa a exigir Framingham a toda edad
-(aclaración 4), y Camila y Valentina reciben una evaluación con Framingham para seguir verdes.
+(aclaración 4), y Camila y Valentina reciben una evaluación con Framingham para seguir verdes. El seed también agrega
+un Framingham bajo a los demás pacientes activos adultos que no lo tienen (aclaración 5).
 
 ## Technical Context
 
@@ -75,6 +76,7 @@ docs/terminology/fitness-rules.md      # regla missing-data
 src/fhir/
 ├── seedWorksites.ts (+ test)      # + faena Cima Blanca (5.600 m)
 ├── seedSurveillance.ts (+ test)   # + 4 trabajadores, expected 'yellow', expectedRule
+├── seedFramingham.ts (+ test)     # Framingham de otros pacientes activos (puro)
 └── seedReset.ts (+ test)          # planSeedReset (puro)
 
 scripts/

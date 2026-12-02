@@ -88,8 +88,13 @@ evaluaciones existentes, cada una recibe una evaluación nueva de tipo *Surveill
 1 % (escrito por el clínico) y tabaquismo *Never smoked*: `…0017` (Camila, 39 días) y `…0018`
 (Valentina, 59 días). Ignacio (34) lleva Framingham 1 % en su evaluación de extrema altitud.
 
-**Efecto en otros pacientes:** los pacientes de Synthea menores de 35 o mayores de 74 sin
-Framingham suman la razón amarilla; ninguno pasa de rojo a otro color.
+**Efecto en otros pacientes (aclaración 5):** el seed agrega un Framingham a los pacientes activos
+de 18 años o más que no lo tienen. Inventario del 2026-12-02 (16 activos: 10 de Synthea, 3 de la
+app, 3 del seed): 12 sin Framingham; 2 son menores de 17 años de Synthea y quedan sin él. Se crea
+una `Observation` suelta (código local `framingham-cl`, sin encuentro, `method` "Sample value
+added by the seed", etiqueta `seed`) con `identifier` `{BASE}/identifier/seed-framingham|<patientId>`
+y `ifNoneExist`, así una segunda corrida no la duplica. Valor 1 % (< 35 años), 4 % (35–74) o 5 %
+(≥ 75): bajo los umbrales de 6 % y 10 %, así no dispara otras reglas. Fecha: hoy menos 30 días.
 
 ## R5. README (FR-010)
 

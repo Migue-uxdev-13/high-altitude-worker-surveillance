@@ -38,7 +38,21 @@ Valores normales de referencia: PA 118/76 (salvo el trabajador 4), FC 72, SpO₂
 |---|---|---|---|
 | `cima-blanca` | Cima Blanca | 5.600 m | Compañía Minera del Salar |
 
-## 4. SeedResetPlan (nuevo, puro)
+## 4. SeedFramingham (nuevo)
+
+`seedFraminghamFor(patient, today)` → `Observation | undefined` (puro):
+
+| Regla | Resultado |
+|---|---|
+| Menor de 18 años o sin fecha de nacimiento | `undefined` (queda sin Framingham) |
+| < 35 / 35–74 / ≥ 75 años | Framingham 1 % / 4 % / 5 % |
+
+`Observation` con `code` `{BASE}/CodeSystem/altitude-scores#framingham-cl`, `category` `survey`,
+`status` `final`, `effectiveDateTime` hoy − 30 días, `method.text` "Sample value added by the
+seed", `identifier` `{BASE}/identifier/seed-framingham|<patientId>`, etiqueta `seed`. Se aplica
+solo a pacientes activos sin un Framingham (lectura `framinghamParams`).
+
+## 5. SeedResetPlan (nuevo, puro)
 
 `planSeedReset(patient | undefined, dependents, foreignCount)` →
 

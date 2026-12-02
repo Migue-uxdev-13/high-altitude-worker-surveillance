@@ -11,6 +11,7 @@ Worksites and companies: created 1 · already existed 8
 Camila Fernanda Rojas Tapia: patient already existed · assignment already existed · 1 evaluation already existed
 …
 Ignacio Andrés Paredes Lagos: patient created · assignment created · 1 evaluation created
+Framingham for other active patients: created 10 · already had one 2 · under 18 2
 Done: 7 workers, 0 failed
 ```
 
@@ -45,5 +46,6 @@ Por trabajador con plan `delete`: transacción de borrado (dependientes + pacien
 | Paciente | `POST Patient` con `If-None-Exist: identifier=RUN|<rut>` |
 | Inscripción | `GET Observation?…date=gt<hoy>` (`currentAssignmentParams`) → `POST` si no hay |
 | Evaluación | `GET Encounter?identifier=<sistema>|<uuid>` → transacción de la 005 si no existe |
+| Framingham de otros pacientes | `GET Patient?active:not=false`, `framinghamParams` por paciente → `POST Observation` con `If-None-Exist: identifier=…seed-framingham|<id>` |
 | Reset (lectura) | `GET Patient?identifier=…`, `findPatientDependents`, `GET <Tipo>?patient=<id>&_tag:not=<sistema>|seed&_summary=count` |
 | Reset (`--yes`) | `POST /` transacción de borrado (spec 002) |
