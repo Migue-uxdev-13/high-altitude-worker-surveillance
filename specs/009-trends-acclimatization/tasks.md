@@ -100,7 +100,7 @@ a las 24 h).
 - [X] T021 [P] Documentación: `docs/INFORMATION-ARCHITECTURE.md` (pestaña *Acclimatization* y *Trends* implementadas), `docs/design/screens/README.md` (Fase 7b implementada), `docs/PLAN.md` (Fase 7 completa: tendencia de Hb y alerta de Lake Louise), `docs/HANDOFF.md` (siguiente paso: Fase 8; tiempos del spike 009)
 - [X] T022 Comprobaciones con códigos de salida por separado: `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes`, `npm run build` + `node scripts/check-secrets.mjs dist`, `npm run e2e:patients`
 - [X] T023 Validar [quickstart.md](./quickstart.md) en el navegador contra el servidor y registrar `specs/009-trends-acclimatization/checklists/verification.md` por criterio de éxito (SC-001 a SC-005)
-- [ ] T024 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
+- [X] T024 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
 
 ---
 
