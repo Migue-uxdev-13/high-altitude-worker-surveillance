@@ -33,6 +33,5 @@
 
 - Los códigos clínicos (catálogo, clase ATC) se nombran como vocabulario del dominio, no como
   tecnología, igual que en las specs 005 y 006.
-- Tres decisiones quedan con un valor propuesto y marcado "a confirmar en clarify" en lugar de
-  marcadores: la clasificación transitoria/absoluta de la lista de condiciones (FR-005), la regla
-  de extrema altitud (FR-009) y el uso del último valor sin límite de antigüedad (Assumptions).
+- Las tres decisiones que quedaron con valor propuesto (clasificación de condiciones, extrema
+  altitud y antigüedad de los datos) se resolvieron en `/speckit-clarify` (sesión 2026-12-01).

@@ -24,6 +24,14 @@ desde edad, peso, sexo y creatinina. (4) armado del resumen desde los datos que 
 tests con tabla de casos y bordes (Hb 18,5 vs 18,6 en hombre); cada caso de la sección 8 del brief
 produce el color esperado."
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: ¿Cómo se clasifican las condiciones que contraindican el trabajo en altura? → A: Transitorias: embarazo, apnea del sueño, antecedente de edema de altura (HAPE/HACE) y policitemia. Absoluta: insuficiencia cardíaca. Arritmia y epilepsia quedan rojas como "requires specialist assessment", sin clasificar, porque la app no registra su gravedad ni la fecha de la última crisis.
+- Q: ¿Qué color da una faena de extrema altitud (≥ 5.500 m) si el trabajador no tiene un test de esfuerzo en el último año? → A: Rojo (transitoria) hasta que haya un test de esfuerzo **normal** dentro de 1 año; el aviso SEREMI sigue como nota sin cambiar el color.
+- Q: ¿Las reglas usan el último valor registrado aunque sea antiguo, o solo valores recientes? → A: El último valor, cualquiera sea su fecha; si un dato necesario tiene más de 12 meses se agrega una razón amarilla "Outdated <dato> (<fecha>)", y las reglas rojas igual se evalúan con ese valor.
+
 ## User Scenarios & Testing *(mandatory)*
 
 > **Actores:** el clínico (médico o enfermera de policlínico de faena o de mutualidad), que verá el
@@ -187,8 +195,8 @@ su color y sus razones, y que el servidor no registra escrituras.
   Fase 7 decide mostrarlo solo a inscritos.
 - **Lake Louise alto** (por ejemplo suma 7 a las 24 h): **no** cambia el color; es aclimatación y
   se mostrará aparte (D13).
-- **Faena de extrema altitud:** el aviso SEREMI se informa como nota, no como color (D18); ver
-  la regla de test de esfuerzo en FR-009.
+- **Faena de extrema altitud:** el aviso SEREMI se informa como nota, no como color (D18); sin test
+  de esfuerzo normal en el último año el semáforo es rojo (FR-009).
 - **Paciente archivado:** el reporte no lo incluye.
 
 ## Requirements *(mandatory)*
@@ -201,8 +209,9 @@ su color y sus razones, y que el servidor no registra escrituras.
   o rojo) y una lista de razones; el color es el más grave de las razones y, sin razones, verde.
 - **FR-002**: Cada razón MUST incluir: la regla (identificador estable y texto en inglés para el
   usuario), el color, el valor o valores usados con su unidad, la fecha de cada dato, la fuente
-  (evaluación de la app o dato de ejemplo) y, si es roja, si la contraindicación es **transitoria**
-  o **absoluta**.
+  (evaluación de la app o dato de ejemplo) y, si es roja, su clasificación: **transitoria**,
+  **absoluta** o **sin clasificar** ("requires specialist assessment", cuando los datos no
+  permiten decidir).
 - **FR-003**: Reglas **rojas** con valores numéricos (bordes exactos):
   hemoglobina > 18,5 g/dL en hombres o > 17,5 en mujeres (policitemia); hemoglobina < 12 g/dL en
   hombres o < 11 en mujeres (anemia); IMC > 35; Framingham ≥ 10 % sin test de esfuerzo normal
@@ -212,7 +221,7 @@ su color y sus razones, y que el servidor no registra escrituras.
 - **FR-004**: Regla **roja** por condición: una condición activa y confirmada de la lista de
   contraindicaciones produce una razón roja con su clasificación (ver FR-005).
 - **FR-005**: La lista de contraindicaciones por condición MUST ser cerrada, con su
-  clasificación, y quedar documentada. Propuesta inicial (a confirmar en clarify):
+  clasificación, y quedar documentada:
 
   | Condición | Clasificación |
   |---|---|
@@ -221,23 +230,28 @@ su color y sus razones, y que el servidor no registra escrituras.
   | Antecedente de edema pulmonar o cerebral de altura | Transitoria ("requires study") |
   | Policitemia / eritrocitosis diagnosticada | Transitoria |
   | Insuficiencia cardíaca | Absoluta |
-  | Arritmia cardíaca | Absoluta |
-  | Epilepsia | Absoluta |
+  | Arritmia cardíaca | Sin clasificar ("requires specialist assessment") |
+  | Epilepsia | Sin clasificar ("requires specialist assessment") |
 
 - **FR-006**: Reglas **amarillas**: PA > 139/89 sin hipertensión diagnosticada; IMC entre 30 y 35
-  (ambos incluidos) con Framingham entre 6 y 9 % (ambos incluidos) → "Exercise stress test
-  required"; examen ocupacional vencido o por vencer (FR-011); radiografía de tórax con más de 5
+  (ambos incluidos) con Framingham entre 6 y 9 % (ambos incluidos) y sin test de esfuerzo normal
+  dentro de 1 año → "Exercise stress test required"; examen ocupacional vencido o por vencer (FR-011); radiografía de tórax con más de 5
   años (FR-012); dato necesario faltante (FR-008); sexo no evaluable; condición de la lista
   registrada como no confirmada (provisional, diferencial o no confirmada); medicamento activo sin
-  código reconocible.
+  código reconocible; dato necesario con más de 12 meses de antigüedad ("Outdated <dato>
+  (<fecha>)", FR-008).
 - **FR-007**: El cuestionario de Lake Louise y la saturación de las evaluaciones de aclimatación
   MUST NOT influir en el color (D13).
 - **FR-008**: Datos necesarios: hemoglobina, presión arterial, peso y talla (o IMC), creatinina,
-  triglicéridos y Framingham. Cada uno que falte produce una razón amarilla "Missing <dato>"; una
-  regla que no se puede evaluar por falta de datos no se da por cumplida ni por descartada.
+  triglicéridos y Framingham (este último solo entre 35 y 74 años, el rango de la tabla chilena;
+  fuera de ese rango no se exige y las reglas que lo usan no se aplican). Cada uno que falte produce una razón amarilla "Missing <dato>"; una
+  regla que no se puede evaluar por falta de datos no se da por cumplida ni por descartada. Cada
+  dato necesario cuyo último valor tiene **más de 12 meses** a la fecha de hoy produce una razón
+  amarilla "Outdated <dato> (<fecha>)"; las demás reglas se evalúan igual con ese valor (una Hb
+  de 19 de hace 2 años sigue siendo roja, con su fecha a la vista).
 - **FR-009**: Si la exposición vigente es de **extrema altitud** (faena ≥ 5.500 m) y no hay un test
-  de esfuerzo registrado dentro de la vigencia de 1 año, MUST producir una razón amarilla
-  "Exercise stress test required for extreme altitude". El aviso "Verify SEREMI authorization
+  de esfuerzo **normal** registrado dentro de 1 año (ninguno, vencido o anormal), MUST producir una
+  razón **roja transitoria** "Exercise stress test required for extreme altitude". El aviso "Verify SEREMI authorization
   (MINSAL responsibility)" se entrega como nota informativa, sin cambiar el color.
 - **FR-010**: El resultado MUST incluir el mensaje "Evaluated on recorded conditions" y el
   disclaimer de apoyo a la decisión, y MUST NOT guardarse en el servidor.
@@ -292,7 +306,8 @@ su color y sus razones, y que el servidor no registra escrituras.
   ocupacionales (tipo y fecha) y exposición vigente (faena, altitud, extrema). Se arma en memoria.
 - **Resultado del semáforo**: color, razones, notas (como el aviso SEREMI), mensaje y disclaimer.
   No se guarda.
-- **Razón**: regla, color, valores, fechas, fuente y, si es roja, transitoria o absoluta.
+- **Razón**: regla, color, valores, fechas, fuente y, si es roja, transitoria, absoluta o sin
+  clasificar.
 - **Vigencia**: tipo y fecha del último examen, intervalo aplicado, fecha de vencimiento, estado
   y estado de la radiografía de tórax.
 
@@ -305,7 +320,7 @@ su color y sus razones, y que el servidor no registra escrituras.
 - **SC-002**: Los 7 casos de la sección 8 del brief producen el color esperado: verde (32 años,
   todo vigente y normal); rojo por policitemia (Hb 17,2 → 18,9); amarillo por PA 145/92 sin HTA;
   rojo por IMC 36; amarillo por examen vencido (52 años, 2 años y 2 meses); faena a 5.600 m sin
-  test de esfuerzo → amarillo con la nota SEREMI; Lake Louise 7 a las 24 h → el color no cambia.
+  test de esfuerzo → rojo (transitoria) con la nota SEREMI; Lake Louise 7 a las 24 h → el color no cambia.
 - **SC-003**: El mismo resumen y la misma fecha de hoy producen siempre el mismo resultado
   (color, razones y su orden).
 - **SC-004**: Cada razón roja o amarilla permite a un clínico identificar, sin abrir otros
@@ -318,9 +333,9 @@ su color y sus razones, y que el servidor no registra escrituras.
 
 - **Fuente de los cortes:** brief §3.2 (Guía Técnica MINSAL, sección 8.6) y §6.2. Los bordes son
   estrictos tal como están escritos ("> 18,5" no incluye 18,5; "≥ 10 %" sí incluye 10).
-- **Último valor sin límite de antigüedad:** las reglas usan el último valor registrado de cada
-  concepto, cualquiera sea su fecha; la razón muestra la fecha, y la antigüedad del examen la
-  controla la vigencia (FR-011). A confirmar en clarify.
+- **Antigüedad de los datos:** las reglas usan el último valor registrado de cada concepto,
+  cualquiera sea su fecha; un dato necesario de más de 12 meses se informa como desactualizado
+  (FR-008). Los 12 meses se cuentan hasta la fecha de hoy, incluido el día 365.
 - **"Tratamiento" de Framingham ≥ 10 %:** hipolipemiante activo; el test de esfuerzo cuenta si es
   normal y está dentro de 1 año. Un test de esfuerzo anormal no exime.
 - **Hipertensión diagnosticada:** condición activa de hipertensión (cualquier código de
