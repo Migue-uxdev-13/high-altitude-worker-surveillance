@@ -137,6 +137,9 @@ spec las traduce a componentes React + Mantine según `docs/design/components/` 
 
 ### Fase 7b · spec 009 (tendencias y aclimatación)
 
+> Implementada en la spec 009 (2026-12-02). Mandan los textos de la app; el ícono `octagon-x` se
+> dibuja como SVG propio (`OctagonX`), porque Tabler no lo trae.
+
 | Pantalla | Archivo | Estado que muestra |
 | --- | --- | --- |
 | Encabezado de ficha (componente, actualizado) | `ChartHeader.dc.html` | Cuatro pestañas *Overview · Surveillance · Acclimatization · Evaluations*; indicador de alerta con ícono `octagon-x` en *Acclimatization* |

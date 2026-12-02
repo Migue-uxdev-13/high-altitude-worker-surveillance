@@ -108,7 +108,9 @@ function yDomain(points: TrendPoint[], set: CutoffSet): [number, number] {
   const min = Math.min(...all);
   const max = Math.max(...all);
   const pad = Math.max((max - min) * 0.15, 1);
-  return [Math.floor(min - pad), Math.ceil(max + pad)];
+  // Round ends so the ticks are round numbers (10 mmHg, 5 or 1 unit)
+  const step = max - min > 40 ? 10 : max - min > 10 ? 5 : 1;
+  return [Math.floor((min - pad) / step) * step, Math.ceil((max + pad) / step) * step];
 }
 
 export default function TrendChart({
@@ -129,7 +131,7 @@ export default function TrendChart({
   return (
     <figure className="haws-trend-chart" aria-label={label}>
       <ResponsiveContainer width="100%" height={220}>
-        <LineChart data={data} margin={{ top: 12, right: 96, bottom: 4, left: 0 }}>
+        <LineChart data={data} margin={{ top: 12, right: 132, bottom: 4, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis
             dataKey="t"

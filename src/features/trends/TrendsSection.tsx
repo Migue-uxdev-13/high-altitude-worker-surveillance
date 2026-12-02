@@ -187,7 +187,9 @@ function TrendRow({
             </span>
             <span>
               {n}
-              <span className="haws-trend-cellname"> measurements</span>
+              <span className="haws-trend-cellname">
+                {n === 1 ? ' measurement' : ' measurements'}
+              </span>
             </span>
           </span>
         )}
