@@ -186,8 +186,8 @@ su color y sus razones, y que el servidor no registra escrituras.
   convierten si la unidad es reconocible; si no, el valor se ignora y figura como dato faltante.
 - **Valores fuera de rango fisiológico** (por ejemplo hemoglobina 0 o 60): se ignoran como dato
   no confiable y figuran como faltantes.
-- **Dos valores con la misma fecha:** se usa el registrado más recientemente; empate sin
-  diferencia, el de valor más grave.
+- **Dos valores con la misma fecha:** se usa el que el servidor entrega primero al ordenar por
+  fecha descendente (la búsqueda trae un solo resultado).
 - **PA con solo sistólica o solo diastólica:** se evalúa con la que exista (> 139 o > 89).
 - **Framingham registrado por el clínico** distinto del sugerido: manda el registrado (D27).
 - **Condición resuelta o inactiva:** no cuenta. **Condición anulada** (entered in error): no cuenta.
@@ -236,7 +236,7 @@ su color y sus razones, y que el servidor no registra escrituras.
 - **FR-006**: Reglas **amarillas**: PA > 139/89 sin hipertensión diagnosticada; IMC entre 30 y 35
   (ambos incluidos) con Framingham entre 6 y 9 % (ambos incluidos) y sin test de esfuerzo normal
   dentro de 1 año → "Exercise stress test required"; examen ocupacional vencido o por vencer (FR-011); radiografía de tórax con más de 5
-  años (FR-012); dato necesario faltante (FR-008); sexo no evaluable; condición de la lista
+  años o ninguna registrada (FR-012); dato necesario faltante (FR-008); sexo no evaluable; condición de la lista
   registrada como no confirmada (provisional, diferencial o no confirmada); medicamento activo sin
   código reconocible; dato necesario con más de 12 meses de antigüedad ("Outdated <dato>
   (<fecha>)", FR-008).
