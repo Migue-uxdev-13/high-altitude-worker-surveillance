@@ -85,7 +85,7 @@ pacientes (FR-001 a FR-004, FR-008, FR-009, FR-011, FR-017).
 - [X] T013 Verificar en el navegador quickstart.md pasos 6–11 (lista, tendencias de PA e IMC, examen *Expired*, faena extrema con nota SEREMI, README)
 - [X] T014 [P] Documentación: `docs/PLAN.md` (Fase 8 y aceptación), `docs/HANDOFF.md` (estado, comandos, siguiente paso), `docs/fhir-profiles.md` (identificador `seed-framingham`)
 - [X] T015 Comprobaciones con códigos de salida por separado: `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes`, `npm run build` + `node scripts/check-secrets.mjs dist`, `npm run e2e:patients`; registrar `specs/010-full-seed/checklists/verification.md` (SC-001 a SC-006)
-- [ ] T016 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
+- [X] T016 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
 
 ---
 
