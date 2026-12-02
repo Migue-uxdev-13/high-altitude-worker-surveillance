@@ -335,6 +335,14 @@ Cockcroft-Gault: guardarlo como Observation `category=laboratory`, `code` 35591-
 - `serviceProvider` = OA o centro; `location` = policlínico o faena; `period` = fecha.
 - Todas las Observations y DiagnosticReports de la visita llevan `encounter`.
 
+> **Actualización (spec 008, 2026-12-02):** implementado con la base canónica del proyecto y
+> códigos en inglés: `code` = `{BASE}/CodeSystem/altitude-surveillance#fitness-decision`,
+> `conclusionCode` = `{BASE}/CodeSystem/fitness-decision` (`fit`, `fit-with-restrictions`,
+> `temporarily-unfit`, `permanently-unfit`) más restricciones codificadas en
+> `{BASE}/CodeSystem/fitness-restriction`; `effectivePeriod.end` solo en las decisiones de aptitud
+> (vencimiento del examen ocupacional vigente); extensión con el color del semáforo al decidir. Es
+> una decisión por registro (no necesariamente por evaluación). Ver `docs/fhir-profiles.md`.
+
 **Resultado de aptitud = `DiagnosticReport`** (una por evaluación):
 - `status=final`
 - `code` = `{CS}/vigilancia-altitud#aptitud-altitud`

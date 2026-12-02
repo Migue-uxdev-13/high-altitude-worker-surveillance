@@ -84,7 +84,30 @@ export type CompanyRole = keyof typeof COMPANY_ROLES;
 export const ALTITUDE_SURVEILLANCE_CODES = {
   'exposure-type': 'Exposure type',
   'worksite-altitude': 'Worksite altitude',
+  fitness: 'Fitness for work',
+  'fitness-decision': 'Fitness for high-altitude work',
 } as const;
+
+/** Physician's fitness decision (spec 008, research R1; docs/fhir-profiles.md). */
+export const FITNESS_DECISION_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/fitness-decision`;
+export const FITNESS_RESTRICTION_SYSTEM = `${FHIR_CANONICAL_BASE}/CodeSystem/fitness-restriction`;
+export const LIGHT_AT_DECISION_EXT = `${FHIR_CANONICAL_BASE}/StructureDefinition/fitness-light-at-decision`;
+
+export const FITNESS_DECISIONS = {
+  fit: 'Fit',
+  'fit-with-restrictions': 'Fit with restrictions',
+  'temporarily-unfit': 'Temporarily unfit',
+  'permanently-unfit': 'Permanently unfit',
+} as const;
+export type FitnessDecisionCode = keyof typeof FITNESS_DECISIONS;
+
+export const FITNESS_RESTRICTIONS = {
+  'no-extreme-altitude': 'No work above 5,500 m',
+  'no-night-shifts': 'No night shifts',
+  'follow-up-3-months': 'Requires follow-up in 3 months',
+  other: 'Other',
+} as const;
+export type FitnessRestrictionCode = keyof typeof FITNESS_RESTRICTIONS;
 
 /** Chilean RUN/RUT identifier (CL Core example). */
 export const RUN_SYSTEM = 'http://regcivil.cl/Validacion/RUN';

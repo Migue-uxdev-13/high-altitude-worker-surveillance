@@ -14,6 +14,8 @@ export interface Measured {
   source: Source;
   /** Resource of origin, e.g. "Observation/123" (constitution IV). */
   ref: string;
+  /** Id of the app evaluation (Encounter) the value belongs to, for "Open evaluation" (spec 008). */
+  encounter?: string;
 }
 
 export interface BloodPressureFact {
@@ -53,6 +55,7 @@ export interface StudyFact {
   result: StudyResult;
   source: Source;
   ref: string;
+  encounter?: string;
 }
 
 export type OccupationalExamType = 'pre-employment' | 'periodic' | 'sporadic' | 'extreme-altitude';
@@ -129,6 +132,7 @@ export interface ReasonValue {
   date?: string;
   source?: Source;
   ref?: string;
+  encounter?: string;
 }
 
 export interface Reason {

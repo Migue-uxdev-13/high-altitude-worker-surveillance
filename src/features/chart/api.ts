@@ -65,10 +65,17 @@ async function fetchLatestVitals(patientId: string, signal: AbortSignal): Promis
   return Object.fromEntries(entries);
 }
 
+/** Raw newest value of each vital sign; the fitness light reads it without the summary (spec 008). */
+export function vitalsLatestQuery(patientId: string) {
+  return {
+    queryKey: chartKeys.vitalsLatest(patientId),
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchLatestVitals(patientId, signal),
+  };
+}
+
 export function useVitalsLatest(patientId: string) {
   return useQuery({
-    queryKey: chartKeys.vitalsLatest(patientId),
-    queryFn: ({ signal }) => fetchLatestVitals(patientId, signal),
+    ...vitalsLatestQuery(patientId),
     select: (latest) => summarizeVitals(latest),
   });
 }
@@ -125,9 +132,14 @@ export type MedicationsData = Capped<MedicationItem[]> & {
 
 /** Active conditions, split into diseases and findings (research R5, R6). */
 export function useConditions(patientId: string) {
-  return useQuery({
+  return useQuery(conditionsQuery(patientId));
+}
+
+/** Shared with the fitness light (spec 008): same key, same search. */
+export function conditionsQuery(patientId: string) {
+  return {
     queryKey: chartKeys.conditions(patientId),
-    queryFn: async ({ signal }): Promise<ConditionsData> => {
+    queryFn: async ({ signal }: { signal: AbortSignal }): Promise<ConditionsData> => {
       const { resources, total } = await searchByOffset<Condition>(
         fhirClient,
         'Condition',
@@ -141,14 +153,19 @@ export function useConditions(patientId: string) {
       );
       return { items: groupConditions(resources), shown: resources.length, total, resources };
     },
-  });
+  };
 }
 
 /** Active prescriptions and reported medications in one list; if either search fails, the section fails (FR-029). */
 export function useMedications(patientId: string) {
-  return useQuery({
+  return useQuery(medicationsQuery(patientId));
+}
+
+/** Shared with the fitness light (spec 008): keeps the raw requests and statements. */
+export function medicationsQuery(patientId: string) {
+  return {
     queryKey: chartKeys.medications(patientId),
-    queryFn: async ({ signal }): Promise<MedicationsData> => {
+    queryFn: async ({ signal }: { signal: AbortSignal }): Promise<MedicationsData> => {
       const opts = { sort: BY_ID, max: SECTION_MAX, signal, ...FAST };
       const filter = activeMedicationFilter(patientId);
       const [requests, statements] = await Promise.all([
@@ -163,7 +180,7 @@ export function useMedications(patientId: string) {
         statements: statements.resources,
       };
     },
-  });
+  };
 }
 
 // ---- writes (spec 005 US3): the server's response goes into the cache, no new search (R13) ----

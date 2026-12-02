@@ -45,6 +45,7 @@ function value(label: string, m: Measured): ReasonValue {
     date: day(m.date),
     source: m.source,
     ref: m.ref,
+    encounter: m.encounter,
   };
 }
 

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ecgParams,
   FITNESS_LATEST_KEYS,
   fitnessSearches,
   framinghamParams,
   latestStudyParams,
+  psqiParams,
 } from './fitnessSearch';
 
 describe('fitnessSearches (contracts/fhir-reads.md)', () => {
@@ -57,6 +59,23 @@ describe('fitnessSearches (contracts/fhir-reads.md)', () => {
       date: 'gt2026-12-01',
     });
   });
+});
+
+describe('exams table reads (spec 008)', () => {
+  it('ecgParams reads the newest ECG without annulled reports', () =>
+    expect(ecgParams('p1')).toEqual({
+      patient: 'p1',
+      code: 'http://loinc.org|11524-6',
+      'status:not': 'entered-in-error',
+      _sort: '-date',
+      _count: '1',
+    }));
+  it('psqiParams reads the newest PSQI global score', () =>
+    expect(psqiParams('p1')).toMatchObject({
+      patient: 'p1',
+      code: 'https://migue-uxdev-13.github.io/high-altitude-worker-surveillance/fhir/CodeSystem/altitude-scores|psqi-global',
+      _count: '1',
+    }));
 });
 
 describe('new reads', () => {

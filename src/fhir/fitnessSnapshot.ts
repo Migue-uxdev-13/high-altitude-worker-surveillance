@@ -51,6 +51,11 @@ type Res = { resourceType: string; id?: string; meta?: { tag?: { system?: string
 const sourceOf = (r: Res): Source =>
   r.meta?.tag?.some((t) => t.system === PROJECT_TAG_SYSTEM) ? 'app' : 'sample';
 const refOf = (r: Res) => `${r.resourceType}/${r.id ?? ''}`;
+/** Id of the Encounter a record belongs to (app evaluations set it, spec 005). */
+const encounterOf = (r: { encounter?: { reference?: string } }) => {
+  const ref = r.encounter?.reference;
+  return ref?.startsWith('Encounter/') ? ref.slice('Encounter/'.length) : undefined;
+};
 
 const COUNTED = new Set(['final', 'amended', 'corrected']);
 
@@ -103,7 +108,14 @@ export function measuredFrom(o: Observation | undefined, kind: MeasuredKind): Me
   if (factor === undefined) return undefined;
   const value = round(q.value * factor);
   if (value < spec.range[0] || value > spec.range[1]) return undefined;
-  return { value, unit: spec.unit, date, source: sourceOf(o), ref: refOf(o) };
+  return {
+    value,
+    unit: spec.unit,
+    date,
+    source: sourceOf(o),
+    ref: refOf(o),
+    encounter: encounterOf(o),
+  };
 }
 
 function bloodPressure(r: FitnessResources): FitnessSnapshot['bloodPressure'] {
@@ -205,7 +217,13 @@ export function studyFact(d: DiagnosticReport | undefined): StudyFact | undefine
     : codes.some((c) => c.code === NORMAL)
       ? 'normal'
       : 'unspecified';
-  return { date, result, source: sourceOf(d as Res), ref: refOf(d as Res) };
+  return {
+    date,
+    result,
+    source: sourceOf(d as Res),
+    ref: refOf(d as Res),
+    encounter: encounterOf(d),
+  };
 }
 
 const EXAM_TYPES: readonly OccupationalExamType[] = [
