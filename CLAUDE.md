@@ -48,6 +48,7 @@ npm run spike:entry    # escrituras de la 005: transacción, anulación, If-Matc
 npm run spike:enrollment # búsquedas y transacciones de la 006: focus, date=gt, cambio de faena (limpia)
 npm run spike:fitness  # lecturas del resumen del semáforo (007): tiempos y datos presentes, solo lectura
 npm run spike:decision # decisión de aptitud (008): crear, buscar por código local y anular (limpia)
+npm run spike:trends   # tendencias y aclimatación (009): cuentas, series y lecturas por control, solo lectura
 ```
 
 ## Reglas que no se negocian
