@@ -233,7 +233,7 @@ export const hypertensionRules: Rule = (s) => {
         color: 'red',
         classification: 'transitory',
         text: `Uncontrolled hypertension: ${bpText(s)} above ${SYSTOLIC_MAX}/${DIASTOLIC_MAX}`,
-        values: [conditionValue(htn), bpValue(s) as ReasonValue],
+        values: [bpValue(s) as ReasonValue, conditionValue(htn)],
       },
     ];
   return [];

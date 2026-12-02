@@ -93,18 +93,18 @@ reporte (US4).
 
 **Independent Test**: [quickstart.md](./quickstart.md) §4.
 
-- [ ] T017 [US4] Crear `scripts/fitness-report.mts` según [contracts/fitness-report.md](./contracts/fitness-report.md): lista de pacientes activos (`active:not=false`), por paciente las lecturas de `fitnessSearches` con el cliente de `scripts/spikes/lib.ts` (solo `GET`, `Cache-Control: no-cache`, búsquedas paginadas como en la ficha), `toSnapshot` + `evaluateFitness` con `localToday()`, hasta 4 pacientes a la vez, "not evaluated" con el motivo, resumen por color y tiempo, códigos de medicamentos fuera del catálogo (R2), opción `--patient <id>`; script `fitness:report` en `package.json` y `CLAUDE.md` (depende de T009, T013, T016)
-- [ ] T018 [US4] Ejecutar `npm run fitness:report` contra el servidor (revisando el código de salida): todos los pacientes activos evaluados en < 5 min (SC-005), recuento de recursos con la etiqueta del proyecto igual antes y después; revisar los resultados con criterio clínico y registrar hallazgos (depende de T017)
+- [X] T017 [US4] Crear `scripts/fitness-report.mts` según [contracts/fitness-report.md](./contracts/fitness-report.md): lista de pacientes activos (`active:not=false`), por paciente las lecturas de `fitnessSearches` con el cliente de `scripts/spikes/lib.ts` (solo `GET`, `Cache-Control: no-cache`, búsquedas paginadas como en la ficha), `toSnapshot` + `evaluateFitness` con `localToday()`, hasta 4 pacientes a la vez, "not evaluated" con el motivo, resumen por color y tiempo, códigos de medicamentos fuera del catálogo (R2), opción `--patient <id>`; script `fitness:report` en `package.json` y `CLAUDE.md` (depende de T009, T013, T016)
+- [X] T018 [US4] Ejecutar `npm run fitness:report` contra el servidor (revisando el código de salida): todos los pacientes activos evaluados en < 5 min (SC-005), recuento de recursos con la etiqueta del proyecto igual antes y después; revisar los resultados con criterio clínico y registrar hallazgos (depende de T017)
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T019 [P] Revisar los textos de todas las razones (SC-004): cada una dice qué dato, valor, unidad, fecha y fuente; inglés sin género; mensaje y disclaimer de la constitución
-- [ ] T020 [P] Documentación: `docs/PLAN.md` (casillas de aceptación de la Fase 6), `docs/fhir-modeling-decisions.md` si cambió algo del modelado, `docs/HANDOFF.md` (estado de la 007 y medición del spike en comportamientos del servidor)
-- [ ] T021 Comprobaciones con códigos de salida por separado: `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes`, `npm run build` + `node scripts/check-secrets.mjs dist`, `npm run e2e:patients`
-- [ ] T022 Crear `specs/007-fitness-engine/checklists/verification.md` con el resultado por criterio de éxito (SC-001 a SC-005) y por escenario del quickstart
-- [ ] T023 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
+- [X] T019 [P] Revisar los textos de todas las razones (SC-004): cada una dice qué dato, valor, unidad, fecha y fuente; inglés sin género; mensaje y disclaimer de la constitución
+- [X] T020 [P] Documentación: `docs/PLAN.md` (casillas de aceptación de la Fase 6), `docs/fhir-modeling-decisions.md` si cambió algo del modelado, `docs/HANDOFF.md` (estado de la 007 y medición del spike en comportamientos del servidor)
+- [X] T021 Comprobaciones con códigos de salida por separado: `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes`, `npm run build` + `node scripts/check-secrets.mjs dist`, `npm run e2e:patients`
+- [X] T022 Crear `specs/007-fitness-engine/checklists/verification.md` con el resultado por criterio de éxito (SC-001 a SC-005) y por escenario del quickstart
+- [X] T023 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
 
 ---
 

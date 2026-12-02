@@ -17,7 +17,7 @@ Medido: 12,8 s mediana, 17,6 s máximo por paciente; condiciones es la más lent
 
 ## Mapper
 
-`toSnapshot(resources, today): FitnessSnapshot` en `src/fhir/fitnessSnapshot.ts`. Entrada: el
+`toSnapshot(resources): FitnessSnapshot` en `src/fhir/fitnessSnapshot.ts`. Entrada: el
 Patient y los resultados de las búsquedas 1–18. La altitud y el nombre de la faena salen de la
 propia asignación (componente de altitud copiado, spec 006), sin leer la Location. Reglas del mapeo en research R2–R8 y en
 [data-model.md](../data-model.md). Excluye recursos anulados aunque el servidor los devuelva.

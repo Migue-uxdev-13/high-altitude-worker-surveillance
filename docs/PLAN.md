@@ -254,8 +254,8 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - Mensaje *"evaluated on recorded conditions"* y disclaimer de apoyo a la decisión.
 
 **Aceptación:**
-- [ ] Tests con tabla de casos que cubren cada regla y sus bordes (por ejemplo Hb 18,5 vs 18,6 en hombre).
-- [ ] Cada caso de la sección 8 del brief produce el color esperado.
+- [x] Tests con tabla de casos que cubren cada regla y sus bordes (por ejemplo Hb 18,5 vs 18,6 en hombre) (spec 007).
+- [x] Cada caso de la sección 8 del brief produce el color esperado (spec 007; la faena de 5.600 m sin test de esfuerzo es roja, aclaración 2).
 
 #### Fase 7. Vista de vigilancia
 - **Panel de semáforo** en la ficha (solo pacientes inscritos), con las razones expandibles y su fuente.

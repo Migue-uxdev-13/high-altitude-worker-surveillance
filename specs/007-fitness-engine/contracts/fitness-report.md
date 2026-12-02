@@ -5,7 +5,8 @@ npm run fitness:report            # todos los pacientes activos
 npm run fitness:report -- --patient <id>   # uno solo
 ```
 
-- Lee `FHIR_BASE_URL` y `FHIR_TOKEN` de `.env.local` (`tsx --env-file`); nunca los imprime.
+- Lee `FHIR_BASE_URL` y `FHIR_TOKEN` de `.env.local` (`tsx --env-file`, con `tsconfig.node.json`
+  para resolver `@/`); nunca los imprime.
 - Solo `GET`. Hasta 4 pacientes a la vez (research R10).
 - Código de salida 0 aunque haya pacientes "not evaluated"; 1 si no se pudo leer la lista de
   pacientes.
