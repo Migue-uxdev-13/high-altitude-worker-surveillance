@@ -218,20 +218,15 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 
 ## Observaciones pendientes
 
-- **Fase 7b** (spec 009, revisar antes de `/speckit-plan`):
-  - **Orden en mobile**: la vista de 375 px apila los controles del más nuevo al más antiguo
-    (48 h → 24 h → Arrival); la FR-010 pide llegada → 24 h → 48 h dentro de cada subida, como en la
-    tabla de escritorio.
-  - **Fuente de los datos**: el tooltip de PA dice "Imported record"; la Fase 7 usa *Sample data*
-    (y *Recorded in this app*). Hay que usar los mismos textos.
-  - **Mensajes de carga**: "FHIR searches can take up to 40 s" y "The FHIR server did not respond"
-    nombran el servidor; conviene un texto clínico ("This can take up to 40 s", "Could not load
-    this trend").
-  - **Datos de ejemplo**: la subida anterior es "Salar Blanco · 3,800 m" en un artboard y "Cerro Alto ·
-    4,200 m" en otro. El estado "Total 6 without alert" muestra *New acclimatization control* en una
-    subida que no es la más reciente; el botón va solo en la subida en curso.
-  - Rodrigo aparece con 34 mediciones de PA (ejemplo de "last 20"); en el seed tiene pocas, así que
-    la prueba de ese caso necesita un paciente de Synthea.
+- **Fase 7b** (spec 009, resueltas en la spec el 2026-12-02; mandan los textos de la app):
+  - **Orden en mobile**: llegada → 24 h → 48 h, como en escritorio (FR-010); el artboard de 375 px
+    queda como referencia de las tarjetas, no del orden.
+  - **Fuente de los datos**: *Recorded in this app* / *Sample data* (Fase 7), no "Imported record".
+  - **Mensajes de carga y error**: textos clínicos que no nombran el servidor ("This can take up to
+    40 s", "Could not load this trend").
+  - **Datos de ejemplo**: el nombre de la subida anterior es solo de ejemplo; *New acclimatization
+    control* va solo en la subida en curso.
+  - "Last 20 measurements" se prueba con un paciente de Synthea (el seed tiene pocas PA).
 
 - **Fase 7** (spec 008, por resolver antes de `/speckit-plan`):
   - **Recorded by**: el diseño lo incluye (obligatorio y prellenado), pero la FR-008 de la spec no.

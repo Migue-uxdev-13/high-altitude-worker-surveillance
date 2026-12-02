@@ -42,8 +42,9 @@ acerca o cruzó un límite.
 tiempo (§3.1); es el valor que la vista longitudinal agrega sobre el semáforo puntual, y es parte de
 la aceptación del PLAN.
 
-**Independent Test**: abrir *Surveillance* de Rodrigo Muñoz (seed) y ver los tres puntos 17,2 →
-18,0 → 18,9 g/dL con la línea de 18,5 g/dL, el último por encima.
+**Independent Test**: abrir *Surveillance* de Rodrigo Muñoz (seed), ver la fila *Hemoglobin* con
+"18.9 g/dL" y "Above 18.5", abrirla y ver los tres puntos 17,2 → 18,0 → 18,9 g/dL con la línea de
+18,5 g/dL, el último por encima.
 
 **Acceptance Scenarios**:
 
@@ -53,8 +54,9 @@ la aceptación del PLAN.
 2. **Given** una mujer, **When** abre la tendencia, **Then** las líneas son 17,5 y 11 g/dL.
 3. **Given** sexo no evaluable, **When** abre la tendencia, **Then** ve los puntos sin líneas de
    corte y la nota "Cut-offs depend on sex".
-4. **Given** un solo valor, **When** abre la tendencia, **Then** ve ese punto con su fecha y la nota
-   "One measurement: no trend yet"; **Given** ninguno, ve "No hemoglobin recorded".
+4. **Given** un solo valor, **When** abre la tendencia, **Then** ve ese punto con su fecha en los
+   mismos ejes de línea y la nota "One measurement: no trend yet"; **Given** ninguno, la fila dice
+   "No hemoglobin recorded" y no se puede abrir.
 5. **Given** un punto, **When** el clínico lo enfoca o pasa el cursor, **Then** ve valor, unidad,
    fecha y fuente (evaluación de la app o dato de ejemplo).
 
@@ -68,8 +70,9 @@ con la línea 139/89), IMC (con las líneas 30 y 35) y SpO₂.
 **Why this priority**: completan la vista longitudinal pedida por el PLAN; la hemoglobina es la más
 importante para la vigilancia.
 
-**Independent Test**: en un paciente de Synthea con muchas mediciones, las cuatro tendencias se
-muestran con sus líneas de referencia y sin bloquear la pestaña.
+**Independent Test**: en un paciente de Synthea con muchas mediciones, las cuatro filas de resumen
+se muestran sin pedir ninguna serie; al abrir cada una, su gráfico aparece con sus líneas de
+referencia y sin bloquear la pestaña.
 
 **Acceptance Scenarios**:
 
@@ -79,15 +82,17 @@ muestran con sus líneas de referencia y sin bloquear la pestaña.
    y 35.
 3. **Given** mediciones de SpO₂ (incluidas las de aclimatación), **When** abre la tendencia, **Then**
    ve la serie en %, sin líneas de corte de aptitud (la guía no fija una).
-4. **Given** que una tendencia tarda o falla, **When** abre la pestaña, **Then** esa tendencia tiene
-   su propio estado de carga o error con reintento; el resto de la pestaña no espera.
+4. **Given** que la serie de una fila abierta tarda o falla, **When** el clínico abre esa fila,
+   **Then** ese gráfico tiene su propio estado de carga o error con reintento; las demás filas y el
+   resto de la pestaña no esperan.
 
 ---
 
 ### User Story 3 - Pestaña Acclimatization (Priority: P1)
 
 El clínico abre la pestaña *Acclimatization* y ve los controles de aclimatación del trabajador
-(llegada, 24 h y 48 h) en una línea de tiempo, con SpO₂, PA y el Lake Louise por síntoma y total.
+(llegada, 24 h y 48 h) en una tabla compacta por subida, con SpO₂, PA y el Lake Louise por síntoma
+y total.
 Si un control tiene 3 puntos en un síntoma o suma más de 6, ve la alerta "Descend or treat", aparte
 del semáforo.
 
@@ -95,13 +100,14 @@ del semáforo.
 semáforo de aptitud (D13, constitución V).
 
 **Independent Test**: en Valentina Díaz (seed), el control de 24 h muestra Lake Louise 7 con la
-alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
+alerta "Descend or treat", mientras su semáforo en *Surveillance* no cambia.
 
 **Acceptance Scenarios**:
 
-1. **Given** controles de llegada, 24 h y 48 h, **When** abre *Acclimatization*, **Then** los ve en
-   orden en una línea de tiempo, cada uno con fecha y hora, SpO₂, PA, cada síntoma de Lake Louise
-   (0–3), el total y quién lo registró.
+1. **Given** controles de llegada, 24 h y 48 h, **When** abre *Acclimatization*, **Then** los ve como
+   columnas *Arrival* · *24 h* · *48 h* de una tabla compacta, cada una con fecha y hora, y filas
+   para SpO₂, PA, cada síntoma de Lake Louise (0–3), el total, el puntaje funcional y quién lo
+   registró.
 2. **Given** un control con 3 puntos en dolor de cabeza o con total 7, **When** abre la pestaña,
    **Then** ese control muestra la alerta "Descend or treat" con el motivo ("3 points in headache" /
    "Total 7 above 6").
@@ -109,21 +115,21 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
    alerta.
 4. **Given** controles de varias subidas a faena (por ejemplo, dos llegadas en meses distintos),
    **When** abre la pestaña, **Then** se agrupan por subida (cada llegada con sus 24 h y 48 h
-   siguientes) y la más reciente aparece primero.
+   siguientes), la más reciente aparece primero y abierta, y las anteriores colapsadas.
 5. **Given** que no hay controles, **When** abre la pestaña, **Then** ve "No acclimatization
    controls recorded." con *New acclimatization control*.
-9. **Given** que el último control de la subida más reciente tiene la alerta, **When** el clínico
-   abre cualquier pestaña de la ficha, **Then** la pestaña *Acclimatization* muestra un indicador
-   rojo ("Descend or treat" para lectores de pantalla); con la alerta solo en subidas anteriores,
-   no hay indicador.
-8. **Given** un paciente **no inscrito**, **When** abre *Acclimatization*, **Then** ve un estado
-   vacío que explica que la aclimatación aplica a inscritos, con *Enroll in surveillance* si es
-   elegible (como en *Surveillance*).
 6. **Given** el clínico elige *New acclimatization control*, **When** lo usa, **Then** se abre el
    asistente de evaluación con el tipo de aclimatación que corresponde ya elegido (llegada, o 24 h /
    48 h si la subida en curso ya tiene la anterior).
 7. **Given** un control con Lake Louise incompleto (faltan síntomas), **When** abre la pestaña,
    **Then** el total dice "Incomplete" y la alerta solo se evalúa con los síntomas registrados en 3.
+8. **Given** un paciente **no inscrito**, **When** abre *Acclimatization*, **Then** ve un estado
+   vacío que explica que la aclimatación aplica a inscritos, con *Enroll in surveillance* si es
+   elegible (como en *Surveillance*).
+9. **Given** que el último control de la subida más reciente tiene la alerta, **When** el clínico
+   abre cualquier pestaña de la ficha, **Then** la pestaña *Acclimatization* muestra un indicador
+   rojo ("Descend or treat" para lectores de pantalla); con la alerta solo en subidas anteriores,
+   no hay indicador.
 
 ---
 
@@ -148,16 +154,26 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
 
 **Tendencias (en *Surveillance*)**
 
-- **FR-001**: La pestaña *Surveillance* MUST incluir una sección *Trends* con cuatro gráficos:
-  hemoglobina, presión arterial, IMC y SpO₂, cada uno con su propio estado de carga, vacío y error
-  con reintento.
+- **FR-001**: La pestaña *Surveillance* MUST incluir una sección *Trends* que parte **colapsada**,
+  con una fila de resumen por tema: *Hemoglobin*, *Blood pressure*, *BMI* y *SpO₂*. Cada fila
+  muestra el último valor con su unidad, la fecha, la cantidad de mediciones y, si corresponde, la
+  marca de corte (por ejemplo, "Above 18.5"). Al abrir una fila, su gráfico de línea se despliega
+  bajo ella y **solo entonces** se pide esa serie al servidor; las filas cerradas no piden su serie.
+  Un tema sin mediciones se muestra como fila no abrible ("No hemoglobin recorded"). Cada gráfico
+  abierto tiene su propio estado de carga y de error con reintento. No hay gráfico de barras: con
+  una o dos mediciones se usan los mismos ejes de línea, y con un solo punto se agrega la nota
+  "One measurement: no trend yet".
 - **FR-002**: El gráfico de hemoglobina MUST mostrar las líneas de corte según el sexo (policitemia
   > 18,5 H / > 17,5 M; anemia < 12 H / < 11 M, spec 007) y marcar los puntos fuera de rango; con
   sexo no evaluable, sin líneas y con la nota correspondiente.
 - **FR-003**: El gráfico de PA MUST mostrar sistólica y diastólica con las líneas 139 y 89 mm Hg;
   el de IMC, las líneas 30 y 35; el de SpO₂, sin líneas de aptitud.
-- **FR-004**: Cada punto MUST mostrar valor, unidad, fecha y fuente al enfocarlo o pasar el cursor,
-  y cada gráfico MUST tener un resumen en texto y una tabla alternativa accesible.
+- **FR-004**: Los gráficos MUST usar poca tinta: líneas de corte punteadas con su etiqueta al final
+  de la línea, sin leyenda (con dos series, cada línea lleva su nombre al final) y sin animación.
+  Cada punto MUST mostrar valor, unidad, fecha y fuente en un tooltip al enfocarlo o pasar el
+  cursor. Cada gráfico MUST tener un resumen en texto visible (último valor, fecha, cantidad de
+  puntos y si cruzó un corte) y, tras "Show data table", una tabla con los mismos datos. Un punto
+  fuera de rango se marca con forma y texto, no solo con color.
 - **FR-005**: Las tendencias MUST excluir mediciones anuladas, convertir unidades reconocibles y
   mostrar como máximo las 20 mediciones más recientes de cada concepto, indicándolo.
 - **FR-006**: Las tendencias MUST NOT modificar el semáforo ni guardarse.
@@ -167,20 +183,29 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
 - **FR-007**: La ficha MUST tener la pestaña *Acclimatization* (`/patients/:id/acclimatization`)
   con los controles de aclimatación del paciente (evaluaciones de tipo llegada, 24 h y 48 h). Solo
   para inscritos; un no inscrito ve un estado vacío con *Enroll in surveillance* o su motivo.
-- **FR-008**: Cada control MUST mostrar fecha y hora, tipo, SpO₂, PA, cada síntoma de Lake Louise
-  (0–3), el total (o "Incomplete"), el puntaje funcional si existe y quién lo registró.
+- **FR-008**: Cada subida MUST mostrarse como una **tabla compacta** con una columna por control
+  (*Arrival* · *24 h* · *48 h*, cada una con su fecha y hora) y filas para SpO₂, PA, los cuatro
+  síntomas de Lake Louise (0–3), el total (o "Incomplete"), el puntaje funcional (si existe; no suma
+  al total) y *Recorded by*. Un control que falta (por ejemplo, sin llegada) se ve como columna con
+  la nota correspondiente ("No arrival control").
 - **FR-009**: Un control con algún síntoma en 3 o con total mayor que 6 MUST mostrar la alerta
   "Descend or treat" con el motivo; la regla es una función pura con tests en sus bordes (total 6
   vs 7; síntoma 2 vs 3).
 - **FR-010**: Los controles MUST agruparse por subida a faena: una llegada y los controles de 24 h y
   48 h posteriores hasta la siguiente llegada; las subidas en orden de la más reciente a la más
-  antigua y, dentro de cada una, llegada → 24 h → 48 h.
+  antigua y, dentro de cada una, llegada → 24 h → 48 h (también en mobile, donde cada control es
+  una tarjeta). Solo la subida más reciente va abierta; las
+  anteriores se muestran colapsadas (faena, altitud, fecha de inicio y cantidad de controles). Cada
+  subida muestra **como máximo una** alerta "Descend or treat", en la columna del control que la
+  dispara; si más de un control de la subida cumple la regla de FR-009, la alerta va en el más
+  reciente de ellos, y los demás conservan solo la marca de sus valores fuera de rango.
 - **FR-011**: *New acclimatization control* MUST abrir el asistente de evaluación (spec 005) con el
   tipo de aclimatación sugerido (siguiente control de la subida en curso o llegada).
 - **FR-012**: La aclimatación MUST NOT influir en el semáforo (D13); la pestaña *Surveillance* no
   muestra la alerta de descenso.
-- **FR-014**: La pestaña *Acclimatization* MUST mostrar un indicador rojo, con texto oculto "Descend
-  or treat", cuando el último control de la subida más reciente cumple la regla de FR-009
+- **FR-014**: La pestaña *Acclimatization* MUST mostrar un indicador rojo con ícono además del color
+  (DS4), con texto oculto "Descend or treat", cuando el último control de la subida más reciente
+  cumple la regla de FR-009
   (aclaración 3); la regla de "subida más reciente" es la de FR-010.
 - **FR-013**: El seed de la spec 008 MUST bastar para la aceptación: Rodrigo Muñoz (tendencia de Hb)
   y Valentina Díaz (Lake Louise 7 a las 24 h).
@@ -205,7 +230,8 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
   "Descend or treat", y su semáforo en *Surveillance* no cambia (aceptación del PLAN).
 - **SC-003**: La regla de descenso tiene tests en sus bordes (total 6 → sin alerta, 7 → alerta;
   síntoma 2 → sin alerta, 3 → alerta) y en la agrupación por subidas.
-- **SC-004**: Cada tendencia aparece en menos de 10 segundos en los pacientes del seed, y ninguna
+- **SC-004**: Con la sección *Trends* colapsada no se pide ninguna serie al servidor. Al abrir una
+  fila, su gráfico aparece en menos de 10 segundos en los pacientes del seed, y ninguna fila abierta
   bloquea el resto de la pestaña.
 - **SC-005**: Un lector de pantalla obtiene el último valor y si se cruzó un corte de cada tendencia
   sin interactuar con el gráfico.
@@ -223,5 +249,18 @@ alerta "Descend or treat", mientras su semáforo en *Surveillance* sigue verde.
   dependencia nueva, constitución VIII) va en el plan.
 - **Máximo de puntos:** 20 por concepto, para acotar las búsquedas en el servidor del challenge
   (≈ 1 s por resultado, D23).
-- **Diseño:** las pantallas nuevas (sección *Trends*, pestaña *Acclimatization*) pasan por Claude
-  Design antes del plan.
+- **Carga diferida de las series:** la sección *Trends* parte colapsada y cada serie (hasta 20
+  puntos) se pide solo al abrir su fila. La fila de resumen se arma con lo que la pestaña ya leyó
+  para el semáforo y la tabla de exámenes (spec 008); si el último valor o la cantidad de
+  mediciones de algún tema exige otra consulta, el plan la define y debe ser liviana (sin traer la
+  serie).
+- **Textos:** mandan los de la app sobre los de Claude Design. La fuente de un dato es *Recorded in
+  this app* o *Sample data* (spec 008); los mensajes de carga y error son clínicos y no nombran el
+  servidor FHIR (por ejemplo "Could not load this trend"). Solo la subida en curso ofrece *New
+  acclimatization control*.
+- **Un solo tipo de gráfico:** línea para los cuatro temas, también con una o dos mediciones; no se
+  usa gráfico de barras.
+- **Diseño:** las pantallas pasaron por Claude Design (canvas "HAWS · Hito A screens", sección
+  *Phase 7b*). Esta spec recoge lo acordado: *Trends* colapsada con filas de resumen y gráfico de
+  línea de poca tinta; *Acclimatization* como tabla compacta por subida, con solo la más reciente
+  abierta y como máximo una alerta por subida; indicador rojo de la pestaña con ícono (DS4).
