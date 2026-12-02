@@ -12,12 +12,12 @@ fecha local. Las de la ficha reutilizan sus funciones existentes.
 | 15–16 | `DiagnosticReport?patient={pid}&code={stress-test \| chest-xray}&status:not=entered-in-error&_sort=-date&_count=1` | `latestStudyParams` (nueva) | 0–1 |
 | 17 | `Encounter?subject=Patient/{pid}&type={evaluation-type}\|&status:not=entered-in-error&_sort=-date&_count=50` | `evaluationListFilter` | 0–50 |
 | 18 | `Observation?subject=Patient/{pid}&code=11341-5&date=gt{today}&_sort=-date&_count=2` | `currentAssignmentParams` | 0–2 |
-| 19 | `Location/{id}` de la asignación (si hay) | lectura por id | 1 |
 
 Medido: 12,8 s mediana, 17,6 s máximo por paciente; condiciones es la más lenta (R1).
 
 ## Mapper
 
 `toSnapshot(resources, today): FitnessSnapshot` en `src/fhir/fitnessSnapshot.ts`. Entrada: el
-Patient y los resultados de las búsquedas 1–19. Reglas del mapeo en research R2–R8 y en
+Patient y los resultados de las búsquedas 1–18. La altitud y el nombre de la faena salen de la
+propia asignación (componente de altitud copiado, spec 006), sin leer la Location. Reglas del mapeo en research R2–R8 y en
 [data-model.md](../data-model.md). Excluye recursos anulados aunque el servidor los devuelva.
