@@ -31,18 +31,72 @@ const employer = { resourceType: 'Organization' as const, id: 'org', name: 'Empl
 const ALT: Record<string, number> = {
   'pampa-norte': 3100,
   'cerro-alto': 4200,
+  'salar-blanco': 3800,
   'cumbre-andina': 5520,
+  'cima-blanca': 5600,
 };
+const EXTREME = new Set(['valentina', 'ignacio']);
+
+/** Values of one concept across a worker's evaluations, oldest first. */
+function series(key: string, field: 'systolic' | 'diastolic' | 'weight') {
+  const w = SEED_WORKERS.find((x) => x.key === key)!;
+  return [...w.evaluations]
+    .sort((a, b) => b.daysAgo - a.daysAgo)
+    .map((e) => e.values[field])
+    .filter(Boolean);
+}
 
 describe('SEED_WORKERS (research R8)', () => {
-  it('has the three workers of the designs with valid fictitious RUTs', () => {
+  it('has the seven workers of the brief §8 with valid, unique fictitious RUTs', () => {
     expect(SEED_WORKERS.map((w) => `${w.given} ${w.family}`)).toEqual([
       'Camila Fernanda Rojas Tapia',
       'Rodrigo Andrés Muñoz Pérez',
       'Valentina Isidora Díaz Fuentes',
+      'Matías Ignacio Soto Herrera',
+      'Fernanda Andrea Morales Vega',
+      'Jorge Luis Castillo Núñez',
+      'Ignacio Andrés Paredes Lagos',
     ]);
     for (const w of SEED_WORKERS) expect(isValidRut(w.rut), w.rut).toBe(true);
-    expect(new Set(SEED_WORKERS.flatMap((w) => w.evaluations.map((e) => e.uuid))).size).toBe(8);
+    expect(new Set(SEED_WORKERS.map((w) => w.rut)).size).toBe(7);
+  });
+
+  it('gives every evaluation a unique fixed identifier', () => {
+    const ids = SEED_WORKERS.flatMap((w) => w.evaluations.map((e) => e.uuid));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(18);
+  });
+
+  it('records a Framingham score for every worker (needed at any age, FR-015)', () => {
+    for (const w of SEED_WORKERS)
+      expect(
+        w.evaluations.some((e) => e.values.framingham),
+        w.key,
+      ).toBe(true);
+  });
+
+  it('Matías: blood pressure 134/84 → 138/88 → 145/92, only the last above 139/89', () => {
+    expect(series('matias', 'systolic')).toEqual(['134', '138', '145']);
+    expect(series('matias', 'diastolic')).toEqual(['84', '88', '92']);
+  });
+
+  it('Fernanda: BMI 33.5 → 34.8 → 36 at 165 cm, only the last above 35', () => {
+    const bmi = series('fernanda', 'weight').map(
+      (kg) => Math.round((Number(kg) / 1.65 ** 2) * 10) / 10,
+    );
+    expect(bmi).toEqual([33.5, 34.8, 36]);
+  });
+
+  it('Jorge: 52 years, last periodic exam 790 days ago (2 years and 2 months)', () => {
+    const w = SEED_WORKERS.find((x) => x.key === 'jorge')!;
+    expect(w.age).toBe(52);
+    expect(w.evaluations).toEqual([expect.objectContaining({ type: 'periodic', daysAgo: 790 })]);
+  });
+
+  it('Ignacio: Cima Blanca at 5,600 m without a stress test', () => {
+    const w = SEED_WORKERS.find((x) => x.key === 'ignacio')!;
+    expect(ALT[w.worksite]).toBe(5600);
+    expect(w.evaluations.some((e) => e.values.stressTest)).toBe(false);
   });
 
   it('patients are adults, tagged seed, with a conditional create by RUT', () => {
@@ -134,9 +188,12 @@ describe('SEED_WORKERS (research R8)', () => {
         assignments: [assignment],
       });
       const result = evaluateFitness(snapshot, BASE);
-      expect(result.reasons.map((r) => r.rule)).toEqual(w.expected === 'red' ? ['hb-high'] : []);
       expect(result.color).toBe(w.expected);
-      expect(result.notes.length > 0).toBe(w.key === 'valentina');
+      // Only the case's finding sets the color; data older than 12 months is also yellow (Jorge)
+      expect(result.reasons.map((r) => r.rule).filter((r) => r !== 'outdated-data')).toEqual(
+        w.expectedRule ? [w.expectedRule] : [],
+      );
+      expect(result.notes.length > 0).toBe(EXTREME.has(w.key));
     },
   );
 });

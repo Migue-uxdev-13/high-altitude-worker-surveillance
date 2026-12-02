@@ -9,7 +9,7 @@ import {
 import { projectTag } from './tags';
 
 /**
- * Fictitious companies and worksites loaded by `npm run seed:worksites` (spec 006 research R4).
+ * Fictitious companies and worksites loaded by `npm run seed` (spec 006 research R4, spec 010).
  * Idempotent: every entry is a conditional create by identifier. Names, RUTs and coordinates are
  * invented (constitution VI). The worksite above 5,500 m exercises the SEREMI notice (D18).
  */
@@ -72,6 +72,15 @@ export const SEED_WORKSITES: readonly SeedWorksite[] = [
     altitude: 5520,
     latitude: -21.7834,
     longitude: -68.1427,
+    principal: 'minera-del-salar',
+  },
+  {
+    // Extreme altitude case of the brief §8 (spec 010 FR-004)
+    key: 'cima-blanca',
+    name: 'Cima Blanca',
+    altitude: 5600,
+    latitude: -21.8521,
+    longitude: -68.0913,
     principal: 'minera-del-salar',
   },
 ];

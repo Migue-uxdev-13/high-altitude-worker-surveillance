@@ -132,6 +132,9 @@ no duplicar la evaluación (spec 005, research R3).
 - Empresas: `{BASE}/identifier/company-rut` con RUT ficticios (reemplaza el `http://www.sii.cl/rut`
   inventado de `fhir-modeling-decisions.md` §B).
 - Faenas: `{BASE}/identifier/worksite` con un código por faena (`cerro-alto`, …).
+- Framingham de ejemplo del seed (spec 010): `Observation.identifier` `{BASE}/identifier/seed-framingham`
+  con el id del paciente como `value` (uno por paciente); `method.text` "Sample value added by the
+  seed", sin encuentro, etiqueta `seed`.
 
 ## Decisión de aptitud (spec 008)
 

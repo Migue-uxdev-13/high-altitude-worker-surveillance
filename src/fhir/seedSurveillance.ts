@@ -14,8 +14,8 @@ import { RUN_SYSTEM } from './profiles';
 import { projectTag } from './tags';
 
 /**
- * Test workers of spec 008 (research R8, FR-016): three fictitious, enrolled patients that cover the
- * acceptance cases. Built with the app's own builders and tagged `seed`. Evaluations have fixed
+ * Test workers of specs 008 and 010: seven fictitious, enrolled patients that cover the cases of
+ * the brief §8 (spec 010 data-model §2). Built with the app's own builders and tagged `seed`. Evaluations have fixed
  * identifiers, so a second run creates nothing; dates are relative to the day of the first run.
  */
 
@@ -48,7 +48,9 @@ export interface SeedWorker {
   jobTitle: string;
   startDaysAgo: number;
   /** Fitness light the engine must give (checked in tests). */
-  expected: 'green' | 'red';
+  expected: 'green' | 'yellow' | 'red';
+  /** Main rule of that color (spec 010 data-model §1); undefined for green. */
+  expectedRule?: string;
   evaluations: SeedEvaluation[];
 }
 
@@ -57,6 +59,28 @@ const vitals = (o: Partial2): Partial2 => ({
   diastolic: '76',
   heartRate: '72',
   spo2: '95',
+  ...o,
+});
+
+/** Framingham typed by the clinician (needed at any age, spec 010 FR-015) and smoking status. */
+const framinghamOnly = (uuid: string, daysAgo: number, risk: string): SeedEvaluation => ({
+  uuid,
+  type: 'surveillance',
+  daysAgo,
+  values: { smoking: 'never', framingham: risk, framinghamOverridden: true },
+});
+
+/** Normal laboratory, smoking status and chest X-ray for the spec 010 workers. */
+const labs = (o: Partial2 = {}): Partial2 => ({
+  glucose: '90',
+  creatinine: '0.9',
+  hba1c: '5.3',
+  totalCholesterol: '185',
+  hdl: '50',
+  triglycerides: '130',
+  smoking: 'never',
+  framinghamOverridden: true,
+  chestXray: 'normal',
   ...o,
 });
 
@@ -91,6 +115,7 @@ export const SEED_WORKERS: readonly SeedWorker[] = [
           chestXray: 'normal',
         }),
       },
+      framinghamOnly('6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0017', 39, '1'),
     ],
   },
   {
@@ -107,6 +132,7 @@ export const SEED_WORKERS: readonly SeedWorker[] = [
     jobTitle: 'Haul truck driver',
     startDaysAgo: 900,
     expected: 'red',
+    expectedRule: 'hb-high',
     evaluations: [
       {
         uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0002',
@@ -202,6 +228,149 @@ export const SEED_WORKERS: readonly SeedWorker[] = [
         values: vitals({
           spo2: '90',
           lls: { headache: '1', gastrointestinal: '0', fatigue: '1', dizziness: '0' },
+        }),
+      },
+      framinghamOnly('6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0018', 59, '1'),
+    ],
+  },
+  {
+    key: 'matias',
+    given: 'Matías Ignacio',
+    family: 'Soto Herrera',
+    gender: 'male',
+    age: 45,
+    rut: '17.567.890-5',
+    worksite: 'salar-blanco',
+    employer: 'minera-del-salar',
+    shift: '7x7',
+    exposureType: 'chronic',
+    jobTitle: 'Maintenance technician',
+    startDaysAgo: 700,
+    expected: 'yellow',
+    expectedRule: 'bp-high-undiagnosed',
+    evaluations: [
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0009',
+        type: 'surveillance',
+        daysAgo: 400,
+        values: vitals({ systolic: '134', diastolic: '84' }),
+      },
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0010',
+        type: 'surveillance',
+        daysAgo: 200,
+        values: vitals({ systolic: '138', diastolic: '88' }),
+      },
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0011',
+        type: 'periodic',
+        daysAgo: 30,
+        values: vitals({
+          systolic: '145',
+          diastolic: '92',
+          weight: '78',
+          height: '176',
+          hemoglobin: '15.6',
+          ...labs({ framingham: '5' }),
+        }),
+      },
+    ],
+  },
+  {
+    key: 'fernanda',
+    given: 'Fernanda Andrea',
+    family: 'Morales Vega',
+    gender: 'female',
+    age: 38,
+    rut: '14.678.901-3',
+    worksite: 'pampa-norte',
+    employer: 'transportes-puna',
+    shift: '4x3',
+    exposureType: 'chronic',
+    jobTitle: 'Warehouse supervisor',
+    startDaysAgo: 600,
+    expected: 'red',
+    expectedRule: 'bmi-high',
+    evaluations: [
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0012',
+        type: 'surveillance',
+        daysAgo: 400,
+        values: vitals({ weight: '91.2', height: '165' }),
+      },
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0013',
+        type: 'surveillance',
+        daysAgo: 200,
+        values: vitals({ weight: '94.7', height: '165' }),
+      },
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0014',
+        type: 'periodic',
+        daysAgo: 30,
+        values: vitals({
+          weight: '98',
+          height: '165',
+          hemoglobin: '13.6',
+          ...labs({ creatinine: '0.7', framingham: '3' }),
+        }),
+      },
+    ],
+  },
+  {
+    key: 'jorge',
+    given: 'Jorge Luis',
+    family: 'Castillo Núñez',
+    gender: 'male',
+    age: 52,
+    rut: '9.876.543-3',
+    worksite: 'cerro-alto',
+    employer: 'minera-altiplano',
+    shift: '4x3',
+    exposureType: 'chronic',
+    jobTitle: 'Shift supervisor',
+    startDaysAgo: 1500,
+    expected: 'yellow',
+    expectedRule: 'exam-expired',
+    evaluations: [
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0015',
+        type: 'periodic',
+        daysAgo: 790,
+        values: vitals({
+          weight: '80',
+          height: '172',
+          hemoglobin: '16.0',
+          ...labs({ framingham: '5' }),
+        }),
+      },
+    ],
+  },
+  {
+    key: 'ignacio',
+    given: 'Ignacio Andrés',
+    family: 'Paredes Lagos',
+    gender: 'male',
+    age: 34,
+    rut: '19.012.345-6',
+    worksite: 'cima-blanca',
+    employer: 'minera-del-salar',
+    shift: '14x14',
+    exposureType: 'sporadic',
+    jobTitle: 'Drilling operator',
+    startDaysAgo: 15,
+    expected: 'red',
+    expectedRule: 'extreme-altitude-stress-test',
+    evaluations: [
+      {
+        uuid: '6d1f3c2a-8b1e-4c55-9a51-0c2f7e1a0016',
+        type: 'extreme-altitude',
+        daysAgo: 20,
+        values: vitals({
+          weight: '74',
+          height: '174',
+          hemoglobin: '15.4',
+          ...labs({ framingham: '1' }),
         }),
       },
     ],

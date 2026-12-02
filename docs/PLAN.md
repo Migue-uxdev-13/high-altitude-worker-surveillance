@@ -269,10 +269,18 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - [x] El caso de Lake Louise con suma 7 aparece en la vista de aclimatación, no en el semáforo (Valentina Díaz, spec 009).
 
 #### Fase 8. Datos de prueba (seed)
+
+> **Implementada en la spec 010:** `npm run seed` (`scripts/seed.mts`) en vez de `scripts/seed.ts`;
+> `--reset` limitado a los trabajadores del seed y protegido con `--yes` (decisión del responsable).
+
 - `scripts/seed.ts`: transaction Bundle idempotente (`If-None-Exist` por RUT e identificadores) con `meta.tag` del proyecto.
 - 6 a 10 trabajadores ficticios con RUT válidos que cubren los casos de la sección 8 del brief: verde, policitemia progresiva, PA 145/92, IMC 36, examen vencido, faena a 5.600 m y Lake Louise 7.
 - `scripts/seed.ts --reset` borra solo lo que lleva el tag del proyecto.
 - **Nota de orden:** el seed se escribe en paralelo a las fases 4 a 7 para tener datos con qué probarlas. Se lista al final porque es una herramienta, no una funcionalidad.
+
+**Aceptación:**
+- [x] Los 7 casos de la sección 8 del brief cargados con `npm run seed` y con el resultado esperado en `npm run fitness:report` (spec 010).
+- [x] Una segunda corrida no crea nada (spec 010).
 
 ---
 

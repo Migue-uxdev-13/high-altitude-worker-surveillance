@@ -235,7 +235,7 @@ flowchart TD
 > exposure* de *Overview*, con *Enroll in surveillance*, *Change worksite* y **End exposure** (cierra
 > la asignación vigente; el paciente vuelve a *Not enrolled*). La asignación es una Observation con la
 > faena en `focus`; vigente = periodo sin fin. Empresas y faenas vienen del seed (`npm run
-> seed:worksites`) y se consultan en `/worksites` (solo lectura).
+> seed`) y se consultan en `/worksites` (solo lectura).
 
 ### 5.7 🅱 Registrar una evaluación (asistente)
 

@@ -251,7 +251,7 @@ export function framinghamSuggestion(
   if (age !== undefined && (age < FRAMINGHAM_MIN_AGE || age > FRAMINGHAM_MAX_AGE)) {
     return {
       status: 'not-applicable',
-      reason: `The Chilean table applies to ages ${FRAMINGHAM_MIN_AGE}–${FRAMINGHAM_MAX_AGE} (patient is ${age}).`,
+      reason: `The Chilean table applies to ages ${FRAMINGHAM_MIN_AGE}–${FRAMINGHAM_MAX_AGE} (patient is ${age}). Type the value from your protocol: it is needed at any age.`,
     };
   }
   const issues = validateEvaluation(v);

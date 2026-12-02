@@ -81,10 +81,30 @@ never reach the browser bundle. `.env.local` is git-ignored.
 | `npm run format` | Prettier |
 | `npm test` / `npm run test:watch` | Unit tests (Vitest) |
 | `npm run validate-codes` | Validate the clinical code catalog against tx.fhir.org |
+| `npm run seed` | Load the demo data below (fictitious, tagged `seed`, idempotent) |
 | `npm run e2e:patients` | End-to-end patient flow against the real server (needs `npm run dev`; cleans up after itself) |
 | `npm run spike:latency` / `spike:chart` | Measure search latency |
 | `npm run spike:chart-survey` | Survey the clinical data on the server; `-- --fixtures N` saves test fixtures |
 | `npm run spike:delete` | Deletion experiments (cleans up by tag) |
+
+## Demo data
+
+`npm run seed` loads fictitious companies, worksites and seven enrolled workers, one per case of
+high-altitude surveillance. Open each one in **Patients** and go to **Surveillance** (fitness light,
+exams and trends) or **Acclimatization**.
+
+| Worker | Worksite | Case | What you should see |
+|---|---|---|---|
+| Camila Fernanda Rojas Tapia | Pampa Norte · 3,100 m | 32 years, every exam valid and normal | Green: no contraindications found |
+| Rodrigo Andrés Muñoz Pérez | Cerro Alto · 4,200 m | Hemoglobin 17.2 → 18.0 → 18.9 g/dL in three controls | Red (polycythemia); the hemoglobin trend crosses 18.5 |
+| Valentina Isidora Díaz Fuentes | Cumbre Andina · 5,520 m | Lake Louise score 7 at the 24 h control | Green with the SEREMI note; "Descend or treat" in **Acclimatization** |
+| Matías Ignacio Soto Herrera | Salar Blanco · 3,800 m | Blood pressure 134/84 → 138/88 → 145/92, no hypertension diagnosis | Yellow; the blood pressure trend crosses 139/89 |
+| Fernanda Andrea Morales Vega | Pampa Norte · 3,100 m | BMI 33.5 → 34.8 → 36 | Red; the BMI trend crosses 35 |
+| Jorge Luis Castillo Núñez | Cerro Alto · 4,200 m | 52 years, last occupational exam 2 years and 2 months ago | Yellow; the exam shows *Expired* |
+| Ignacio Andrés Paredes Lagos | Cima Blanca · 5,600 m | Extreme altitude without a normal stress test in the last year | Red with the SEREMI note |
+
+The seed also adds a sample Framingham score to active adults that have none, since the fitness
+light needs it at any age for high-altitude work.
 
 ## Architecture
 

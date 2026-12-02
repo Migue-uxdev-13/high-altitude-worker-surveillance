@@ -295,14 +295,18 @@ describe('missing and outdated data (FR-008)', () => {
     expect(evaluateFitness(healthy(extra), TODAY).reasons.map((r) => r.text)).toContain(text),
   );
 
+  // Framingham is needed at any age for altitude work (spec 010 FR-015)
   it.each([
-    ['1992-05-10', false], // 34
-    ['1991-05-10', true], // 35
-    ['1952-05-10', true], // 74
-    ['1951-05-10', false], // 75
-  ])('Framingham needed for a person born %s: %s', (birthDate, needed) =>
-    expect(rules(healthy({ birthDate })).includes('missing-data')).toBe(needed),
-  );
+    ['2007-05-10'], // 19
+    ['1992-05-10'], // 34
+    ['1991-05-10'], // 35
+    ['1952-05-10'], // 74
+    ['1951-05-10'], // 75
+  ])('Framingham missing for a person born %s → yellow "Missing Framingham score"', (birthDate) => {
+    const r = evaluateFitness(healthy({ birthDate, framingham: undefined }), TODAY);
+    expect(r.color).toBe('yellow');
+    expect(r.reasons.map((x) => x.text)).toContain('Missing Framingham score');
+  });
 
   it.each([
     ['2025-12-01', []], // exactly 12 months

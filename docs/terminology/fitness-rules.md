@@ -52,7 +52,7 @@ Arritmia y epilepsia quedan sin clasificar porque la app no registra la gravedad
 | `condition-unconfirmed` | Condición de la lista o diagnóstico no confirmado (`unconfirmed`, `provisional`, `differential`) |
 | `medication-unknown` | Medicamento activo sin ningún código |
 | `sex-not-evaluable` | Sexo otro o desconocido: no se aplican cortes de Hb ni el clearance |
-| `missing-data` | Falta fecha de nacimiento, Hb, PA, IMC, peso (si hay IMC), creatinina, triglicéridos o Framingham (solo 35–74 años, rango de la tabla chilena) |
+| `missing-data` | Falta fecha de nacimiento, Hb, PA, IMC, peso (si hay IMC), creatinina, triglicéridos o Framingham (a cualquier edad en trabajo en altura, spec 010; la tabla chilena solo lo sugiere entre 35 y 74 años y fuera de ese rango el clínico escribe el valor) |
 | `outdated-data` | Un dato necesario tiene más de 12 meses (aclaración 3); las demás reglas se evalúan igual |
 
 Un dato faltante nunca hace pasar una regla: el resultado es amarillo, nunca verde

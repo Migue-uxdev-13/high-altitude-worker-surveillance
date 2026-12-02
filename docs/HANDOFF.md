@@ -24,10 +24,11 @@
 | Home (PR #11, sin spec) | ✅ | Pantalla de inicio (DS38–DS41) con perfil de demostración fijo, *Recently opened* en `localStorage`, logo → Home, botón × en la búsqueda |
 | `005-clinical-data-entry` | ✅ 39/39 | Asistente de evaluación (6 pasos, una transacción), pestaña *Evaluations* y detalle, agregar condición y medicamento, anulación con auditoría. D25 (total Lake Louise), D26 (Framingham local) |
 | PR #15 (sin spec) | ✅ | Tabaquismo en *Scores*, Framingham chileno sugerido y sobrescribible (D27, `docs/terminology/framingham-chile.md`), revisión con tiles por grupo |
-| `006-occupational-enrollment` | ✅ | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed `npm run seed:worksites` cargado en el servidor |
+| `006-occupational-enrollment` | ✅ | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed de faenas cargado en el servidor (hoy `npm run seed`) |
 | `007-fitness-engine` | ✅ | Motor de reglas sin pantallas: semáforo con razones trazables (`evaluateFitness`), vigencia (`examValidity`), Cockcroft-Gault, mapper FHIR → resumen (`toSnapshot`) y `npm run fitness:report` de solo lectura. Reglas y fuentes en `docs/terminology/fitness-rules.md` |
-| `008-surveillance-tab` | ✅ | Pestaña *Surveillance*: semáforo con razones expandibles y nota SEREMI, decisión de aptitud (`DiagnosticReport` local, vigencia del examen, restricciones, anulación), exposición, tabla de 6 exámenes, punto de color en la pestaña y semáforo compacto en *Overview*; `npm run seed:surveillance` (Camila Rojas, Rodrigo Muñoz, Valentina Díaz) cargado en el servidor |
-| `009-trends-acclimatization` | 🔄 en PR | Sección *Trends* en *Surveillance* (cerrada; Hb con cortes por sexo, PA 139/89, IMC 30/35, SpO₂; Recharts en diferido) y pestaña *Acclimatization* (tabla por subida con ventana de 7 días, alerta "Descend or treat", ícono en la pestaña, *New acclimatization control* con tipo sugerido). `npm run spike:trends` |
+| `008-surveillance-tab` | ✅ | Pestaña *Surveillance*: semáforo con razones expandibles y nota SEREMI, decisión de aptitud (`DiagnosticReport` local, vigencia del examen, restricciones, anulación), exposición, tabla de 6 exámenes, punto de color en la pestaña y semáforo compacto en *Overview*; trabajadores de prueba Camila Rojas, Rodrigo Muñoz y Valentina Díaz (hoy en `npm run seed`) |
+| `009-trends-acclimatization` | ✅ | Sección *Trends* en *Surveillance* (cerrada; Hb con cortes por sexo, PA 139/89, IMC 30/35, SpO₂; Recharts en diferido) y pestaña *Acclimatization* (tabla por subida con ventana de 7 días, alerta "Descend or treat", ícono en la pestaña, *New acclimatization control* con tipo sugerido). `npm run spike:trends` |
+| `010-full-seed` | 🔄 en PR | `npm run seed` único (reemplaza `seed:worksites` y `seed:surveillance`): faenas + Cima Blanca 5.600 m, 7 trabajadores del brief §8 (Camila verde, Rodrigo rojo Hb, Valentina Lake Louise 7, Matías amarillo PA 145/92, Fernanda rojo IMC 36, Jorge amarillo examen vencido, Ignacio rojo faena extrema) y Framingham de ejemplo para los activos adultos. Framingham necesario a toda edad. `--reset` en seco; `--reset --yes` no se ha corrido (decisión del responsable) |
 
 ## 2. Siguiente paso
 
@@ -38,8 +39,9 @@
    El paciente de prueba "Spike Evaluacion Prueba" queda archivado a propósito (decisión del
    responsable).
    - revisar a mano la vista a 375 px de *Trends* y *Acclimatization* (spec 009).
-2. Después, la **Fase 8** (seed completo, 6–10 trabajadores con `--reset`). La Fase 7 quedó
-   completa con las specs 008 y 009.
+2. El Hito B quedó completo con las specs 006 a 010 (Fases 5 a 8). Siguiente: revisar la entrega
+   del Hito B (README, About, verificación en producción) y los pendientes de arriba.
+   `npm run seed -- --reset --yes` no se usa sin que el responsable lo pida.
 
 **Lo que ya sirve para el Hito B:**
 - `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).
