@@ -13,7 +13,16 @@ comando y agrega los casos que faltan de la sección 8 del brief.
 **Input**: User description: "Fase 8: seed de 6 a 10 trabajadores ficticios con RUT válidos que
 cubren los casos de la sección 8 del brief (verde, policitemia progresiva, PA 145/92, IMC 36,
 examen vencido, faena a 5.600 m y Lake Louise 7), idempotente y con la etiqueta del proyecto.
-Decisiones del responsable: un solo `npm run seed`; sin `--reset` por ahora (opción A)."
+Decisiones del responsable: un solo `npm run seed`, con `--reset` limitado a los trabajadores del
+seed (ver *Clarifications*)."
+
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: ¿Los trabajadores nuevos de PA e IMC deben tener varias mediciones en el tiempo o basta con una sola evaluación? → A: Tres evaluaciones cada uno, que suben hasta el valor del caso y cruzan el corte solo en la última (PA 134/84 → 138/88 → 145/92; IMC 33,5 → 34,8 → 36), para que las tendencias de la spec 009 se vean en la demo.
+- Q: ¿Qué pasa con `seed:worksites` y `seed:surveillance`? → A: Como pedía el PLAN originalmente: un solo comando de terminal, `npm run seed`; los otros dos se retiran. Es una herramienta solo para desarrolladores y no aparece en la app.
+- Q: ¿Se incluye `--reset` y qué borra? → A: Sí, como en el PLAN, limitado a los 7 trabajadores del seed y sus datos (las empresas, las faenas y lo creado desde la app no se tocan). Debe existir la posibilidad, pero no se usa: el responsable no quiere que se borren, así que no se ejecuta en la verificación y exige confirmación explícita.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,8 +77,8 @@ y comparan color y regla; y `npm run fitness:report` después del seed.
 | 1 | Verde: 32 años, exámenes vigentes y normales (Camila Rojas, ya existe) | Verde |
 | 2 | Policitemia: hombre con Hb 17,2 → 18,0 → 18,9 en tres controles (Rodrigo Muñoz, ya existe) | Rojo por hemoglobina |
 | 3 | Lake Louise 7 en el control de 24 h (Valentina Díaz, ya existe) | Alerta "Descend or treat" en *Acclimatization*; el semáforo no cambia |
-| 4 | PA 145/92 sin diagnóstico de HTA (nuevo) | Amarillo por presión arterial |
-| 5 | IMC 36 (nuevo) | Rojo por IMC |
+| 4 | PA 145/92 sin diagnóstico de HTA (nuevo; tres controles 134/84 → 138/88 → 145/92) | Amarillo por presión arterial; tendencia de PA que cruza 139/89 en el último control |
+| 5 | IMC 36 (nuevo; tres controles 33,5 → 34,8 → 36) | Rojo por IMC; tendencia de IMC que cruza 35 en el último control |
 | 6 | 52 años, último examen ocupacional hace 2 años y 2 meses (nuevo) | Amarillo por examen vencido |
 | 7 | Faena a 5.600 m sin test de esfuerzo normal en el último año (nuevo) | Rojo por altitud extrema, con la nota SEREMI |
 
@@ -79,6 +88,8 @@ y comparan color y regla; y `npm run fitness:report` después del seed.
    muestra el examen ocupacional como *Expired*.
 3. **Given** el trabajador 7, **When** se abre *Surveillance*, **Then** el semáforo es rojo y se ve
    la nota SEREMI de faena sobre 5.500 m.
+4. **Given** los trabajadores 4 y 5, **When** se abre la tendencia de PA o de IMC en *Trends*,
+   **Then** se ven tres puntos y solo el último cruza el corte (139/89 o 35).
 
 ---
 
@@ -100,13 +111,39 @@ lista de pacientes.
 
 ---
 
+### User Story 4 - Poder dejar la demo limpia (Priority: P3)
+
+Un desarrollador que encuentra la demo dañada (por ejemplo, una hemoglobina de Rodrigo anulada desde
+la app) puede borrar los trabajadores del seed y volver a cargarlos. Es una posibilidad para el
+futuro: el responsable no quiere que se use ahora.
+
+**Why this priority**: es una herramienta de mantenimiento; la demo no la necesita mientras nadie la
+dañe.
+
+**Independent Test**: `npm run seed -- --reset` sin confirmar muestra la lista de lo que borraría y
+no borra nada; los tests del plan de borrado comprueban que solo incluye recursos de los
+trabajadores del seed con la etiqueta `seed`.
+
+**Acceptance Scenarios**:
+
+1. **Given** el seed cargado, **When** se corre `npm run seed -- --reset` sin `--yes`, **Then**
+   muestra cuántos recursos de cada trabajador borraría y termina sin borrar nada.
+2. **Given** el seed cargado, **When** se corre `npm run seed -- --reset --yes`, **Then** borra los
+   7 trabajadores del seed y todos sus recursos con la etiqueta `seed` y los vuelve a crear, sin
+   tocar empresas, faenas ni recursos con la etiqueta `app`.
+3. **Given** un recurso de un trabajador del seed creado desde la app (etiqueta `app`, por ejemplo
+   una evaluación registrada a Camila), **When** se corre el reset, **Then** ese recurso no se
+   borra y el comando avisa que el paciente no pudo borrarse por tener datos de la app.
+
+---
+
 ### Edge Cases
 
 - **Faenas no cargadas:** el comando las crea antes que los trabajadores; si fallan, no intenta
   crear trabajadores y termina con error.
 - **Trabajador ya existente con datos cambiados** (por ejemplo, evaluaciones anuladas desde la app):
-  el seed no lo repara; solo crea lo que falta. Restaurar la demo queda fuera de alcance (sin
-  `--reset`, decisión del responsable).
+  `npm run seed` no lo repara; solo crea lo que falta. Para restaurarlo existe `--reset --yes`
+  (US4), que el responsable no quiere usar por ahora.
 - **Trabajador sin inscripción vigente** (por ejemplo, se terminó su exposición desde la app): el
   seed vuelve a inscribirlo, como en la spec 008.
 - **Fechas relativas:** las evaluaciones se fechan relativas al día de la primera corrida, así que
@@ -135,13 +172,24 @@ lista de pacientes.
   Lake Louise, la regla de descenso de la spec 009).
 - **FR-007**: Los datos de cada trabajador nuevo MUST ser normales salvo el hallazgo de su caso,
   para que el color se deba solo a ese hallazgo.
+- **FR-012**: Los trabajadores de PA e IMC MUST tener tres evaluaciones fechadas en el tiempo cuyos
+  valores suben hasta el del caso y cruzan el corte solo en la última (PA 134/84 → 138/88 →
+  145/92; IMC 33,5 → 34,8 → 36); los otros dos trabajadores nuevos tienen una sola evaluación.
 - **FR-008**: El comando MUST informar por elemento "created" / "already existed" o el error, y
   terminar con código distinto de 0 si algo falló; nunca imprime el token ni la URL base.
-- **FR-009**: Los comandos `seed:worksites` y `seed:surveillance` MUST dejar de ser necesarios: se
-  reemplazan por `npm run seed` y la documentación (`CLAUDE.md`, `docs/HANDOFF.md`) lo refleja.
+- **FR-009**: Los comandos `seed:worksites` y `seed:surveillance` MUST retirarse (aclaración 2):
+  `npm run seed` es el único comando, y la documentación (`CLAUDE.md`, `docs/HANDOFF.md`) lo
+  refleja.
 - **FR-010**: El README MUST tener una sección de datos de prueba con la tabla de los 7
   trabajadores (nombre, faena, caso, resultado esperado) y el comando para cargarlos.
-- **FR-011**: El seed MUST NOT borrar ni modificar recursos existentes (sin `--reset`).
+- **FR-011**: `npm run seed` sin `--reset` MUST NOT borrar ni modificar recursos existentes.
+- **FR-013**: `npm run seed -- --reset` MUST limitarse a los 7 trabajadores del seed (por RUT) y a
+  sus recursos con la etiqueta `seed`; nunca borra empresas, faenas ni recursos con la etiqueta
+  `app`. Sin `--yes` solo muestra lo que borraría; con `--yes` borra (registrando el borrado como
+  la app, spec 002) y vuelve a cargar el seed.
+- **FR-014**: El reset MUST NOT ejecutarse contra el servidor durante la implementación ni la
+  verificación (decisión del responsable); se verifica con tests del plan de borrado y con la
+  corrida sin `--yes`.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -162,11 +210,13 @@ lista de pacientes.
 - **SC-003**: Los tests del seed comprueban el resultado esperado de los 7 trabajadores.
 - **SC-004**: `npm run fitness:report` después del seed muestra los colores esperados de los 7.
 - **SC-005**: Un evaluador encuentra en el README qué trabajador abrir para cada caso.
+- **SC-006**: `npm run seed -- --reset` sin `--yes` no borra nada (el conteo de recursos con la
+  etiqueta `seed` no cambia) y lista lo que borraría.
 
 ## Assumptions
 
-- **Sin `--reset`:** decisión del responsable (2026-12-02, opción A). Si la demo se daña, se
-  arregla desde la app; un reset de los trabajadores del seed puede agregarse más adelante.
+- **`--reset`:** existe como posibilidad (aclaración 3) pero no se usa; protegido con `--yes` y
+  limitado a los trabajadores del seed.
 - **Autorización SEREMI:** no se modela (roadmap: `DocumentReference`). El caso "faena a 5.600 m
   sin autorización registrada" se representa como trabajador en faena extrema sin test de esfuerzo
   normal en el último año, que el motor marca rojo (aclaración 2 de la spec 007), con la nota SEREMI

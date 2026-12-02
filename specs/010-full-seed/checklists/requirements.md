@@ -33,4 +33,5 @@
 
 - La herramienta es un comando (`npm run seed`); nombrarlo es parte del alcance pedido por el
   responsable, no un detalle de implementación.
-- Sin `--reset` por decisión del responsable (opción A).
+- `--reset` limitado a los trabajadores del seed, con `--yes`, y sin ejecutarse contra el servidor
+  (aclaración 3).
