@@ -148,3 +148,7 @@ a.haws-btn[aria-disabled="true"], .haws-btn[aria-disabled="true"] { opacity: .5;
 .p4-dl div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .p4-dl dt { font-size: 12px; line-height: 16px; color: var(--text-muted); }
 .p4-dl dd { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; }
+
+/* Fitness light without a result (computing, failed): no clinical color */
+.haws-fl.p4-fl-neutral { border-color: var(--border); background: var(--surface); color: var(--text); }
+.haws-fl.p4-fl-neutral .haws-fl-sub { color: var(--text-muted); }

@@ -5,6 +5,8 @@
 > (registro de datos clínicos) se agregaron el 2026-12-01 y usan además `haws-p4.css`. Las de la
 > **Fase 5 · spec 006** (exposición ocupacional e inscripción) se agregaron el 2026-12-01, junto con
 > la puesta al día de *Review* y *Scores* de la Fase 4 a lo implementado.
+> Las de la **Fase 7 · spec 008** (pestaña *Surveillance*: semáforo, decisión médica y exámenes) se
+> agregaron el 2026-12-02.
 > **Previews en vivo:** canvas "HAWS · Hito A screens"
 > <https://claude.ai/code/artifact/5289ce78-1a78-467e-97f1-45307209c7d1>.
 > **Fuentes:** `source/` guarda una copia exacta de cada artboard (`*.dc.html`), el índice del
@@ -109,6 +111,28 @@ spec las traduce a componentes React + Mantine según `docs/design/components/` 
 | Detalle de faena | `WorksiteDetail.dc.html` | Datos, coordenadas en texto y 3 inscritos con enlace a la ficha |
 | Detalle de faena · sin inscritos | `WorksiteDetailEmpty.dc.html` | "No patients enrolled at this worksite." |
 
+### Fase 7 · spec 008 (pestaña Surveillance)
+
+| Pantalla | Archivo | Estado que muestra |
+| --- | --- | --- |
+| Encabezado de ficha (componente, actualizado) | `ChartHeader.dc.html` | Tres pestañas *Overview · Surveillance · Evaluations*, punto de color del semáforo en *Surveillance*, pacientes Rodrigo, Camila y Valentina, faena Pampa Norte |
+| Toast (componente, actualizado) | `Toast.dc.html` | Agrega "Fitness decision recorded" |
+| Semáforo (componente) | `FitnessPanel.dc.html` | Rojo, amarillo extremo, verde, sin datos, calculando, error; variante compacta |
+| Decisión médica (componente) | `DecisionCard.dc.html` | Con restricciones e historial, vencida, sin vigencia, archivado, sin decisión; menú abierto |
+| Tabla de exámenes (componente) | `ExamsTable.dc.html` | Rodrigo, extremo, verde, vencidos, por vencer, sin datos |
+| Surveillance · rojo | `SurveillanceRed.dc.html` | Rodrigo en Cerro Alto 4,200 m: polycythemia, decisión *Fit with restrictions* anterior a la última evaluación |
+| Surveillance · amarillo extremo | `SurveillanceExtreme.dc.html` | Valentina en Cumbre Andina 5,520 m: 3 razones, alerta SEREMI, decisión vencida que difiere del semáforo, test de esfuerzo *Required* |
+| Surveillance · verde | `SurveillanceGreen.dc.html` | Camila en Pampa Norte 3,100 m: "No contraindications found", decisión *Fit* vigente |
+| Surveillance · no inscrito | `SurveillanceNotEnrolled.dc.html` | Estado vacío con *Enroll in surveillance* |
+| Overview · semáforo compacto | `ChartEnrolledWithLight.dc.html` | "Contraindication found · 1 reason" con *View surveillance* bajo el encabezado |
+| Semáforo · estados | `SurveillanceLightStates.dc.html` | Calculando y error sin color, inscrito sin datos, compactos |
+| Decisión · estados | `DecisionCardStates.dc.html` | Las 5 variantes de la tarjeta y la tabla con *Expired* y *Due soon* |
+| Registrar decisión (diálogo) | `RecordDecisionDialog.dc.html` | Semáforo de referencia, decisión, restricciones, fecha, *Recorded by*, notas |
+| Registrar · sin restricción | `RecordDecisionDialogErrors.dc.html` | "Select at least one restriction." |
+| Registrar · Other sin texto | `RecordDecisionDialogErrorsOther.dc.html` | Campo "Describe the restriction" con "Describe the reason." |
+| Registrar · sin examen vigente | `RecordDecisionDialogNoExam.dc.html` | Alerta "No valid occupational exam": se guarda sin vencimiento |
+| Registrar · difiere del semáforo | `RecordDecisionDialogDiffers.dc.html` | *Fit* con semáforo rojo: alerta que no bloquea y "Valid until 1 Dec 2028 (occupational exam)" |
+
 ## Decisiones nuevas que aparecen en las pantallas
 
 Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
@@ -160,8 +184,34 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 | DS63 | Lista de pacientes | Columna *Surveillance* con badge `neutral` `mountain` "<faena> · <altitud> m", más el badge *Extreme altitude* si corresponde, o "Not enrolled"; skeleton por celda. Si la consulta falla: una alerta `unfit` sobre la tabla con *Retry* y "Unavailable" en cada celda |
 | DS64 | Worksites | Tabla de solo lectura (worksite, altitude, principal company, enrolled) con la nota "Enrolled counts load separately." La faena extrema lleva el badge y "Verify SEREMI authorization". El detalle tiene breadcrumb `Worksites / <faena>`, datos en lista (con coordenadas en texto, sin mapa) y la tabla de inscritos con enlace a la ficha |
 | DS65 | Más de una asignación abierta | Alerta `review` "Open period" sobre el historial y badge "Open period" en cada asignación sin fin; la más reciente se muestra como vigente |
+| DS66 | Pestañas de la ficha | *Overview · Surveillance · Evaluations*. La pestaña *Surveillance* lleva un punto con el color del semáforo y su etiqueta oculta para lectores de pantalla. Dentro de *Surveillance*, la acción principal es *Record fitness decision* y *New evaluation* pasa a `default` |
+| DS67 | Disposición de *Surveillance* | Dos columnas arriba: semáforo a la izquierda (con la alerta SEREMI debajo si la faena es extrema) y decisión a la derecha. Debajo, *Current exposure* compacta (worksite, altitude, employer, shift, exposure type; *Change worksite* `subtle`) y la tabla *Exams* |
+| DS68 | Semáforo completo | Ícono de 24 px + etiqueta + "Computed <fecha, hora> from the latest data · not stored · <n> reasons" + "Evaluated on recorded conditions". Cada razón es un `details` con ícono por nivel (la primera abierta) y una lista *Value / Date / Source / Classification*; *Open evaluation* cuando el dato viene de una evaluación. En verde: "All rules were checked against the latest data. Lake Louise scores are not part of the fitness light." Pie fijo con el disclaimer |
+| DS69 | Semáforo sin resultado | Clase `p4-fl-neutral` (borde y superficie neutros, sin color clínico). Calculando: spinner + "Computing fitness light…" + "The rest of the tab is already available." Error: ícono `info-circle` + "Could not compute the fitness light" + "No color is shown." + *Retry* |
+| DS70 | Semáforo compacto | Ícono + etiqueta + "· <n> reasons" + *View surveillance*, con el disclaimer debajo. Va bajo el encabezado en *Overview* (solo inscritos) y, sin enlace, como referencia en el diálogo de decisión |
+| DS71 | Tarjeta de decisión | Sobria (DS9): overline "Physician decision" con menú *Mark as entered in error*; marcador cuadrado (`fit` para *Fit*, `review` para *Fit with restrictions*, `unfit` para las no aptitudes) + etiqueta; vigencia a la derecha ("Valid until …" atenuado, "Expired on …" en `error-text`, "No expiry date"); "Decided on …"; restricciones como badges `neutral`; notas; notas del sistema con ícono `info`; "Recorded by …"; *Previous decisions (n)* colapsable con decisión · fecha · quién. Sin decisión: "No fitness decision recorded." y el botón. Archivado: sin menú ni botón |
+| DS72 | Tabla *Exams* | Columnas *Exam · Date · Result / value · Valid until · Status*; subtítulo por fila (tipo de examen, "Older than 5 years", "Required above 5,500 m"). Estado como badge: *Valid* `fit`, *Due soon* `review`, *Expired* `unfit`, *Required* `review` (test de esfuerzo en faena extrema); el resto "—" con `aria-label` "Not applicable". Nota en el encabezado: "Status applies to the occupational exam and the chest X-ray" |
+| DS73 | Diálogo *Record fitness decision* | Subtítulo paciente · faena · altitud; semáforo compacto de referencia; *Decision* en radios en columna; casillas de restricción al elegir *Fit with restrictions*; *Date* solo fecha ("Defaults to today."); *Recorded by* obligatorio, prellenado con el último profesional del navegador; *Notes* opcional con contador de 500. Alertas `review` que no bloquean: "No valid occupational exam" y "This decision differs from the fitness light". Línea "Valid until <fecha> (occupational exam)" |
+| DS74 | *Surveillance* sin inscripción | Tarjeta vacía centrada con ícono `mountain`, "Surveillance applies to enrolled patients.", "Enroll the patient to see the fitness light, the physician decision and the exams." y *Enroll in surveillance* `filled` |
 
 ## Observaciones pendientes
+
+- **Fase 7** (spec 008, por resolver antes de `/speckit-plan`):
+  - **Recorded by**: el diseño lo incluye (obligatorio y prellenado), pero la FR-008 de la spec no.
+    Hay que agregarlo a la spec o sacarlo del diseño. `FitnessDecision.md` también debe ponerse al
+    día: restricciones como etiquetas e historial dentro de *Surveillance*.
+  - **Other**: el diseño agrega un campo propio "Describe the restriction"; la spec dice que
+    *Other* exige las notas. Hay que elegir uno de los dos.
+  - **Punto de color en la pestaña**: solo es color a la vista (la etiqueta está oculta), lo que
+    choca con DS4. Conviene usar el ícono del nivel o quitar el punto.
+  - **Vigencia en el diálogo**: con *Fit with restrictions* el diálogo principal no muestra la línea
+    "Valid until"; la spec la pide para *Fit* y *Fit with restrictions*.
+  - **Datos de ejemplo**: la decisión de Rodrigo (20 Nov 2026) vence el 20 Nov 2028, pero la vigencia
+    es la del examen ocupacional (1 Dec 2028). La razón "Occupational exam expired" de Valentina
+    trae *Open evaluation* con fuente *Sample data*; el enlace va solo con datos de la app.
+  - **Textos de datos faltantes**: el diseño dice "Missing occupational exam" y "Missing chest
+    X-ray"; mandan los del motor ("No occupational exam recorded", "No chest X-ray recorded").
+  - El botón *Enroll in surveillance* del encabezado perdió el ícono `mountain` de la Fase 5.
 
 - **Fase 5** (implementada en la spec 006, 2026-12-01):
   - Tabaquismo: manda lo implementado (*Current* / *Former* / *Never smoked*).

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient chart · Overview with compact fitness light</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<nav aria-label="Breadcrumb" style="font-size: 13px; line-height: 18px; color: var(--text-muted);"><a href="Main.dc.html">Patients</a> / Rodrigo Andrés Muñoz Pérez</nav>
+<dc-import name="ChartHeader" tab="overview" tabs="3" exposure="cerro" light="unfit" hint-size="100%,170px"></dc-import>
+<dc-import name="FitnessPanel" case="rodrigo" compact="true" hint-size="100%,70px"></dc-import>
+<section class="haws-card" aria-labelledby="c-exp">
+<div class="haws-card-head"><h2 class="haws-card-title" id="c-exp">Occupational exposure</h2><div style="display: flex; gap: 4px;"><a href="ChangeWorksiteDialog.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm">Change worksite</a><a href="EndExposureDialog.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm">End exposure</a></div></div>
+<div class="haws-card-body" style="display: flex; flex-direction: column; gap: 16px;">
+
+<div style="display: flex; flex-direction: column; gap: 8px;"><h3 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 600;">Current assignment</h3><dl class="p4-dl"><div><dt>Employer</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Servicios Andinos · Contractor</dd></div><div><dt>Worksite</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Cerro Alto</dd></div><div><dt>Altitude</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"><span class="haws-num">4,200 m</span></dd></div><div><dt>Principal company</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Minera Altiplano</dd></div><div><dt>Shift</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">7x7</dd></div><div><dt>Exposure type</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Chronic intermittent</dd></div><div><dt>Job title</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">Haul truck operator</dd></div><div><dt>Since</dt><dd style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"><span class="haws-num">1 Dec 2026</span></dd></div></dl></div>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<h3 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 600;">Assignment history</h3>
+
+<div class="haws-table-wrap"><table class="haws-table"><caption style="position: absolute; left: -9999px;">Assignment history, newest first</caption>
+<thead><tr><th scope="col">Worksite</th><th scope="col" data-numeric="">Altitude</th><th scope="col">Period</th><th scope="col">Status</th></tr></thead>
+<tbody><tr><td style="font-weight: 500;">Cerro Alto</td><td data-numeric="">4,200 m</td><td class="haws-num">1 Dec 2026 – present</td><td><x-import component-from-global-scope="HAWS.Badge" tone="primary" icon="{{ no }}">Current</x-import></td></tr>
+<tr><td style="font-weight: 500;">Pampa Norte</td><td data-numeric="">3,100 m</td><td class="haws-num">4 Mar 2024 – 30 Jun 2025</td><td><span class="haws-muted">Ended</span></td></tr></tbody></table></div>
+</div>
+</div>
+</section>
+<section class="haws-card" aria-labelledby="c-vitals">
+<div class="haws-card-head"><h2 class="haws-card-title" id="c-vitals">Vital signs</h2><a href="VitalSignHistory.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path><path d="M12 7.5V12l3 2"></path></svg>View history</a></div>
+<div class="haws-card-body">
+<div class="haws-vgrid" style="grid-template-columns: repeat(4, minmax(0, 1fr));"><x-import component-from-global-scope="HAWS.VitalTile" label="SpO₂" value="93" unit="%" date="1 Dec 2026, 09:40" code="2708-6"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Blood pressure" value="128/82" unit="mmHg" date="1 Dec 2026, 09:40" code="85354-9"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Heart rate" value="72" unit="/min" date="1 Dec 2026, 09:40" code="8867-4"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Respiratory rate" code="9279-1"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Temperature" value="36.6" unit="°C" date="14 Oct 2026, 08:15" code="8310-5"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Weight" value="80" unit="kg" date="1 Dec 2026, 09:40" code="29463-7"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="Height" value="175" unit="cm" date="1 Dec 2026, 09:40" code="8302-2"></x-import>
+<x-import component-from-global-scope="HAWS.VitalTile" label="BMI" value="26.1" unit="kg/m²" date="1 Dec 2026 · calculated" code="39156-5"></x-import></div>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;"><section class="haws-card" aria-labelledby="c-cond">
+<div class="haws-card-head"><h2 class="haws-card-title" id="c-cond">Active conditions</h2><a href="AddConditionDialog.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add condition</a></div>
+<div class="haws-card-body">
+<ul class="p4-rows">
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Essential hypertension (disorder)</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Active · confirmed</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 2 Mar 2019</span><div style="position: relative; display: flex; justify-content: flex-end;"><button class="p4-kebab" type="button" aria-label="More actions for Essential hypertension" aria-haspopup="menu" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"></path><path d="M12 12h.01"></path><path d="M19 12h.01"></path></svg></button><div class="p4-menu" role="menu" aria-label="Record actions" style="top: 36px; right: 0px;">
+<a href="MarkEnteredInErrorDialog.dc.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path><path d="M5.7 5.7l12.6 12.6"></path></svg>Mark as entered in error</a>
+</div></div></li>
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Chronic sinusitis (disorder)</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Recurrence</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 11 Aug 2015</span><div style="position: relative; display: flex; justify-content: flex-end;"><button class="p4-kebab" type="button" aria-label="More actions for Chronic sinusitis" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"></path><path d="M12 12h.01"></path><path d="M19 12h.01"></path></svg></button></div></li>
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Sleep apnea</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Active · provisional · added in this app</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 1 Dec 2026</span><div style="position: relative; display: flex; justify-content: flex-end;"><button class="p4-kebab" type="button" aria-label="More actions for Sleep apnea" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"></path><path d="M12 12h.01"></path><path d="M19 12h.01"></path></svg></button></div></li>
+</ul>
+<details style="margin-top: 12px;"><summary style="cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--link);">Findings (2) · not diseases</summary>
+<ul class="p4-rows" style="margin-top: 4px;">
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Body mass index 25+ - overweight</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 14 Oct 2026</span><div style="position: relative; display: flex; justify-content: flex-end;"><button class="p4-kebab" type="button" aria-label="More actions for Body mass index finding" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"></path><path d="M12 12h.01"></path><path d="M19 12h.01"></path></svg></button></div></li>
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Stress</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 8 May 2024</span><div style="position: relative; display: flex; justify-content: flex-end;"><button class="p4-kebab" type="button" aria-label="More actions for Stress" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"></path><path d="M12 12h.01"></path><path d="M19 12h.01"></path></svg></button></div></li>
+</ul></details>
+</div>
+</section>
+<section class="haws-card" aria-labelledby="c-meds">
+<div class="haws-card-head"><h2 class="haws-card-title" id="c-meds">Active medications</h2><a href="AddMedicationDialog.dc.html" class="haws-btn haws-btn-subtle haws-btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add medication</a></div>
+<div class="haws-card-body">
+<ul class="p4-rows">
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Lisinopril 10 MG Oral Tablet</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">Take 1 tablet by mouth once daily · Prescription (MedicationRequest)</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 2 Mar 2019</span><span></span></li>
+<li class="p4-row"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 500;">Losartan</span><span style="font-size: 12px; line-height: 16px; color: var(--text-muted);">50 mg once daily · Reported (MedicationStatement)</span></div><span class="haws-num" style="font-size: 13px; line-height: 18px; color: var(--text-muted); white-space: nowrap;">Since 1 Dec 2026</span><div style="position: relative; display: flex; justify-content: flex-end;"><button class="p4-kebab" type="button" aria-label="More actions for Losartan" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"></path><path d="M12 12h.01"></path><path d="M19 12h.01"></path></svg></button></div></li>
+</ul>
+</div>
+</section></div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--text-muted);">Prescriptions come from the prescribing system and cannot be marked as entered in error here.</p>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1660}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>
