@@ -344,7 +344,7 @@ export const sexNotEvaluable: Rule = (s) =>
  * Needed data (FR-008), in a fixed order. Framingham is needed at any age for altitude work (spec 010
  * FR-015); the Chilean table only suggests it from 35 to 74, otherwise the clinician types it.
  */
-function neededData(s: FitnessSnapshot, _today: string) {
+function neededData(s: FitnessSnapshot) {
   return [
     { label: 'birth date', present: s.birthDate !== undefined, date: undefined },
     { label: 'hemoglobin', present: !!s.hemoglobin, date: s.hemoglobin?.date },
@@ -362,8 +362,8 @@ function neededData(s: FitnessSnapshot, _today: string) {
   ];
 }
 
-export const missingData: Rule = (s, today) =>
-  neededData(s, today)
+export const missingData: Rule = (s) =>
+  neededData(s)
     .filter((d) => !d.present)
     .map((d) => ({
       rule: 'missing-data' as const,
@@ -373,7 +373,7 @@ export const missingData: Rule = (s, today) =>
     }));
 
 export const outdatedData: Rule = (s, today) =>
-  neededData(s, today)
+  neededData(s)
     .filter((d) => d.label !== 'weight' && d.date && isOutdated(d.date, today))
     .map((d) => ({
       rule: 'outdated-data' as const,
