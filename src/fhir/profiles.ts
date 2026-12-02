@@ -64,6 +64,8 @@ export const ODH_EMPLOYER_EXT =
   'http://hl7.org/fhir/us/odh/StructureDefinition/odh-Employer-extension';
 export const COMPANY_RUT_SYSTEM = `${FHIR_CANONICAL_BASE}/identifier/company-rut`;
 export const WORKSITE_IDENTIFIER_SYSTEM = `${FHIR_CANONICAL_BASE}/identifier/worksite`;
+/** One sample Framingham per patient added by `npm run seed` (spec 010 FR-017). */
+export const SEED_FRAMINGHAM_IDENTIFIER_SYSTEM = `${FHIR_CANONICAL_BASE}/identifier/seed-framingham`;
 
 export const EXPOSURE_TYPES = { chronic: 'Chronic intermittent', sporadic: 'Sporadic' } as const;
 export type ExposureType = keyof typeof EXPOSURE_TYPES;
