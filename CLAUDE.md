@@ -46,6 +46,7 @@ npm run spike:chart-survey # inventario de condiciones y medicamentos; --fixture
 npm run spike:entry    # escrituras de la 005: transacción, anulación, If-Match (limpia al final)
 npm run spike:enrollment # búsquedas y transacciones de la 006: focus, date=gt, cambio de faena (limpia)
 npm run spike:fitness  # lecturas del resumen del semáforo (007): tiempos y datos presentes, solo lectura
+npm run spike:decision # decisión de aptitud (008): crear, buscar por código local y anular (limpia)
 ```
 
 ## Reglas que no se negocian
