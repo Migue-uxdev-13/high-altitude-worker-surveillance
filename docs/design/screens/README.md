@@ -213,6 +213,16 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
     X-ray"; mandan los del motor ("No occupational exam recorded", "No chest X-ray recorded").
   - El botón *Enroll in surveillance* del encabezado perdió el ícono `mountain` de la Fase 5.
 
+- **Fase 7 · spec 008** (evaluación antes de `/speckit-plan`, 2026-12-02):
+  - Mandan los textos del motor (spec 007) en las razones: "No occupational exam recorded" y
+    "No chest X-ray recorded" en lugar de "Missing occupational exam" / "Missing chest X-ray".
+  - *Recorded by* del diálogo (DS73) se agrega a la spec (FR-008).
+  - El punto de color de la pestaña (DS66) calcula el semáforo al abrir la ficha de un inscrito,
+    igual que el semáforo compacto de *Overview* (DS70); el plan reutiliza las cachés de la ficha.
+  - "Needed for …" en las razones de dato faltante es un texto de la UI (no viene del motor).
+  - Los nombres de ejemplo (Camila Rojas, Rodrigo Muñoz, Valentina Díaz) sirven para los
+    trabajadores de prueba del seed.
+
 - **Fase 5** (implementada en la spec 006, 2026-12-01):
   - Tabaquismo: manda lo implementado (*Current* / *Former* / *Never smoked*).
   - "Open period" dice "Correct the older one at the source" (*End exposure* cierra solo la vigente).

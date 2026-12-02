@@ -224,7 +224,9 @@ aparecen en la lista con su faena.
   activo: *Fit*, *Fit with restrictions*, *Temporarily unfit* o *Permanently unfit*, con fecha (hoy
   por defecto, no futura) y notas (hasta 500 caracteres). *Fit with restrictions* exige marcar al
   menos una restricción de una lista cerrada ("No work above 5,500 m", "No night shifts",
-  "Requires follow-up in 3 months", "Other"); "Other" y las decisiones de no aptitud exigen notas. Para *Fit* y
+  "Requires follow-up in 3 months", "Other"); "Other" y las decisiones de no aptitud exigen notas.
+  *Recorded by* es obligatorio y se prellena con el último profesional usado en el navegador
+  (DS73). Para *Fit* y
   *Fit with restrictions*, el diálogo muestra y guarda la vigencia "valid until <vencimiento del
   examen ocupacional vigente>" (spec 007); sin examen vigente, avisa "No valid occupational exam"
   y guarda sin vencimiento. Las decisiones de no aptitud no tienen vencimiento.
