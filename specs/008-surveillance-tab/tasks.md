@@ -99,11 +99,11 @@ el servidor real.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T020 [P] Revisión de textos y accesibilidad: inglés sin género, etiquetas de los `details`, foco del diálogo, punto de color con texto oculto, ancho 375 px
-- [ ] T021 [P] Documentación: `docs/INFORMATION-ARCHITECTURE.md` (§5.8 implementado), `docs/design/screens/README.md` (Fase 7 implementada), `docs/PLAN.md` (Fase 7: aceptación del semáforo de policitemia), `docs/HANDOFF.md`
-- [ ] T022 Comprobaciones con códigos de salida por separado: `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes`, `npm run build` + `node scripts/check-secrets.mjs dist`, `npm run e2e:patients`
-- [ ] T023 Validar [quickstart.md](./quickstart.md) §1–§4 en el navegador contra el servidor y registrar `specs/008-surveillance-tab/checklists/verification.md` por criterio de éxito (SC-001 a SC-006)
-- [ ] T024 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
+- [X] T020 [P] Revisión de textos y accesibilidad: inglés sin género, etiquetas de los `details`, foco del diálogo, punto de color con texto oculto, ancho 375 px
+- [X] T021 [P] Documentación: `docs/INFORMATION-ARCHITECTURE.md` (§5.8 implementado), `docs/design/screens/README.md` (Fase 7 implementada), `docs/PLAN.md` (Fase 7: aceptación del semáforo de policitemia), `docs/HANDOFF.md`
+- [X] T022 Comprobaciones con códigos de salida por separado: `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate-codes`, `npm run build` + `node scripts/check-secrets.mjs dist`, `npm run e2e:patients`
+- [X] T023 Validar [quickstart.md](./quickstart.md) §1–§4 en el navegador contra el servidor y registrar `specs/008-surveillance-tab/checklists/verification.md` por criterio de éxito (SC-001 a SC-006)
+- [X] T024 Push y PR a `main`; esperar la CI y avisar al responsable que el PR está completo para el merge
 
 ---
 

@@ -213,7 +213,7 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
     X-ray"; mandan los del motor ("No occupational exam recorded", "No chest X-ray recorded").
   - El botón *Enroll in surveillance* del encabezado perdió el ícono `mountain` de la Fase 5.
 
-- **Fase 7 · spec 008** (evaluación antes de `/speckit-plan`, 2026-12-02):
+- **Fase 7 · spec 008** (implementada, 2026-12-02; evaluación antes de `/speckit-plan`):
   - Mandan los textos del motor (spec 007) en las razones: "No occupational exam recorded" y
     "No chest X-ray recorded" en lugar de "Missing occupational exam" / "Missing chest X-ray".
   - *Recorded by* del diálogo (DS73) se agrega a la spec (FR-008).

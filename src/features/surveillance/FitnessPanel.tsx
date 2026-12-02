@@ -3,10 +3,12 @@ import {
   IconAlertTriangle,
   IconCircleCheck,
   IconInfoCircle,
+  IconMountain,
   IconOctagon,
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { StatusAlert } from '@/components/status';
 import { formatDate, formatDateTime } from '@/features/patients/format';
 import type { FitnessColor, Reason } from '@/domain/fitness/types';
 import { FITNESS_DISCLAIMER } from '@/domain/fitness/types';
@@ -128,31 +130,46 @@ export function FitnessPanel({ state, patientId }: { state: FitnessState; patien
   const { result, computedAt } = state;
   const n = result.reasons.length;
   return (
-    <section className={`haws-fl ${LIGHT_CLASS[result.color]}`} aria-label="Fitness light">
-      <div className="haws-fl-head">
-        <span className="haws-fl-icon">{ICON[result.color](24)}</span>
-        <Stack gap={2}>
-          <Text className="haws-fl-label">{LIGHT_LABEL[result.color]}</Text>
-          <Text className="haws-fl-sub">
-            Computed {formatDateTime(new Date(computedAt).toISOString())} from the latest data · not
-            stored · {n ? reasonsCount(n) : 'no reasons'}
-          </Text>
-          <Text className="haws-fl-sub">{result.message}</Text>
-        </Stack>
-      </div>
-      {n > 0 ? (
-        <ul className="haws-fl-reasons">
-          {result.reasons.map((r, i) => (
-            <ReasonItem key={`${r.rule}-${i}`} r={r} open={i === 0} patientId={patientId} />
-          ))}
-        </ul>
-      ) : (
-        <div className="haws-fl-ok">{GREEN_TEXT}</div>
-      )}
-      <Disclaimer />
-    </section>
+    <Stack gap="sm">
+      <section className={`haws-fl ${LIGHT_CLASS[result.color]}`} aria-label="Fitness light">
+        <div className="haws-fl-head">
+          <span className="haws-fl-icon">{ICON[result.color](24)}</span>
+          <Stack gap={2}>
+            <Text className="haws-fl-label">{LIGHT_LABEL[result.color]}</Text>
+            <Text className="haws-fl-sub">
+              Computed {formatDateTime(new Date(computedAt).toISOString())} from the latest data ·
+              not stored · {n ? reasonsCount(n) : 'no reasons'}
+            </Text>
+            <Text className="haws-fl-sub">{result.message}</Text>
+          </Stack>
+        </div>
+        {n > 0 ? (
+          <ul className="haws-fl-reasons">
+            {result.reasons.map((r, i) => (
+              <ReasonItem key={`${r.rule}-${i}`} r={r} open={i === 0} patientId={patientId} />
+            ))}
+          </ul>
+        ) : (
+          <div className="haws-fl-ok">{GREEN_TEXT}</div>
+        )}
+        <Disclaimer />
+      </section>
+      {/* SEREMI notice of an extreme-altitude worksite, below the light (DS67, D18) */}
+      {result.notes.map((note) => (
+        <StatusAlert
+          key={note}
+          tone="review"
+          icon={<IconMountain size={20} stroke={1.75} />}
+          title={`Extreme altitude${altitudeText(state.snapshot.exposure?.altitude)}`}
+        >
+          {note}.
+        </StatusAlert>
+      ))}
+    </Stack>
   );
 }
+
+const altitudeText = (a?: number) => (a !== undefined ? ` (${a.toLocaleString('en-US')} m)` : '');
 
 /** Compact light (DS70): Overview (with link) and the decision dialog (reference, no link). */
 export function CompactFitnessLight({

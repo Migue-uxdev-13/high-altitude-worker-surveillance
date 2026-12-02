@@ -265,7 +265,7 @@ Cada fase indica su objetivo, su alcance, sus criterios de aceptación (que se c
 - **Resultado de aptitud:** registro por el médico (`DiagnosticReport.conclusionCode`: apto, apto con restricción, no apto transitorio, no apto absoluto) mostrado junto al semáforo, sin sustituirlo.
 
 **Aceptación:**
-- [ ] El trabajador "policitemia" del seed muestra su tendencia de Hb cruzando el corte y el semáforo rojo con la razón.
+- [ ] El trabajador "policitemia" del seed muestra su tendencia de Hb cruzando el corte y el semáforo rojo con la razón. *(Semáforo rojo con la razón: hecho en la spec 008 con Rodrigo Muñoz; la tendencia llega con la spec 009.)*
 - [ ] El caso de Lake Louise con suma 7 aparece en la vista de aclimatación, no en el semáforo.
 
 #### Fase 8. Datos de prueba (seed)
