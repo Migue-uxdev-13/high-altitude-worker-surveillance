@@ -152,3 +152,21 @@ a.haws-btn[aria-disabled="true"], .haws-btn[aria-disabled="true"] { opacity: .5;
 /* Fitness light without a result (computing, failed): no clinical color */
 .haws-fl.p4-fl-neutral { border-color: var(--border); background: var(--surface); color: var(--text); }
 .haws-fl.p4-fl-neutral .haws-fl-sub { color: var(--text-muted); }
+
+/* Trends: collapsible summary rows */
+.p4-trend-colhead, .p4-trend-row { display: grid; grid-template-columns: 20px minmax(140px, 1.2fr) minmax(120px, 1fr) minmax(110px, 1fr) minmax(130px, 1fr) minmax(120px, 1fr); gap: 12px; align-items: center; padding: 0 16px; box-sizing: border-box; }
+.p4-trend-colhead { min-height: 32px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); background: var(--surface-muted); border-bottom: 1px solid var(--border); }
+.p4-trend-rows { list-style: none; margin: 0; padding: 0; }
+.p4-trend-rows > li + li { border-top: 1px solid var(--border); }
+.p4-trend-row { width: 100%; min-height: 52px; padding-top: 6px; padding-bottom: 6px; background: none; border: 0; font: inherit; font-size: 14px; text-align: left; color: var(--text); cursor: pointer; }
+.p4-trend-row:hover { background: var(--surface-muted); }
+.p4-trend-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.p4-trend-row[aria-expanded="true"] { background: var(--surface-muted); }
+.p4-trend-row[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.p4-trend-row[aria-disabled="true"]:hover { background: none; }
+.p4-trend-panel { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); }
+.p4-trend-row-m { grid-template-columns: 20px minmax(0, 1fr) auto; min-height: 56px; }
+@media (max-width: 48em) {
+  .p4-trend-colhead { display: none; }
+  .p4-trend-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+}

@@ -641,6 +641,67 @@
 "w": 720,
 "h": 1140,
 "title": "Record · c) Fit while the light is red (dialog)"
+},
+"SurveillanceTrends.dc.html": {
+"x": 0,
+"y": 28700,
+"w": 1440,
+"h": 2060,
+"title": "Surveillance · Trends (Rodrigo, hemoglobin)",
+"expand": "fill"
+},
+"TrendVariants.dc.html": {
+"x": 1520,
+"y": 28700,
+"w": 1440,
+"h": 2700,
+"title": "Trends · collapsed, blood pressure, BMI, SpO₂",
+"expand": "fill"
+},
+"TrendStates.dc.html": {
+"x": 3040,
+"y": 28700,
+"w": 1440,
+"h": 2400,
+"title": "Trends · states",
+"expand": "fill"
+},
+"TrendCard.dc.html": {
+"x": 4560,
+"y": 28700,
+"w": 1100,
+"h": 760,
+"title": "Trends · collapsible rows (component)"
+},
+"TrendsMobile.dc.html": {
+"x": 5740,
+"y": 28700,
+"w": 375,
+"h": 980,
+"title": "Trends · mobile 375 px"
+},
+"AcclimatizationValentina.dc.html": {
+"x": 0,
+"y": 31743,
+"w": 1440,
+"h": 1240,
+"title": "Acclimatization · Valentina (Cumbre Andina)",
+"expand": "fill"
+},
+"AcclimatizationStates.dc.html": {
+"x": 1520,
+"y": 31743,
+"w": 1440,
+"h": 3700,
+"title": "Acclimatization · states",
+"expand": "fill"
+},
+"AcclimatizationMobile.dc.html": {
+"x": 3040,
+"y": 31743,
+"w": 375,
+"h": 1600,
+"title": "Acclimatization · mobile 375 px"
 }
 },
 "order": [
@@ -727,7 +788,15 @@
 "RecordDecisionDialogErrors.dc.html",
 "RecordDecisionDialogErrorsOther.dc.html",
 "RecordDecisionDialogNoExam.dc.html",
-"RecordDecisionDialogDiffers.dc.html"
+"RecordDecisionDialogDiffers.dc.html",
+"SurveillanceTrends.dc.html",
+"TrendVariants.dc.html",
+"TrendStates.dc.html",
+"TrendCard.dc.html",
+"TrendsMobile.dc.html",
+"AcclimatizationValentina.dc.html",
+"AcclimatizationStates.dc.html",
+"AcclimatizationMobile.dc.html"
 ],
 "notes": {
 "t_components": {
@@ -899,6 +968,35 @@
 "y": 24823,
 "w": 360,
 "text": "Archived patient: the Surveillance tab is read-only. The decision stays visible; Record fitness decision, Change worksite and Mark as entered in error are hidden.",
+"fill": "orange"
+},
+"t_p7b": {
+"x": 0,
+"y": 28200,
+"text": "Phase 7b · Trends and acclimatization",
+"kind": "title1",
+"maxW": 6115,
+"size": "xxl"
+},
+"t_p7b_tr": {
+"x": 0,
+"y": 28440,
+"text": "Phase 7b · Trends",
+"kind": "title1",
+"maxW": 6115
+},
+"t_p7b_ac": {
+"x": 0,
+"y": 31483,
+"text": "Phase 7b · Acclimatization",
+"kind": "title1",
+"maxW": 3415
+},
+"n_p7b_rules": {
+"x": 3500,
+"y": 31743,
+"w": 360,
+"text": "Trends and acclimatization are information only: they never change the fitness light, and Descend or treat never appears in Overview or Surveillance. Out-of-range values use a diamond or octagon plus text, not color alone. No animation.",
 "fill": "orange"
 }
 },

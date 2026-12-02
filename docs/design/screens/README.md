@@ -7,6 +7,8 @@
 > la puesta al día de *Review* y *Scores* de la Fase 4 a lo implementado.
 > Las de la **Fase 7 · spec 008** (pestaña *Surveillance*: semáforo, decisión médica y exámenes) se
 > agregaron el 2026-12-02.
+> Las de la **Fase 7b · spec 009** (*Trends* en *Surveillance* y pestaña *Acclimatization*) se
+> agregaron el 2026-12-02.
 > **Previews en vivo:** canvas "HAWS · Hito A screens"
 > <https://claude.ai/code/artifact/5289ce78-1a78-467e-97f1-45307209c7d1>.
 > **Fuentes:** `source/` guarda una copia exacta de cada artboard (`*.dc.html`), el índice del
@@ -133,6 +135,20 @@ spec las traduce a componentes React + Mantine según `docs/design/components/` 
 | Registrar · sin examen vigente | `RecordDecisionDialogNoExam.dc.html` | Alerta "No valid occupational exam": se guarda sin vencimiento |
 | Registrar · difiere del semáforo | `RecordDecisionDialogDiffers.dc.html` | *Fit* con semáforo rojo: alerta que no bloquea y "Valid until 1 Dec 2028 (occupational exam)" |
 
+### Fase 7b · spec 009 (tendencias y aclimatación)
+
+| Pantalla | Archivo | Estado que muestra |
+| --- | --- | --- |
+| Encabezado de ficha (componente, actualizado) | `ChartHeader.dc.html` | Cuatro pestañas *Overview · Surveillance · Acclimatization · Evaluations*; indicador de alerta con ícono `octagon-x` en *Acclimatization* |
+| Tendencias (componente) | `TrendCard.dc.html` | Filas de resumen colapsables (Hb, PA, IMC, SpO₂); gráfico, resumen y tabla de cada tema; cargando, error, sin datos, un punto, sexo desconocido, mujer |
+| Surveillance · Trends con Hb abierta | `SurveillanceTrends.dc.html` | Rodrigo: *Trends* al final de la pestaña, Hb 17.2 → 18.0 → 18.9 cruzando 18.5 |
+| Trends · colapsado y otros temas | `TrendVariants.dc.html` | Todo colapsado (sin series pedidas); PA con 139/89 y "last 20 measurements"; IMC con 30 y 35; SpO₂ sin cortes |
+| Trends · estados | `TrendStates.dc.html` | Cargando y error de una sola serie, tema sin datos (no se abre), un punto, sexo desconocido, mujer con 17.5 y 11 |
+| Trends · mobile | `TrendsMobile.dc.html` | 375 px: filas apiladas y Hb abierta con los cortes explicados en texto |
+| Acclimatization · Valentina | `AcclimatizationValentina.dc.html` | Subida a Cumbre Andina como tabla *Arrival · 24 h · 48 h*, alerta "Descend or treat" a las 24 h, subida anterior colapsada |
+| Acclimatization · estados | `AcclimatizationStates.dc.html` | Indicador en la pestaña, dos controles que cumplen la regla, datos incompletos, total 6 sin alerta, cargando, error, vacío, no inscrito (elegible o no), archivado |
+| Acclimatization · mobile | `AcclimatizationMobile.dc.html` | 375 px: una tarjeta por control, la subida anterior colapsada |
+
 ## Decisiones nuevas que aparecen en las pantallas
 
 Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
@@ -193,8 +209,29 @@ Complementan DS1–DS20 de `docs/DESIGN-SYSTEM.md`.
 | DS72 | Tabla *Exams* | Columnas *Exam · Date · Result / value · Valid until · Status*; subtítulo por fila (tipo de examen, "Older than 5 years", "Required above 5,500 m"). Estado como badge: *Valid* `fit`, *Due soon* `review`, *Expired* `unfit`, *Required* `review` (test de esfuerzo en faena extrema); el resto "—" con `aria-label` "Not applicable". Nota en el encabezado: "Status applies to the occupational exam and the chest X-ray" |
 | DS73 | Diálogo *Record fitness decision* | Subtítulo paciente · faena · altitud; semáforo compacto de referencia; *Decision* en radios en columna; casillas de restricción al elegir *Fit with restrictions*; *Date* solo fecha ("Defaults to today."); *Recorded by* obligatorio, prellenado con el último profesional del navegador; *Notes* opcional con contador de 500. Alertas `review` que no bloquean: "No valid occupational exam" y "This decision differs from the fitness light". Línea "Valid until <fecha> (occupational exam)" |
 | DS74 | *Surveillance* sin inscripción | Tarjeta vacía centrada con ícono `mountain`, "Surveillance applies to enrolled patients.", "Enroll the patient to see the fitness light, the physician decision and the exams." y *Enroll in surveillance* `filled` |
+| DS75 | *Trends* colapsado | Tarjeta *Trends* al final de *Surveillance* con la nota "Open a topic to load its chart. Trends do not change the fitness light." Encabezado de columnas *Topic · Last value · Date · Measurements · Cut-off* y una fila-botón por tema (`aria-expanded`); la marca de corte va con ícono y texto ("Above 18.5"). Un tema sin mediciones queda deshabilitado con "No hemoglobin recorded". Solo se pide la serie al abrir su fila |
+| DS76 | Gráfico de tendencia | Se abre bajo su fila: resumen en texto arriba ("Last 18.9 g/dL on 1 Dec 2026 · 3 measurements · crossed the polycythemia cut-off"), línea `chart-series-1` (PA: sistólica y diastólica), cortes punteados `chart-cutoff` con la etiqueta al final, sin leyenda. El punto fuera de rango usa un rombo con la etiqueta "Above 18.5"; el tooltip muestra fecha, valor, tipo de evaluación y fuente. "Show data table" abre la tabla con una columna *Note* (◆ Above …, calculated) |
+| DS77 | Estados de una serie | Solo la fila abierta muestra su estado: "Loading this series only." (y "Still loading" pasado un rato), error "did not respond" con *Retry* y "The other topics are not affected." Un punto: mismos ejes y "One measurement: no trend yet". Sexo desconocido: sin cortes, con "Cut-offs depend on sex" y *Edit patient* |
+| DS78 | Tabla de aclimatación | Una tarjeta por subida, titulada "<faena> · <altitud> · from <fecha>" con *New acclimatization control*. Tabla con columnas *Arrival · 24 h · 48 h* (fecha y hora en el encabezado) y filas *Alert*, SpO₂, PA, los 4 síntomas, *Lake Louise total* ("n / 12"), *Functional score* ("Not added to the total") y *Recorded by*. Nota fija "Acclimatization does not change the fitness light." Las subidas anteriores van bajo *Previous ascents* como `details` colapsado con la cantidad de controles |
+| DS79 | Alerta de descenso | Caja `unfit` con ícono `octagon-x`: "**Descend or treat** · 3 points in headache · Total 7 above 6", en la fila *Alert* del control. Un síntoma en 3 y un total > 6 se marcan en `error-text` con ícono. Si dos controles cumplen la regla, solo el más reciente muestra la alerta y los demás conservan las marcas. La pestaña lleva el ícono rojo cuando el último control de la subida más reciente tiene la alerta |
+| DS80 | Datos incompletos | Sin llegada: columna "Not recorded" con "No arrival control"; síntomas sin registrar "Not recorded"; total "Incomplete" con la explicación; control sin Lake Louise solo con SpO₂ y PA. No inscrito: "Acclimatization applies to enrolled patients." con *Enroll in surveillance* o el motivo. Archivado: sin botón y con "The patient is archived. Controls are read-only." |
 
 ## Observaciones pendientes
+
+- **Fase 7b** (spec 009, revisar antes de `/speckit-plan`):
+  - **Orden en mobile**: la vista de 375 px apila los controles del más nuevo al más antiguo
+    (48 h → 24 h → Arrival); la FR-010 pide llegada → 24 h → 48 h dentro de cada subida, como en la
+    tabla de escritorio.
+  - **Fuente de los datos**: el tooltip de PA dice "Imported record"; la Fase 7 usa *Sample data*
+    (y *Recorded in this app*). Hay que usar los mismos textos.
+  - **Mensajes de carga**: "FHIR searches can take up to 40 s" y "The FHIR server did not respond"
+    nombran el servidor; conviene un texto clínico ("This can take up to 40 s", "Could not load
+    this trend").
+  - **Datos de ejemplo**: la subida anterior es "Salar Blanco · 3,800 m" en un artboard y "Cerro Alto ·
+    4,200 m" en otro. El estado "Total 6 without alert" muestra *New acclimatization control* en una
+    subida que no es la más reciente; el botón va solo en la subida en curso.
+  - Rodrigo aparece con 34 mediciones de PA (ejemplo de "last 20"); en el seed tiene pocas, así que
+    la prueba de ese caso necesita un paciente de Synthea.
 
 - **Fase 7** (spec 008, por resolver antes de `/speckit-plan`):
   - **Recorded by**: el diseño lo incluye (obligatorio y prellenado), pero la FR-008 de la spec no.
