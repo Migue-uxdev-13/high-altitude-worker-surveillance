@@ -10,9 +10,9 @@ describe('worksite seed', () => {
   const orgs = (b.entry ?? []).filter((e) => e.resource?.resourceType === 'Organization');
   const locs = (b.entry ?? []).filter((e) => e.resource?.resourceType === 'Location');
 
-  it('has 4 companies and 4 worksites between 3,000 and 5,600 m, one at 5,500 m or more (FR-001)', () => {
+  it('has 4 companies and 5 worksites between 3,000 and 5,600 m, one at 5,500 m or more (FR-001)', () => {
     expect(orgs).toHaveLength(4);
-    expect(locs).toHaveLength(4);
+    expect(locs).toHaveLength(5);
     const altitudes = SEED_WORKSITES.map((w) => w.altitude);
     expect(Math.min(...altitudes)).toBeGreaterThanOrEqual(3000);
     expect(Math.max(...altitudes)).toBeLessThanOrEqual(5600);
@@ -50,6 +50,12 @@ describe('worksite seed', () => {
       expect((principal?.resource as Organization).type?.[0]?.coding?.[0]?.code).toBe('principal');
       expect(l.position?.altitude).toBeGreaterThan(0);
     }
-    expect(new Set(locs.map((e) => e.fullUrl)).size).toBe(4);
+    expect(new Set(locs.map((e) => e.fullUrl)).size).toBe(5);
+  });
+
+  it('includes Cima Blanca at 5,600 m for the extreme altitude case (spec 010 FR-004)', () => {
+    const cima = locs.find((e) => (e.resource as Location).name === 'Cima Blanca');
+    expect((cima?.resource as Location).position?.altitude).toBe(5600);
+    expect(cima?.request?.ifNoneExist).toBe(`identifier=${WORKSITE_IDENTIFIER_SYSTEM}|cima-blanca`);
   });
 });

@@ -47,6 +47,8 @@ export function healthy(overrides: Partial<FitnessSnapshot> = {}): FitnessSnapsh
     creatinine: m(0.9, 'mg/dL'),
     hba1c: m(5.4, '%'),
     triglycerides: m(120, 'mg/dL'),
+    // Needed at any age for altitude work (spec 010 FR-015)
+    framingham: m(1, '%'),
     conditions: [],
     medicationClasses: [],
     unknownMedications: [],
@@ -56,6 +58,6 @@ export function healthy(overrides: Partial<FitnessSnapshot> = {}): FitnessSnapsh
   };
 }
 
-/** Same person at 45: Framingham becomes a needed value. */
+/** Same person at 45, with a Framingham score of 3 %. */
 export const healthy45 = (overrides: Partial<FitnessSnapshot> = {}) =>
   healthy({ birthDate: '1981-05-10', framingham: m(3, '%'), ...overrides });

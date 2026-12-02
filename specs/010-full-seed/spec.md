@@ -23,7 +23,7 @@ seed (ver *Clarifications*)."
 - Q: ¿Los trabajadores nuevos de PA e IMC deben tener varias mediciones en el tiempo o basta con una sola evaluación? → A: Tres evaluaciones cada uno, que suben hasta el valor del caso y cruzan el corte solo en la última (PA 134/84 → 138/88 → 145/92; IMC 33,5 → 34,8 → 36), para que las tendencias de la spec 009 se vean en la demo.
 - Q: ¿Qué pasa con `seed:worksites` y `seed:surveillance`? → A: Como pedía el PLAN originalmente: un solo comando de terminal, `npm run seed`; los otros dos se retiran. Es una herramienta solo para desarrolladores y no aparece en la app.
 - Q: ¿Se incluye `--reset` y qué borra? → A: Sí, como en el PLAN, limitado a los 7 trabajadores del seed y sus datos (las empresas, las faenas y lo creado desde la app no se tocan). Debe existir la posibilidad, pero no se usa: el responsable no quiere que se borren, así que no se ejecuta en la verificación y exige confirmación explícita.
-- Q: ¿El motor debe exigir Framingham solo entre 35 y 74 años? → A: No: en trabajo en altura se exige a todo trabajador, sin importar la edad (decisión del responsable). La tabla chilena solo sugiere entre 35 y 74; fuera de ese rango el clínico escribe el valor. Camila y Valentina (29 y 32 años, sin Framingham) reciben en el seed una evaluación con Framingham para seguir verdes.
+- Q: ¿El motor debe exigir Framingham solo entre 35 y 74 años? → A: No: en trabajo en altura se exige a todo trabajador, sin importar la edad (decisión del responsable). La tabla chilena solo sugiere entre 35 y 74; fuera de ese rango el clínico escribe el valor. Camila (32 años) y Valentina (29), sin Framingham, reciben en el seed una evaluación con Framingham para seguir verdes.
 - Q: ¿Qué pasa con los demás pacientes activos sin Framingham? → A: El seed agrega un Framingham (etiqueta `seed`) a todos los pacientes activos que no lo tienen, salvo 2 que quedan sin él: los menores de 18 años, que no pueden inscribirse y a los que la vigilancia no aplica (hoy, 2 pacientes de Synthea de 17 años).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -76,9 +76,9 @@ y comparan color y regla; y `npm run fitness:report` después del seed.
 
 | # | Trabajador (caso del brief) | Resultado esperado |
 |---|---|---|
-| 1 | Verde: 32 años, exámenes vigentes y normales (Camila Rojas, ya existe) | Verde |
+| 1 | Verde: 32 años, exámenes vigentes y normales (Camila Rojas, ya existe; recibe una evaluación con Framingham) | Verde |
 | 2 | Policitemia: hombre con Hb 17,2 → 18,0 → 18,9 en tres controles (Rodrigo Muñoz, ya existe) | Rojo por hemoglobina |
-| 3 | Lake Louise 7 en el control de 24 h (Valentina Díaz, ya existe) | Alerta "Descend or treat" en *Acclimatization*; el semáforo no cambia |
+| 3 | Lake Louise 7 en el control de 24 h (Valentina Díaz, ya existe; recibe una evaluación con Framingham) | Alerta "Descend or treat" en *Acclimatization*; el semáforo no cambia |
 | 4 | PA 145/92 sin diagnóstico de HTA (nuevo; tres controles 134/84 → 138/88 → 145/92) | Amarillo por presión arterial; tendencia de PA que cruza 139/89 en el último control |
 | 5 | IMC 36 (nuevo; tres controles 33,5 → 34,8 → 36) | Rojo por IMC; tendencia de IMC que cruza 35 en el último control |
 | 6 | 52 años, último examen ocupacional hace 2 años y 2 meses (nuevo) | Amarillo por examen vencido |

@@ -74,6 +74,15 @@ export const SEED_WORKSITES: readonly SeedWorksite[] = [
     longitude: -68.1427,
     principal: 'minera-del-salar',
   },
+  {
+    // Extreme altitude case of the brief §8 (spec 010 FR-004)
+    key: 'cima-blanca',
+    name: 'Cima Blanca',
+    altitude: 5600,
+    latitude: -21.8521,
+    longitude: -68.0913,
+    principal: 'minera-del-salar',
+  },
 ];
 
 /** Stable fake UUID per key, so references inside the transaction resolve. */
