@@ -38,7 +38,7 @@ de la spec 007 en los tests (ver [data-model.md](./data-model.md)):
 | PA 145/92 sin HTA → amarillo | Sin condición de HTA; Framingham 5 % (< 6, sin regla de test de esfuerzo); IMC 25; examen periódico vigente |
 | IMC 36 → rojo | IMC > 35 es rojo por sí solo; Framingham 3 % |
 | Examen vencido → amarillo | 52 años: vigencia 2 años; último examen periódico hace 790 días (2 años y 2 meses). Sus datos tienen > 12 meses, que también es amarillo ("Outdated", aclaración de la 007), sin razones rojas |
-| 5.600 m → rojo | Faena > 5.500 m sin test de esfuerzo normal del último año (aclaración 2 de la 007), nota SEREMI; 34 años, así que no exige Framingham |
+| 5.600 m → rojo | Faena > 5.500 m sin test de esfuerzo normal del último año (aclaración 2 de la 007), nota SEREMI; Framingham 1 % registrado (R6) |
 
 **Historial de PA e IMC (aclaración 1):** tres evaluaciones a 400, 200 y 30 días; PA 134/84 →
 138/88 → 145/92 y peso que da IMC 33,5 → 34,8 → 36 con talla fija (el IMC se guarda calculado por
@@ -74,6 +74,22 @@ dejar igual el conteo de recursos con la etiqueta `seed` (SC-006).
 **Alternativas descartadas:** borrar por etiqueta `seed` en todo el servidor (incluiría empresas y
 faenas, opción descartada por el responsable); archivar antes de borrar (dos escrituras más sin
 beneficio en una herramienta de desarrollo).
+
+## R6. Framingham a toda edad (FR-015, FR-016, aclaración 4)
+
+**Decisión:** en `src/domain/fitness/rules.ts`, `neededData` deja de condicionar el Framingham a
+35–74 años (se elimina `FRAMINGHAM_AGES`); los tests del motor que esperaban "sin Framingham" bajo
+35 o sobre 74 pasan a esperar la razón amarilla. `docs/terminology/fitness-rules.md` y la regla
+`missing-data` se actualizan. La sugerencia del asistente (D27) no cambia: la tabla chilena solo
+cubre 35–74, así que fuera de ese rango el campo pide escribir el valor.
+
+**Efecto en el seed:** Camila (32) y Valentina (29) no tienen Framingham. Como el seed no modifica
+evaluaciones existentes, cada una recibe una evaluación nueva de tipo *Surveillance* con Framingham
+1 % (escrito por el clínico) y tabaquismo *Never smoked*: `…0017` (Camila, 39 días) y `…0018`
+(Valentina, 59 días). Ignacio (34) lleva Framingham 1 % en su evaluación de extrema altitud.
+
+**Efecto en otros pacientes:** los pacientes de Synthea menores de 35 o mayores de 74 sin
+Framingham suman la razón amarilla; ninguno pasa de rojo a otro color.
 
 ## R5. README (FR-010)
 

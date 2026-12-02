@@ -23,6 +23,7 @@ seed (ver *Clarifications*)."
 - Q: ¿Los trabajadores nuevos de PA e IMC deben tener varias mediciones en el tiempo o basta con una sola evaluación? → A: Tres evaluaciones cada uno, que suben hasta el valor del caso y cruzan el corte solo en la última (PA 134/84 → 138/88 → 145/92; IMC 33,5 → 34,8 → 36), para que las tendencias de la spec 009 se vean en la demo.
 - Q: ¿Qué pasa con `seed:worksites` y `seed:surveillance`? → A: Como pedía el PLAN originalmente: un solo comando de terminal, `npm run seed`; los otros dos se retiran. Es una herramienta solo para desarrolladores y no aparece en la app.
 - Q: ¿Se incluye `--reset` y qué borra? → A: Sí, como en el PLAN, limitado a los 7 trabajadores del seed y sus datos (las empresas, las faenas y lo creado desde la app no se tocan). Debe existir la posibilidad, pero no se usa: el responsable no quiere que se borren, así que no se ejecuta en la verificación y exige confirmación explícita.
+- Q: ¿El motor debe exigir Framingham solo entre 35 y 74 años? → A: No: en trabajo en altura se exige a todo trabajador, sin importar la edad (decisión del responsable). La tabla chilena solo sugiere entre 35 y 74; fuera de ese rango el clínico escribe el valor. Camila y Valentina (29 y 32 años, sin Framingham) reciben en el seed una evaluación con Framingham para seguir verdes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -187,6 +188,13 @@ trabajadores del seed con la etiqueta `seed`.
   sus recursos con la etiqueta `seed`; nunca borra empresas, faenas ni recursos con la etiqueta
   `app`. Sin `--yes` solo muestra lo que borraría; con `--yes` borra (registrando el borrado como
   la app, spec 002) y vuelve a cargar el seed.
+- **FR-015**: El motor de reglas (spec 007) MUST considerar el Framingham un dato necesario para
+  todo trabajador, sin límite de edad: sin Framingham registrado, razón amarilla "Missing
+  Framingham score". Las reglas que usan su valor (≥ 10 %, 6–9 % con IMC 30–35) no cambian, y la
+  sugerencia del asistente sigue limitada a 35–74 años (fuera de ese rango el clínico escribe el
+  valor).
+- **FR-016**: Todos los trabajadores del seed MUST tener Framingham registrado; Camila y Valentina
+  lo reciben en una evaluación nueva de vigilancia (identificador fijo), sin tocar las existentes.
 - **FR-014**: El reset MUST NOT ejecutarse contra el servidor durante la implementación ni la
   verificación (decisión del responsable); se verifica con tests del plan de borrado y con la
   corrida sin `--yes`.
