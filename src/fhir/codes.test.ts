@@ -65,21 +65,32 @@ describe('code catalog integrity', () => {
     }
   });
 
+  it('codes verapamil with RxNorm and its antihypertensive ATC (spec 007 R2)', () => {
+    expect(conceptByKey('verapamil')?.equivalents).toEqual([
+      { system: 'http://www.nlm.nih.gov/research/umls/rxnorm', code: '897685' },
+      { system: 'http://www.whocc.no/atc', code: 'C08DA01' },
+    ]);
+  });
+
   it('offers curated medications coded with RxNorm and ATC', () => {
     const items = MEDICATION_GROUPS.flatMap((g) => g.items);
     expect(items.map((i) => i.key)).toContain('acetazolamide');
     for (const i of items) {
       const c = conceptByKey(i.key);
       expect(c?.group, i.key).toBe('medication');
-      expect(c?.equivalents.map((e) => e.system), i.key).toEqual([
-        'http://www.nlm.nih.gov/research/umls/rxnorm',
-        'http://www.whocc.no/atc',
-      ]);
+      expect(
+        c?.equivalents.map((e) => e.system),
+        i.key,
+      ).toEqual(['http://www.nlm.nih.gov/research/umls/rxnorm', 'http://www.whocc.no/atc']);
     }
   });
 
   it('has the studies and results of spec 005', () => {
-    expect(['ecg', 'chest-xray', 'stress-test'].map((k) => conceptByKey(k)?.group)).toEqual(['study', 'study', 'study']);
+    expect(['ecg', 'chest-xray', 'stress-test'].map((k) => conceptByKey(k)?.group)).toEqual([
+      'study',
+      'study',
+      'study',
+    ]);
     expect(conceptByKey('normal')?.code).toBe('17621005');
     expect(conceptByKey('abnormal')?.code).toBe('263654008');
   });

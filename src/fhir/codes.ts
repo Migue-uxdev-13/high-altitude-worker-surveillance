@@ -191,6 +191,8 @@ export const CODE_CATALOG: readonly CodeConcept[] = [
   medication('atorvastatin', '617310', 'atorvastatin 20 MG Oral Tablet', 'C10AA05'),
   medication('metformin', '861007', 'metformin hydrochloride 500 MG Oral Tablet', 'A10BA02'),
   medication('acetazolamide', '197304', 'acetazolamide 250 MG Oral Tablet', 'S01EC01'),
+  // Antihypertensive present in the Synthea data, outside the curated list (spec 007, research R2)
+  medication('verapamil', '897685', 'verapamil hydrochloride 80 MG Oral Tablet [Calan]', 'C08DA01'),
 
   // Studies (DiagnosticReport.code) and their coded result (conclusionCode)
   coded('study', SYSTEM_LOINC, 'ecg', '11524-6', 'EKG study'),

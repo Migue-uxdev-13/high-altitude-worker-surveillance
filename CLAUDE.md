@@ -38,12 +38,14 @@ npm run typecheck
 npm run lint
 npm run validate-codes # catálogo src/fhir/codes.ts contra tx.fhir.org
 npm run seed:worksites # empresas y faenas ficticias de la 006 (idempotente)
+npm run fitness:report # semáforo y vigencia de cada paciente activo (007), solo lectura
 npm run spike:delete   # experimentos de eliminación (limpia por tag)
 npm run spike:latency  # tiempos de búsqueda
 npm run spike:chart    # latencia de las consultas de la ficha (003)
 npm run spike:chart-survey # inventario de condiciones y medicamentos; --fixtures N guarda fixtures
 npm run spike:entry    # escrituras de la 005: transacción, anulación, If-Match (limpia al final)
 npm run spike:enrollment # búsquedas y transacciones de la 006: focus, date=gt, cambio de faena (limpia)
+npm run spike:fitness  # lecturas del resumen del semáforo (007): tiempos y datos presentes, solo lectura
 ```
 
 ## Reglas que no se negocian

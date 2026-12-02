@@ -24,7 +24,8 @@
 | Home (PR #11, sin spec) | ✅ | Pantalla de inicio (DS38–DS41) con perfil de demostración fijo, *Recently opened* en `localStorage`, logo → Home, botón × en la búsqueda |
 | `005-clinical-data-entry` | ✅ 39/39 | Asistente de evaluación (6 pasos, una transacción), pestaña *Evaluations* y detalle, agregar condición y medicamento, anulación con auditoría. D25 (total Lake Louise), D26 (Framingham local) |
 | PR #15 (sin spec) | ✅ | Tabaquismo en *Scores*, Framingham chileno sugerido y sobrescribible (D27, `docs/terminology/framingham-chile.md`), revisión con tiles por grupo |
-| `006-occupational-enrollment` | 🔄 en PR | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed `npm run seed:worksites` cargado en el servidor |
+| `006-occupational-enrollment` | ✅ | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed `npm run seed:worksites` cargado en el servidor |
+| `007-fitness-engine` | 🔄 en PR | Motor de reglas sin pantallas: semáforo con razones trazables (`evaluateFitness`), vigencia (`examValidity`), Cockcroft-Gault, mapper FHIR → resumen (`toSnapshot`) y `npm run fitness:report` de solo lectura. Reglas y fuentes en `docs/terminology/fitness-rules.md` |
 
 ## 2. Siguiente paso
 
@@ -34,7 +35,9 @@
    - que una persona externa siga el README (SC-003 de la 004).
    El paciente de prueba "Spike Evaluacion Prueba" queda archivado a propósito (decisión del
    responsable).
-2. Después, la **Fase 5** de `docs/PLAN.md` (datos ocupacionales e inscripción) con Spec Kit.
+2. Después, la **Fase 7** de `docs/PLAN.md` (vista de vigilancia): panel del semáforo con un hook que
+   reutilice las cachés de la ficha y las lecturas de `src/fhir/fitnessSearch.ts`, tendencias,
+   aclimatación, tabla de exámenes y resultado de aptitud.
 
 **Lo que ya sirve para el Hito B:**
 - `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).
@@ -66,6 +69,7 @@
 | No valida el invariante con-5 de `Condition` | La app igual quita `clinicalStatus` al anular (constitución II) |
 | `focus` está indexado; `date=gt{hoy}` sobre un `effectivePeriod` abierto coincide y uno cerrado hoy o antes no | Asignación vigente = periodo sin fin, buscable por paciente y por faena (spec 006 R1, R2) |
 | `_include=Observation:subject` ≈ 10,6 s | No usar `_include`: leer pacientes y empresas por id (spec 006 R5) |
+| Reunir los datos del semáforo (18 lecturas en paralelo) tarda 12,8 s de mediana y 17,6 s de máximo; manda la búsqueda de condiciones. Traer todos los Encounter (Synthea, 20–37 por paciente) subía a 30,8 s | Leer solo las evaluaciones de la app (`evaluationListFilter`) y, en la UI, reutilizar las cachés de la ficha (spec 007 R1) |
 
 Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-management/research.md` (R5, R5b, R6).
 
