@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trends · states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; position: relative;">
+<dc-import name="AppHeader" active="patients" hint-size="100%,56px"></dc-import>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600;">Trends · states</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start;"><section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Open row loading (only this series)</h2><dc-import name="TrendCard" open="hb" chart-state="loading" hint-size="100%,520px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Open row failed, with Retry</h2><dc-import name="TrendCard" open="hb" chart-state="error" hint-size="100%,480px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Topic without measurements: the row cannot be opened</h2><dc-import name="TrendCard" open="none" variant="emptyhb" hint-size="100%,260px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">One measurement: same axes, no trend yet</h2><dc-import name="TrendCard" open="hb" variant="one" hint-size="100%,720px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Sex unknown: cut-offs depend on sex</h2><dc-import name="TrendCard" open="hb" variant="nosex" hint-size="100%,760px"></dc-import></section>
+<section style="display: flex; flex-direction: column; gap: 8px;"><h2 class="p4-overline" style="font-size: 12px;">Female: cut-offs 17.5 and 11 g/dL</h2><dc-import name="TrendCard" open="hb" variant="female" hint-size="100%,720px"></dc-import></section></div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2400}}'>
+class Component extends DCLogic {
+renderVals() { return { yes: true, no: false, noop: () => {} }; }
+}
+</script>
+</body>
+</html>

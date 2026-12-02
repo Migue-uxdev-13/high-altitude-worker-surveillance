@@ -52,9 +52,10 @@ export function useCurrentAssignments(patientId: string) {
   return useQuery({ ...currentAssignmentsQuery(patientId), enabled: !!patientId });
 }
 
-export function useAssignmentHistory(patientId: string) {
+export function useAssignmentHistory(patientId: string, enabled = true) {
   return useQuery({
     queryKey: occupationalKeys.history(patientId),
+    enabled,
     queryFn: async ({ signal }) =>
       (
         await searchByOffset<Observation>(

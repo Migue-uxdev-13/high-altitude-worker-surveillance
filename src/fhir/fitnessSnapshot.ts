@@ -48,11 +48,11 @@ export interface FitnessResources {
 
 type Res = { resourceType: string; id?: string; meta?: { tag?: { system?: string }[] } };
 
-const sourceOf = (r: Res): Source =>
+export const sourceOf = (r: Res): Source =>
   r.meta?.tag?.some((t) => t.system === PROJECT_TAG_SYSTEM) ? 'app' : 'sample';
 const refOf = (r: Res) => `${r.resourceType}/${r.id ?? ''}`;
 /** Id of the Encounter a record belongs to (app evaluations set it, spec 005). */
-const encounterOf = (r: { encounter?: { reference?: string } }) => {
+export const encounterOf = (r: { encounter?: { reference?: string } }) => {
   const ref = r.encounter?.reference;
   return ref?.startsWith('Encounter/') ? ref.slice('Encounter/'.length) : undefined;
 };

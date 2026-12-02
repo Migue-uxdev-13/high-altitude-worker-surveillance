@@ -1,0 +1,82 @@
+/* Acclimatization tab (DS78–DS80). */
+.haws-accl-table th[scope='row'] {
+  font-weight: 500;
+  color: var(--haws-text-muted);
+  white-space: nowrap;
+}
+.haws-accl-table td,
+.haws-accl-table th {
+  vertical-align: top;
+}
+.haws-accl-colhead {
+  display: flex;
+  flex-direction: column;
+}
+.haws-accl-colhead small {
+  font-weight: 400;
+  color: var(--haws-text-muted);
+}
+.haws-accl-alert {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border: 1px solid var(--haws-unfit-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--haws-unfit-surface);
+  color: var(--haws-unfit-text);
+  font-size: 13px;
+  line-height: 18px;
+}
+.haws-accl-alert svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--haws-unfit-border);
+}
+.haws-accl-high {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--haws-error-text);
+  font-weight: 600;
+}
+.haws-accl-muted {
+  color: var(--haws-text-muted);
+}
+.haws-accl-cards {
+  display: none;
+}
+@media (max-width: 48em) {
+  .haws-accl-wide {
+    display: none;
+  }
+  .haws-accl-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .haws-accl-card {
+    border: 1px solid var(--haws-border);
+    border-radius: var(--mantine-radius-sm);
+    padding: 8px 12px;
+  }
+  .haws-accl-card dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 12px;
+    margin: 6px 0 0;
+    font-size: 13px;
+  }
+  .haws-accl-card dt {
+    color: var(--haws-text-muted);
+  }
+  .haws-accl-card dd {
+    margin: 0;
+  }
+}
+.haws-tab-alert {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+  color: var(--haws-unfit-border);
+}

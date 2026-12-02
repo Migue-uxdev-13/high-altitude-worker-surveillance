@@ -41,11 +41,12 @@ body{margin:0}
 <nav class="haws-tabs" aria-label="Patient chart">
 <a href="{{ ovHref }}" class="haws-tab" style="text-decoration: none;" aria-current="{{ ovCur }}" aria-selected="{{ ovSel }}">Overview</a>
 <sc-if value="{{ three }}" hint-placeholder-val="{{ false }}"><a href="{{ svHref }}" class="haws-tab" style="text-decoration: none;" aria-current="{{ svCur }}" aria-selected="{{ svSel }}">Surveillance<sc-if value="{{ hasDot }}" hint-placeholder-val="{{ false }}"><span class="haws-tab-dot" style="background: {{ dot }};" aria-hidden="true"></span><span style="position: absolute; left: -9999px;">, {{ dotLabel }}</span></sc-if></a></sc-if>
+<sc-if value="{{ four }}" hint-placeholder-val="{{ false }}"><a href="{{ acHref }}" class="haws-tab" style="text-decoration: none;" aria-current="{{ acCur }}" aria-selected="{{ acSel }}">Acclimatization<sc-if value="{{ acAlert }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; color: var(--unfit-border);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3h7.4l5.3 5.3v7.4L15.7 21H8.3L3 15.7V8.3z"></path><path d="M9.5 9.5l5 5"></path><path d="M14.5 9.5l-5 5"></path></svg></span><span style="position: absolute; left: -9999px;">, latest control: Descend or treat</span></sc-if></a></sc-if>
 <a href="EvaluationsTab.dc.html" class="haws-tab" style="text-decoration: none;" aria-current="{{ evCur }}" aria-selected="{{ evSel }}">Evaluations</a>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "surveillance", "evaluations"], "default": "overview"}, "tabs": {"editor": "enum", "options": ["2", "3"], "default": "2"}, "patient": {"editor": "enum", "options": ["rodrigo", "camila", "valentina"], "default": "rodrigo"}, "exposure": {"editor": "enum", "options": ["", "none", "disabled", "cerro", "cumbre", "pampa"], "default": ""}, "light": {"editor": "enum", "options": ["", "fit", "review", "unfit"], "default": ""}, "reason": {"editor": "text", "default": "Only adults (18 or older) can be enrolled."}, "$preview": {"width": 1440, "height": 200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"tab": {"editor": "enum", "options": ["overview", "surveillance", "acclimatization", "evaluations"], "default": "overview"}, "tabs": {"editor": "enum", "options": ["2", "3", "4"], "default": "2"}, "patient": {"editor": "enum", "options": ["rodrigo", "camila", "valentina"], "default": "rodrigo"}, "exposure": {"editor": "enum", "options": ["", "none", "disabled", "cerro", "cumbre", "pampa"], "default": ""}, "light": {"editor": "enum", "options": ["", "fit", "review", "unfit"], "default": ""}, "acclAlert": {"editor": "boolean", "default": false}, "reason": {"editor": "text", "default": "Only adults (18 or older) can be enrolled."}, "$preview": {"width": 1440, "height": 200}}'>
 class Component extends DCLogic {
 renderVals() {
 const tab = this.props.tab ?? 'overview';
@@ -60,15 +61,17 @@ const H = { none: 'ChartNotEnrolled.dc.html', cerro: 'ChartEnrolled.dc.html', cu
 const SV = { rodrigo: 'SurveillanceRed.dc.html', camila: 'SurveillanceGreen.dc.html', valentina: 'SurveillanceExtreme.dc.html' };
 const L = { fit: ['var(--fit-solid)', 'No contraindications found'], review: ['var(--review-solid)', 'Requires medical review'], unfit: ['var(--unfit-solid)', 'Contraindication found'] };
 const lt = L[this.props.light ?? ''];
-const three = (this.props.tabs ?? '2') === '3';
+const tabs = this.props.tabs ?? '2';
+const three = tabs === '3' || tabs === '4';
+const AC = { valentina: 'AcclimatizationValentina.dc.html' };
 const sel = (k) => tab === k ? 'true' : 'false';
 const cur = (k) => tab === k ? 'page' : 'false';
-return { no: false, pt: PT[pk] ?? PT.rodrigo, three, ovSel: sel('overview'), svSel: sel('surveillance'), evSel: sel('evaluations'), ovCur: cur('overview'), svCur: cur('surveillance'), evCur: cur('evaluations'),
+return { no: false, pt: PT[pk] ?? PT.rodrigo, three, four: tabs === '4', acHref: AC[pk] ?? 'AcclimatizationStates.dc.html', acSel: sel('acclimatization'), acCur: cur('acclimatization'), acAlert: this.props.acclAlert === true || this.props.acclAlert === 'true', ovSel: sel('overview'), svSel: sel('surveillance'), evSel: sel('evaluations'), ovCur: cur('overview'), svCur: cur('surveillance'), evCur: cur('evaluations'),
 ovHref: H[ex] ?? 'ChartOverviewEvaluations.dc.html', svHref: ex === 'none' ? 'SurveillanceNotEnrolled.dc.html' : (SV[pk] ?? 'SurveillanceRed.dc.html'),
 hasDot: !!lt, dot: lt ? lt[0] : 'transparent', dotLabel: lt ? lt[1] : '',
 notEnrolled: !site, enrolled: !!site, site: site ? site[0] : '', alt: site ? site[1] : '', extreme: !!(site && site[2]),
 canEnroll: ex === 'none', enrollDisabled: ex === 'disabled', reason: this.props.reason ?? 'Only adults (18 or older) can be enrolled.',
-evalFilled: tab !== 'surveillance', evalDefault: tab === 'surveillance' };
+evalFilled: tab !== 'surveillance' && tab !== 'acclimatization', evalDefault: tab === 'surveillance' || tab === 'acclimatization' };
 }
 }
 </script>

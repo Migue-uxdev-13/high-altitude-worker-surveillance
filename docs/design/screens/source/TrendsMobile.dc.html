@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trends · mobile</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="haws-theme.css">
+<link rel="stylesheet" href="ds/haws/components/bundle.css">
+<link rel="stylesheet" href="haws-p4.css">
+<script src="ds/haws/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--link)}a:hover{color:var(--primary-hover)}
+</style>
+</helmet>
+<div style="width: 375px; min-height: 980px; background: var(--page); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px;"><div style="height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border);">
+<span style="font-size: 15px; font-weight: 600;">HAWS</span>
+<button type="button" class="p4-kebab" aria-label="Menu" style="width: 44px; height: 44px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg></button>
+</div><div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 4px;"><h1 style="margin: 0; font-size: 21px; line-height: 28px; font-weight: 600;">Rodrigo Andrés Muñoz Pérez</h1><span style="font-size: 13px; color: var(--text-muted);">Male · 3 Mar 1988 (38 y) · Cerro Alto · 4,200 m</span></div><nav class="haws-tabs" aria-label="Patient chart" style="margin: 8px 0 0; padding: 0 8px;"><a href="#" class="haws-tab" style="text-decoration: none;" aria-selected="false">Overview</a><a href="#" class="haws-tab" style="text-decoration: none;" aria-selected="true">Surveillance</a><a href="#" class="haws-tab" style="text-decoration: none;" aria-selected="false">Acclimatization</a><a href="#" class="haws-tab" style="text-decoration: none;" aria-selected="false">Evaluations</a></nav><div style="padding: 16px;">
+<section class="haws-card"><div class="haws-card-head"><h2 class="haws-card-title">Trends</h2></div>
+<ul class="p4-trend-rows">
+<li><button type="button" class="p4-trend-row p4-trend-row-m" aria-expanded="true"><span style="display: flex; color: var(--text-muted);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600;">Hemoglobin</span><span class="haws-num" style="font-size: 12px; color: var(--text-muted);">1 Dec 2026 · 3 measurements</span><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--error-text);"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5l-5 5l-5-5z" style="fill: currentColor;"></path></svg>Above 18.5</span></span><span class="haws-num" style="font-size: 15px; font-weight: 600; text-align: right;">18.9 g/dL</span></button><div class="p4-trend-panel">
+<p class="haws-num" style="margin: 0; font-weight: 500;">Last 18.9 g/dL on 1 Dec 2026 · 3 measurements · crossed the polycythemia cut-off</p>
+<svg viewBox="0 0 340 220" width="100%" role="img" aria-label="Hemoglobin trend: 17.2, 18.0 and 18.9 g/dL, last value above 18.5." style="display: block; font-family: var(--font-sans); overflow: visible;">
+<line x1="44" x2="296" y1="190.0" y2="190.0" style="stroke: var(--chart-grid); stroke-width: 1;"></line>
+<text x="36" y="194.0" text-anchor="end" style="font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums;">10</text>
+<line x1="44" x2="296" y1="155.2" y2="155.2" style="stroke: var(--chart-grid); stroke-width: 1;"></line>
+<text x="36" y="159.2" text-anchor="end" style="font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums;">12</text>
+<line x1="44" x2="296" y1="120.4" y2="120.4" style="stroke: var(--chart-grid); stroke-width: 1;"></line>
+<text x="36" y="124.4" text-anchor="end" style="font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums;">14</text>
+<line x1="44" x2="296" y1="85.6" y2="85.6" style="stroke: var(--chart-grid); stroke-width: 1;"></line>
+<text x="36" y="89.6" text-anchor="end" style="font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums;">16</text>
+<line x1="44" x2="296" y1="50.8" y2="50.8" style="stroke: var(--chart-grid); stroke-width: 1;"></line>
+<text x="36" y="54.8" text-anchor="end" style="font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums;">18</text>
+<line x1="44" x2="296" y1="16.0" y2="16.0" style="stroke: var(--chart-grid); stroke-width: 1;"></line>
+<text x="36" y="20.0" text-anchor="end" style="font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums;">20</text>
+<line x1="44" x2="296" y1="42.1" y2="42.1" style="stroke: var(--chart-cutoff); stroke-width: 1.5; stroke-dasharray: 5 4;"></line>
+<text x="304" y="46.1" style="font-size: 12px; font-weight: 500; fill: var(--chart-cutoff);">18.5</text>
+<line x1="44" x2="296" y1="155.2" y2="155.2" style="stroke: var(--chart-cutoff); stroke-width: 1.5; stroke-dasharray: 5 4;"></line>
+<text x="304" y="159.2" style="font-size: 12px; font-weight: 500; fill: var(--chart-cutoff);">12</text>
+<polyline points="44.0,64.7 170.0,50.8 296.0,35.1" style="fill: none; stroke: var(--chart-series-1); stroke-width: 2; stroke-linejoin: round;"></polyline>
+<circle cx="44.0" cy="64.7" r="4" style="fill: var(--surface); stroke: var(--chart-series-1); stroke-width: 2;"></circle>
+<circle cx="170.0" cy="50.8" r="4" style="fill: var(--surface); stroke: var(--chart-series-1); stroke-width: 2;"></circle>
+<path d="M296.0 29.1l6 6l-6 6l-6-6z" style="fill: var(--chart-series-1);"></path>
+<text x="296.0" y="23.1" text-anchor="middle" style="font-size: 12px; font-weight: 600; fill: var(--error-text);">Above 18.5</text>
+<text x="44.0" y="212" text-anchor="start" style="font-size: 11px; fill: var(--text-muted);">Jun</text>
+<text x="170.0" y="212" text-anchor="middle" style="font-size: 11px; fill: var(--text-muted);">Sep</text>
+<text x="296.0" y="212" text-anchor="end" style="font-size: 11px; fill: var(--text-muted);">Dec 2026</text>
+</svg>
+<p style="margin: 0; font-size: 12px; color: var(--text-muted);">Dashed lines: polycythemia 18.5 g/dL and anemia 12 g/dL.</p>
+<details style="margin-top: 4px;"><summary style="cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--link);">Show data table</summary><div class="haws-table-wrap" style="margin-top: 8px;"><table class="haws-table"><thead><tr><th scope="col">Date</th><th scope="col">Hb</th><th scope="col">Note</th></tr></thead><tbody><tr style="cursor: default;"><td class="haws-num">2 Jun 2026</td><td class="haws-num">17.2 g/dL</td><td class="haws-num">—</td></tr><tr style="cursor: default;"><td class="haws-num">1 Sep 2026</td><td class="haws-num">18.0 g/dL</td><td class="haws-num">—</td></tr><tr style="cursor: default;"><td class="haws-num">1 Dec 2026</td><td class="haws-num">18.9 g/dL</td><td class="haws-num">◆ Above 18.5</td></tr></tbody></table></div></details>
+</div></li>
+<li><button type="button" class="p4-trend-row p4-trend-row-m" aria-expanded="false"><span style="display: flex; color: var(--text-muted);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600;">Blood pressure</span><span class="haws-num" style="font-size: 12px; color: var(--text-muted);">1 Dec 2026 · 34 measurements</span></span><span class="haws-num" style="font-size: 15px; font-weight: 600; text-align: right;">128/82 mmHg</span></button></li><li><button type="button" class="p4-trend-row p4-trend-row-m" aria-expanded="false"><span style="display: flex; color: var(--text-muted);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600;">BMI</span><span class="haws-num" style="font-size: 12px; color: var(--text-muted);">1 Dec 2026 · 3 measurements</span></span><span class="haws-num" style="font-size: 15px; font-weight: 600; text-align: right;">26.1 kg/m²</span></button></li><li><button type="button" class="p4-trend-row p4-trend-row-m" aria-expanded="false"><span style="display: flex; color: var(--text-muted);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600;">SpO₂</span><span class="haws-num" style="font-size: 12px; color: var(--text-muted);">1 Dec 2026 · 3 measurements</span></span><span class="haws-num" style="font-size: 15px; font-weight: 600; text-align: right;">93 %</span></button></li>
+</ul>
+</section>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 375, "height": 980}}'>
+class Component extends DCLogic {
+renderVals() { return { noop: () => {} }; }
+}
+</script>
+</body>
+</html>

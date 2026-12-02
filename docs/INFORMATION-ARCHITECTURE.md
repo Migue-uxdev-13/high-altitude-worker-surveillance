@@ -304,6 +304,15 @@ flowchart TD
     AL & OK --> TL([Timeline arrival → 24 h → 48 h])
 ```
 
+> **Implementado en la spec 009:** la pestaña muestra una tabla compacta por subida (*Arrival · 24
+> h · 48 h*), con la subida actual abierta y las anteriores colapsadas. Un control de 24 h o 48 h
+> solo se suma a una subida dentro de los 7 días desde su primer control; sus valores salen solo de
+> su evaluación. Cada subida muestra como máximo una alerta "Descend or treat" y la pestaña lleva un
+> ícono rojo cuando el último control de la subida actual la tiene. *New acclimatization control*
+> abre el asistente con el tipo sugerido (`?type=`). Las tendencias viven al final de
+> *Surveillance*: sección *Trends* cerrada con filas de resumen; cada serie (20 puntos) se pide al
+> abrir su fila.
+
 ---
 
 ## 6. Ciclo de vida del paciente

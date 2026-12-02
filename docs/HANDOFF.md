@@ -26,7 +26,8 @@
 | PR #15 (sin spec) | ✅ | Tabaquismo en *Scores*, Framingham chileno sugerido y sobrescribible (D27, `docs/terminology/framingham-chile.md`), revisión con tiles por grupo |
 | `006-occupational-enrollment` | ✅ | Inscripción en vigilancia (RUT si falta, aviso SEREMI), cambio de faena y término con historial, badge y sección en *Overview*, columna *Surveillance*, `/worksites` y tarjeta en Home; seed `npm run seed:worksites` cargado en el servidor |
 | `007-fitness-engine` | ✅ | Motor de reglas sin pantallas: semáforo con razones trazables (`evaluateFitness`), vigencia (`examValidity`), Cockcroft-Gault, mapper FHIR → resumen (`toSnapshot`) y `npm run fitness:report` de solo lectura. Reglas y fuentes en `docs/terminology/fitness-rules.md` |
-| `008-surveillance-tab` | 🔄 en PR | Pestaña *Surveillance*: semáforo con razones expandibles y nota SEREMI, decisión de aptitud (`DiagnosticReport` local, vigencia del examen, restricciones, anulación), exposición, tabla de 6 exámenes, punto de color en la pestaña y semáforo compacto en *Overview*; `npm run seed:surveillance` (Camila Rojas, Rodrigo Muñoz, Valentina Díaz) cargado en el servidor |
+| `008-surveillance-tab` | ✅ | Pestaña *Surveillance*: semáforo con razones expandibles y nota SEREMI, decisión de aptitud (`DiagnosticReport` local, vigencia del examen, restricciones, anulación), exposición, tabla de 6 exámenes, punto de color en la pestaña y semáforo compacto en *Overview*; `npm run seed:surveillance` (Camila Rojas, Rodrigo Muñoz, Valentina Díaz) cargado en el servidor |
+| `009-trends-acclimatization` | 🔄 en PR | Sección *Trends* en *Surveillance* (cerrada; Hb con cortes por sexo, PA 139/89, IMC 30/35, SpO₂; Recharts en diferido) y pestaña *Acclimatization* (tabla por subida con ventana de 7 días, alerta "Descend or treat", ícono en la pestaña, *New acclimatization control* con tipo sugerido). `npm run spike:trends` |
 
 ## 2. Siguiente paso
 
@@ -36,9 +37,9 @@
    - que una persona externa siga el README (SC-003 de la 004).
    El paciente de prueba "Spike Evaluacion Prueba" queda archivado a propósito (decisión del
    responsable).
-2. Después, la **spec 009** (segunda parte de la Fase 7): tendencias (Hb con cortes, PA, IMC, SpO₂)
-   y pestaña *Acclimatization* (llegada, 24 h, 48 h, alerta de Lake Louise). Valentina Díaz (seed)
-   tiene Lake Louise 7 a las 24 h para probarla.
+   - revisar a mano la vista a 375 px de *Trends* y *Acclimatization* (spec 009).
+2. Después, la **Fase 8** (seed completo, 6–10 trabajadores con `--reset`). La Fase 7 quedó
+   completa con las specs 008 y 009.
 
 **Lo que ya sirve para el Hito B:**
 - `searchByOffset` (`src/fhir/offsetSearch.ts`): toda lista de recursos debe leerse así (D23).
@@ -71,6 +72,7 @@
 | `focus` está indexado; `date=gt{hoy}` sobre un `effectivePeriod` abierto coincide y uno cerrado hoy o antes no | Asignación vigente = periodo sin fin, buscable por paciente y por faena (spec 006 R1, R2) |
 | `_include=Observation:subject` ≈ 10,6 s | No usar `_include`: leer pacientes y empresas por id (spec 006 R5) |
 | Reunir los datos del semáforo (18 lecturas en paralelo) tarda 12,8 s de mediana y 17,6 s de máximo; manda la búsqueda de condiciones. Traer todos los Encounter (Synthea, 20–37 por paciente) subía a 30,8 s | Leer solo las evaluaciones de la app (`evaluationListFilter`) y, en la UI, reutilizar las cachés de la ficha (spec 007 R1) |
+| Tendencias y aclimatación (spike 009): `_summary=count` de 4 temas en paralelo 0,12–0,35 s; una serie de 14–20 puntos por posición < 1 s; 9 lecturas de un resultado por encuentro (3 controles) 0,39 s | Filas de *Trends* con cuenta + cachés; serie solo al abrir la fila; valores de un control solo de su encuentro (spec 009 R2–R5) |
 
 Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-management/research.md` (R5, R5b, R6).
 
