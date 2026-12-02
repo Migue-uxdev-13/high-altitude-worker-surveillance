@@ -1,7 +1,8 @@
 import { Anchor, Breadcrumbs, Button, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import { EVALUATION_TYPES, type EvaluationType } from '@/fhir/profiles';
 import { StatusAlert } from '@/components/status';
 import {
   blockedReason,
@@ -151,7 +152,13 @@ function Wizard({
 }) {
   const navigate = useNavigate();
   const save = useSaveEvaluation(patientId);
-  const [initial] = useState(() => defaultEvaluationValues(new Date(), readLastProfessional()));
+  const [params] = useSearchParams();
+  // "New acclimatization control" preselects the suggested type (spec 009 FR-011); invalid → ignored
+  const [initial] = useState(() => {
+    const v = defaultEvaluationValues(new Date(), readLastProfessional());
+    const t = params.get('type');
+    return t && t in EVALUATION_TYPES ? { ...v, type: t as EvaluationType } : v;
+  });
   const [values, setValues] = useState<EvaluationFormValues>(initial);
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [visited, setVisited] = useState<Set<WizardStep>>(new Set([step]));
