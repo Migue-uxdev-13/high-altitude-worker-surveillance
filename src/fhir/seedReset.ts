@@ -1,5 +1,10 @@
 import type { Patient } from 'fhir/r4';
-import { MAX_DEPENDENTS, type DeletionPlan } from './patientTransactions';
+import {
+  deletionPhases,
+  MAX_DEPENDENTS,
+  type DeletionPlan,
+  type Dependent,
+} from './patientTransactions';
 import { PROJECT_TAG_SYSTEM } from './tags';
 
 /**
@@ -17,7 +22,7 @@ const isSeed = (p: Patient) =>
 
 export function planSeedReset(
   patient: (Patient & { id: string }) | undefined,
-  dependents: { type: string; id: string }[],
+  dependents: Dependent[],
   foreignCount: number,
 ): SeedResetPlan {
   if (!patient) return { kind: 'absent' };
@@ -27,7 +32,17 @@ export function planSeedReset(
     (d) => d.type !== 'AuditEvent' && !(d.type === 'Patient' && d.id === patient.id),
   );
   if (own.length >= MAX_DEPENDENTS) return { kind: 'skip', reason: 'too many linked records' };
-  return { kind: 'delete', plan: { patientId: patient.id, dependents: own, tooMany: false } };
+  // Records that point to others go first (HAPI-0389), as in the app's deletion
+  const phases = deletionPhases(own);
+  return {
+    kind: 'delete',
+    plan: {
+      patientId: patient.id,
+      dependents: own.map(({ type, id }) => ({ type, id })),
+      tooMany: false,
+      ...(phases.length ? { phases } : {}),
+    },
+  };
 }
 
 /** Line printed for a worker: dry run ("would delete") or after deleting. */

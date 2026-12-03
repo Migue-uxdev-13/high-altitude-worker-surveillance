@@ -13,8 +13,13 @@
  */
 import type { Bundle, Location, Observation, Organization, Patient } from 'fhir/r4';
 import { framinghamParams } from '../src/fhir/fitnessSearch.ts';
-import { PATIENT_COMPARTMENT_TYPES } from '../src/fhir/patientDependents.ts';
-import { buildDeleteTransaction } from '../src/fhir/patientTransactions.ts';
+import { elementsFor, PATIENT_COMPARTMENT_TYPES } from '../src/fhir/patientDependents.ts';
+import {
+  buildDeletePhaseTransactions,
+  buildDeleteTransaction,
+  linkRefs,
+  type Dependent,
+} from '../src/fhir/patientTransactions.ts';
 import { localToday, currentAssignmentParams } from '../src/fhir/occupationalSearch.ts';
 import {
   COMPANY_RUT_SYSTEM,
@@ -175,21 +180,29 @@ async function resetWorker(w: SeedWorker, confirmed: boolean): Promise<void> {
       identifier: rutCondition(w).slice('identifier='.length),
     })
   ).resources[0];
-  const dependents: { type: string; id: string }[] = [];
+  const dependents: Dependent[] = [];
   let foreign = 0;
   if (patient) {
     const notSeed = projectTagParam('seed');
     for (const type of PATIENT_COMPARTMENT_TYPES) {
       const [ids, others] = await Promise.all([
-        search<{ id: string }>(type, { patient: patient.id, _elements: 'id', _count: '200' }),
+        search<{ id: string } & Parameters<typeof linkRefs>[0]>(type, {
+          patient: patient.id,
+          _elements: elementsFor(type),
+          _count: '200',
+        }),
         search(type, { patient: patient.id, '_tag:not': notSeed, _summary: 'count' }),
       ]);
-      dependents.push(...ids.resources.map((r) => ({ type, id: r.id })));
+      dependents.push(...ids.resources.map((r) => ({ type, id: r.id, refs: linkRefs(r) })));
       foreign += others.total ?? 0;
     }
   }
   const plan = planSeedReset(patient, dependents, foreign);
   if (confirmed && plan.kind === 'delete') {
+    for (const phase of buildDeletePhaseTransactions(plan.plan)) {
+      const r = await client.request('POST', '', { body: phase });
+      if (r.status >= 300) throw new Error(`delete HTTP ${r.status} · ${summarizeBody(r.body)}`);
+    }
     const res = await client.request('POST', '', {
       body: buildDeleteTransaction({
         plan: plan.plan,

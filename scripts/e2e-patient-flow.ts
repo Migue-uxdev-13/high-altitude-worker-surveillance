@@ -11,7 +11,7 @@ import { FhirError } from '../src/fhir/errors';
 import { newPatientFromForm, applyPatientForm } from '../src/fhir/patientWrite';
 import {
   buildArchiveTransaction,
-  buildDeleteTransaction,
+  buildDeletePhaseTransactions, buildDeleteTransaction,
   buildRestoreTransaction,
   MAX_DEPENDENTS,
   planDeletion,
@@ -66,6 +66,14 @@ async function main() {
     resourceType: 'Bundle', type: 'transaction',
     entry: Array.from({ length: 29 }, () => ({ resource: obs, request: { method: 'POST' as const, url: 'Observation' } })),
   });
+  // A calculated value that points to another record of the patient (like the app's BMI and
+  // Framingham): deleting both in one transaction fails with HAPI-0389 (fix 2026-12-03).
+  const derived = await client.create<Observation>({
+    ...obs,
+    code: { coding: [{ system: 'http://loinc.org', code: '39156-5' }] },
+    valueQuantity: { value: 24, unit: 'kg/m2', system: 'http://unitsofmeasure.org', code: 'kg/m2' },
+    derivedFrom: [{ reference: `Observation/${(o.resource as Observation).id}` }],
+  });
 
   const r1 = await client.read<P>('Patient', id);
   step = 'edit';
@@ -91,7 +99,9 @@ async function main() {
   r = await client.read<P>('Patient', id);
   const bundle = await findPatientDependents(client, id, { limit: MAX_DEPENDENTS });
   const plan = planDeletion(r.resource, bundle);
-  check('deletion plan finds all 30 Observations, skips AuditEvents', plan.dependents.length === 30 && plan.dependents.some((d) => d.id === (o.resource as Observation).id) && !plan.dependents.some((d) => d.type === 'AuditEvent'), `${plan.dependents.length} dependents`);
+  check('deletion plan finds all 31 Observations, skips AuditEvents', plan.dependents.length === 31 && plan.dependents.some((d) => d.id === (o.resource as Observation).id) && !plan.dependents.some((d) => d.type === 'AuditEvent'), `${plan.dependents.length} dependents`);
+  check('the calculated value is deleted first, in its own transaction', JSON.stringify(plan.phases) === JSON.stringify([[{ type: 'Observation', id: (derived.resource as Observation).id }]]));
+  for (const phase of buildDeletePhaseTransactions(plan)) await client.transaction(phase);
   await client.transaction(buildDeleteTransaction({ plan, reason: { code: 'created-in-error' }, now: new Date() }));
 
   const gone = await Promise.all([client.read('Patient', id), client.read('Observation', (o.resource as Observation).id!)].map((p) => p.then(() => 'exists', (e: unknown) => (e instanceof FhirError ? e.kind : 'error'))));
