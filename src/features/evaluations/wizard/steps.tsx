@@ -22,6 +22,7 @@ import {
   type VitalField,
 } from '@/domain/evaluationValues';
 import { EVALUATION_TYPES } from '@/fhir/profiles';
+import { isControlType } from '@/domain/acclimatizationForm';
 import { LLS_ITEMS, STUDY_LABELS } from '../labels';
 import { formatDate, formatDateTime } from '@/features/patients/format';
 import {
@@ -182,7 +183,10 @@ export function TypeStep(p: StepProps) {
         placeholder="Select a type"
         value={p.values.type}
         issue={p.shown.type}
-        options={Object.entries(EVALUATION_TYPES).map(([value, label]) => ({ value, label }))}
+        options={Object.entries(EVALUATION_TYPES)
+          // Acclimatization controls have their own form (Acclimatization tab).
+          .filter(([value]) => !isControlType(value))
+          .map(([value, label]) => ({ value, label }))}
         onChange={(v) => {
           p.set('type', v);
           p.touch('type');
@@ -312,54 +316,62 @@ export function LabStep(p: StepProps) {
   );
 }
 
-export function ScoresStep(p: StepProps) {
+type LakeLouiseProps = Pick<StepProps, 'values' | 'shown' | 'set' | 'touch'> & {
+  /** Replaces the default explanation under the title. */
+  intro?: string;
+};
+
+/** Lake Louise 2018 (DS49): four symptoms 0–3 with a read-only total, and the optional functional item. */
+export function LakeLouiseCard({ intro, ...p }: LakeLouiseProps) {
   const total = lakeLouiseTotal(p.values.lls);
   return (
-    <Stack gap="md">
-      <Paper withBorder radius="md" p="lg" bg="var(--haws-surface)">
-        <Stack gap="xs">
-          <Group justify="space-between" align="baseline">
-            <Title order={2} fz={17}>
-              Lake Louise score (2018)
-            </Title>
-            <Text
-              className="haws-num"
-              fw={600}
-              aria-label={`Lake Louise total, ${total ?? 0} of 12`}
-            >
-              Total {total ?? '–'} / 12
-            </Text>
-          </Group>
-          <Text size="sm" c="var(--haws-text-muted)">
-            If you record one symptom, all four are required. The total is the sum of the four
-            symptoms and is read-only.
+    <Paper withBorder radius="md" p="lg" bg="var(--haws-surface)">
+      <Stack gap="xs">
+        <Group justify="space-between" align="baseline">
+          <Title order={2} fz={17}>
+            Lake Louise score (2018)
+          </Title>
+          <Text className="haws-num" fw={600} aria-label={`Lake Louise total, ${total ?? 0} of 12`}>
+            Total {total ?? '–'} / 12
           </Text>
-          <div>
-            {LLS_SYMPTOMS.map((k) => (
-              <ScoreSegment
-                key={k}
-                name={`lls-${k}`}
-                label={LLS_ITEMS[k].label}
-                levels={LLS_ITEMS[k].levels}
-                value={p.values.lls[k]}
-                issue={p.shown[`lls.${k}`]}
-                onChange={(v) => {
-                  p.set(`lls.${k}`, v);
-                  p.touch(`lls.${k}`);
-                }}
-              />
-            ))}
+        </Group>
+        <Text size="sm" c="var(--haws-text-muted)">
+          {intro ??
+            'If you record one symptom, all four are required. The total is the sum of the four symptoms and is read-only.'}
+        </Text>
+        <div>
+          {LLS_SYMPTOMS.map((k) => (
             <ScoreSegment
-              name="lls-functional"
-              label={LLS_ITEMS.functional.label}
-              levels={LLS_ITEMS.functional.levels}
-              value={p.values.lls.functional}
-              optional="Not answered · Not added to the total"
-              onChange={(v) => p.set('lls.functional', v)}
+              key={k}
+              name={`lls-${k}`}
+              label={LLS_ITEMS[k].label}
+              levels={LLS_ITEMS[k].levels}
+              value={p.values.lls[k]}
+              issue={p.shown[`lls.${k}`]}
+              onChange={(v) => {
+                p.set(`lls.${k}`, v);
+                p.touch(`lls.${k}`);
+              }}
             />
-          </div>
-        </Stack>
-      </Paper>
+          ))}
+          <ScoreSegment
+            name="lls-functional"
+            label={LLS_ITEMS.functional.label}
+            levels={LLS_ITEMS.functional.levels}
+            value={p.values.lls.functional}
+            optional="Not answered · Not added to the total"
+            onChange={(v) => p.set('lls.functional', v)}
+          />
+        </div>
+      </Stack>
+    </Paper>
+  );
+}
+
+export function ScoresStep(p: StepProps) {
+  return (
+    <Stack gap="md">
+      <LakeLouiseCard {...p} />
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         <StepCard title="PSQI">
           <NumberField

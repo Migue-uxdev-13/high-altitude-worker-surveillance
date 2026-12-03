@@ -46,6 +46,7 @@ flowchart TD
     PC --> PE["🅰 Edit patient<br/>/patients/:id/edit"]
     EV --> EN["🅱 New evaluation<br/>/patients/:id/evaluations/new"]
     EV --> ED["🅱 Evaluation detail<br/>/patients/:id/evaluations/:encId"]
+    AC --> AN["🅱 New acclimatization control<br/>/patients/:id/acclimatization/new"]
     WS --> WD["🅱 Worksite detail<br/>/worksites/:id"]
 
     subgraph DIALOGS["Diálogos (modales sobre la ficha o la lista)"]
@@ -76,6 +77,7 @@ flowchart TD
 | `/patients/:id` | **Patient chart · Overview** | 🅰 | Encabezado demográfico. Tarjetas: Vital signs (último valor, fecha, historial), Active conditions (disorders + *findings* colapsable), Active medications | Edit · Archive · Delete · 🅱 Enroll · 🅱 Add condition / medication · 🅱 Mark as entered in error | Patient, Observation, Condition, MedicationRequest, MedicationStatement |
 | `/patients/:id/surveillance` | **Surveillance** | 🅱 | Fitness light + razones (con fuente). Disclaimer. Exposición actual (faena, altitud, turno, tipo). Tendencias (Hb con cortes, PA, IMC, SpO₂). Tabla de exámenes con vigencia. Última decisión de aptitud | Record fitness decision · Change worksite · New evaluation | Observation, Condition, MedicationStatement/Request, DiagnosticReport, Encounter, Location |
 | `/patients/:id/acclimatization` | **Acclimatization** | 🅱 | Controles de llegada, 24 h y 48 h: SpO₂, PA, Lake Louise por síntoma y total. Alerta de descenso | New acclimatization control | Encounter, Observation |
+| `/patients/:id/acclimatization/new` | **New acclimatization control** | 🅱 | Formulario corto: control (Arrival · 24 h · 48 h), fecha y hora, profesional, PA, SpO₂ y Lake Louise; alerta "Descend or treat" en vivo | Save control · Cancel | Encounter, Observation |
 | `/patients/:id/evaluations` | **Evaluations** | 🅱 | Línea de tiempo de evaluaciones (tipo, fecha, profesional, resultado) | New evaluation · Open detail | Encounter, DiagnosticReport |
 | `/patients/:id/evaluations/new` | **New evaluation** | 🅱 | Asistente por pasos (ver §5.7) | Save (transaction) · Cancel | Encounter, Observation, DiagnosticReport |
 | `/patients/:id/evaluations/:encId` | **Evaluation detail** | 🅱 | Todo lo registrado en esa visita | Mark item as entered in error | Encounter + `_revinclude` |
@@ -241,7 +243,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([New evaluation]) --> S1["Step 1 · Type & date<br/>pre-employment · periodic · surveillance · sporadic · extreme · exit · acclimatization"]
+    A([New evaluation]) --> S1["Step 1 · Type & date<br/>pre-employment · periodic · surveillance · sporadic · extreme · exit"]
     S1 --> S2["Step 2 · Vital signs<br/>BP · HR · Temp · RR · SpO₂ · weight · height · BMI (auto, editable)"]
     S2 --> S3["Step 3 · Laboratory<br/>Hb · Hct · glucose · creatinine · HbA1c · lipids"]
     S3 --> S4["Step 4 · Scores<br/>Lake Louise (per symptom) · PSQI · Framingham %"]
@@ -309,7 +311,10 @@ flowchart TD
 > solo se suma a una subida dentro de los 7 días desde su primer control; sus valores salen solo de
 > su evaluación. Cada subida muestra como máximo una alerta "Descend or treat" y la pestaña lleva un
 > ícono rojo cuando el último control de la subida actual la tiene. *New acclimatization control*
-> abre el asistente con el tipo sugerido (`?type=`). Las tendencias viven al final de
+> abre un formulario propio con el tipo sugerido (`?type=`; antes abría el asistente de evaluación):
+> solo control, fecha, profesional, PA, SpO₂ y Lake Louise, con la alerta en vivo y al menos un valor
+> obligatorio. Se guarda con la misma transacción que una evaluación, y el asistente ya no ofrece los
+> tipos de aclimatación. Las tendencias viven al final de
 > *Surveillance*: sección *Trends* cerrada con filas de resumen; cada serie (20 puntos) se pide al
 > abrir su fila.
 

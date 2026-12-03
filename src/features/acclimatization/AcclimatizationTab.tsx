@@ -40,7 +40,7 @@ function NewControlButton({ patientId, ascents }: { patientId: string; ascents: 
   return (
     <Button
       component={Link}
-      to={`/patients/${patientId}/evaluations/new/type?type=${type}`}
+      to={`/patients/${patientId}/acclimatization/new?type=${type}`}
       size="xs"
       variant="default"
       leftSection={<IconPlus size={14} />}

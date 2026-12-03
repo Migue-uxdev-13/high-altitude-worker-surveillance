@@ -9,6 +9,7 @@ import { EvaluationDetailPage } from '@/features/evaluations/EvaluationDetailPag
 import { EvaluationsTab } from '@/features/evaluations/EvaluationsTab';
 import { SurveillanceTab } from '@/features/surveillance/SurveillanceTab';
 import { AcclimatizationTab } from '@/features/acclimatization/AcclimatizationTab';
+import { NewControlPage } from '@/features/acclimatization/NewControlPage';
 import { EvaluationWizardPage } from '@/features/evaluations/wizard/EvaluationWizardPage';
 import { WorksiteDetailPage } from '@/features/occupational/WorksiteDetailPage';
 import { WorksitesPage } from '@/features/occupational/WorksitesPage';
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
           { path: 'evaluations', element: <EvaluationsTab /> },
         ],
       },
+      { path: '/patients/:id/acclimatization/new', element: <NewControlPage /> },
       { path: '/patients/:id/evaluations/new', element: <Navigate to="type" replace /> },
       { path: '/patients/:id/evaluations/new/:step', element: <EvaluationWizardPage /> },
       { path: '/patients/:id/evaluations/:encId', element: <EvaluationDetailPage /> },
