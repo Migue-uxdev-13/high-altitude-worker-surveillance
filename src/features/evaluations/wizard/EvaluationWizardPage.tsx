@@ -1,8 +1,7 @@
 import { Anchor, Breadcrumbs, Button, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
-import { EVALUATION_TYPES, type EvaluationType } from '@/fhir/profiles';
+import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router';
 import { StatusAlert } from '@/components/status';
 import {
   blockedReason,
@@ -26,6 +25,7 @@ import { useConditions } from '@/features/chart/api';
 import { findActiveDuplicate } from '@/fhir/clinicalItems';
 import type { Patient } from 'fhir/r4';
 import { useSaveEvaluation } from '../api';
+import { readLastProfessional, saveErrorText, saveLastProfessional } from '../wizardShared';
 import { DiscardEvaluationDialog, Stepper, WizardFooter } from './WizardChrome';
 import {
   LabStep,
@@ -43,24 +43,6 @@ import {
  * survives moving between them. Leaving with data asks to discard (FR-014).
  */
 
-const LAST_PROFESSIONAL_KEY = 'haws:last-professional:v1';
-
-function readLastProfessional(): string {
-  try {
-    return localStorage.getItem(LAST_PROFESSIONAL_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function saveLastProfessional(name: string) {
-  try {
-    localStorage.setItem(LAST_PROFESSIONAL_KEY, name.trim());
-  } catch {
-    // Storage blocked: the next evaluation just starts empty.
-  }
-}
-
 function setPath(
   values: EvaluationFormValues,
   path: string,
@@ -69,23 +51,6 @@ function setPath(
   const [a, b] = path.split('.') as [keyof EvaluationFormValues, string | undefined];
   if (!b) return { ...values, [a]: value };
   return { ...values, [a]: { ...(values[a] as object), [b]: value } };
-}
-
-function saveErrorText(e: unknown): { message: string; retry: boolean } {
-  if (e instanceof FhirError && e.kind === 'not-found')
-    return { message: 'This patient no longer exists.', retry: false };
-  if (e instanceof FhirError && e.kind === 'timeout')
-    return {
-      message:
-        'The FHIR server did not respond after 40 s. Your data is still here. Retry, or check back in a few minutes.',
-      retry: true,
-    };
-  if (e instanceof FhirError && (e.kind === 'invalid' || e.kind === 'conflict'))
-    return { message: e.message, retry: false };
-  return {
-    message: `${e instanceof Error ? e.message : 'Unexpected error.'} Your data is still here.`,
-    retry: true,
-  };
 }
 
 export function EvaluationWizardPage() {
@@ -152,13 +117,7 @@ function Wizard({
 }) {
   const navigate = useNavigate();
   const save = useSaveEvaluation(patientId);
-  const [params] = useSearchParams();
-  // "New acclimatization control" preselects the suggested type (spec 009 FR-011); invalid → ignored
-  const [initial] = useState(() => {
-    const v = defaultEvaluationValues(new Date(), readLastProfessional());
-    const t = params.get('type');
-    return t && t in EVALUATION_TYPES ? { ...v, type: t as EvaluationType } : v;
-  });
+  const [initial] = useState(() => defaultEvaluationValues(new Date(), readLastProfessional()));
   const [values, setValues] = useState<EvaluationFormValues>(initial);
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [visited, setVisited] = useState<Set<WizardStep>>(new Set([step]));
