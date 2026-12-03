@@ -20,7 +20,15 @@ type Props = {
   showDuplicateHint?: boolean;
 };
 
-const Section = ({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) => (
+const Section = ({
+  title,
+  children,
+  first,
+}: {
+  title: string;
+  children: ReactNode;
+  first?: boolean;
+}) => (
   <Box p="md" style={first ? undefined : { borderTop: '1px solid var(--haws-border)' }}>
     <Text size="xs" fw={600} tt="uppercase" lts="0.06em" c="dimmed" mb="sm">
       {title}
@@ -71,8 +79,18 @@ export function PatientForm({
         <Card p={0}>
           <Section title="Identity" first>
             <Group grow align="flex-start" wrap="wrap">
-              <TextInput label="Given name(s)" withAsterisk error={errors.given?.message} {...register('given')} />
-              <TextInput label="Family name(s)" withAsterisk error={errors.family?.message} {...register('family')} />
+              <TextInput
+                label="Given name(s)"
+                withAsterisk
+                error={errors.given?.message}
+                {...register('given')}
+              />
+              <TextInput
+                label="Family name(s)"
+                withAsterisk
+                error={errors.family?.message}
+                {...register('family')}
+              />
             </Group>
             <Controller
               control={control}
@@ -123,8 +141,18 @@ export function PatientForm({
           </Section>
           <Section title="Contact">
             <Group grow align="flex-start" wrap="wrap">
-              <TextInput label="Phone" type="tel" error={errors.phone?.message} {...register('phone')} />
-              <TextInput label="Email" type="email" error={errors.email?.message} {...register('email')} />
+              <TextInput
+                label="Phone"
+                type="tel"
+                error={errors.phone?.message}
+                {...register('phone')}
+              />
+              <TextInput
+                label="Email"
+                type="email"
+                error={errors.email?.message}
+                {...register('email')}
+              />
             </Group>
           </Section>
           {extraSection}
@@ -132,10 +160,15 @@ export function PatientForm({
             justify="space-between"
             p="md"
             wrap="wrap"
-            style={{ background: 'var(--haws-surface-muted)', borderTop: '1px solid var(--haws-border)' }}
+            style={{
+              background: 'var(--haws-surface-muted)',
+              borderTop: '1px solid var(--haws-border)',
+            }}
           >
             <Text size="xs" c="dimmed">
-              {showDuplicateHint ? 'If the RUT already exists, you will be offered the existing record.' : ''}
+              {showDuplicateHint
+                ? 'If the RUT already exists, you will be offered the existing record.'
+                : ''}
             </Text>
             <Group gap="sm">
               <Button variant="default" onClick={onCancel} disabled={submitting}>

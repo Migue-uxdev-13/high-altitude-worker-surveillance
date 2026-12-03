@@ -18,14 +18,42 @@ describe('buildPatientFilterParams', () => {
     expect(p.name).toBe('ana');
     expect(p).not.toHaveProperty('name:contains');
   });
+  it('searches the RUN identifier when the term reads as a RUT', () => {
+    const p = buildPatientFilterParams({ term: '12.345.678-5' });
+    expect(p.identifier).toBe('http://regcivil.cl/Validacion/RUN|12345678-5');
+    expect(p).not.toHaveProperty('name');
+  });
+  it('adds gender, birth date bounds and the id constraint as one comma-separated parameter', () => {
+    expect(
+      buildPatientFilterParams({
+        gender: 'female',
+        birthDate: ['le1986-12-02', 'gt1960-12-02'],
+        ids: { mode: 'in', values: ['a', 'b'] },
+      }),
+    ).toEqual({
+      'active:not': 'false',
+      gender: 'female',
+      birthdate: ['le1986-12-02', 'gt1960-12-02'],
+      _id: 'a,b',
+    });
+    expect(buildPatientFilterParams({ ids: { mode: 'not-in', values: ['a', 'b'] } })).toEqual({
+      'active:not': 'false',
+      '_id:not': 'a,b',
+    });
+  });
   it('ignores empty or whitespace terms', () => {
-    for (const term of ['', '   ', undefined]) expect(buildPatientFilterParams({ term })).not.toHaveProperty('name');
+    for (const term of ['', '   ', undefined])
+      expect(buildPatientFilterParams({ term })).not.toHaveProperty('name');
   });
 });
 
 describe('count and row params', () => {
   it('counts with the same filters', () => {
-    expect(buildPatientCountParams({ term: 'tre' })).toEqual({ 'active:not': 'false', name: 'tre', _summary: 'count' });
+    expect(buildPatientCountParams({ term: 'tre' })).toEqual({
+      'active:not': 'false',
+      name: 'tre',
+      _summary: 'count',
+    });
   });
   it('ACTIVE_COUNT_PARAMS requests only the active count', () => {
     expect(ACTIVE_COUNT_PARAMS).toEqual({ 'active:not': 'false', _summary: 'count' });

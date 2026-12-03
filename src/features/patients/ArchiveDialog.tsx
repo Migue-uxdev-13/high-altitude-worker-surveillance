@@ -9,7 +9,13 @@ import { fetchPatientRecord, useArchivePatient } from './api';
 
 const MAX_REASON = 500;
 
-type Props = { patientId: string; patientName: string; opened: boolean; onClose: () => void; onArchived?: () => void };
+type Props = {
+  patientId: string;
+  patientName: string;
+  opened: boolean;
+  onClose: () => void;
+  onArchived?: () => void;
+};
 
 /** Archive patient (ArchiveDialog.dc.html, Modal.md): reversible, optional reason. */
 export function ArchiveDialog({ patientId, patientName, opened, onClose, onArchived }: Props) {
@@ -30,7 +36,11 @@ export function ArchiveDialog({ patientId, patientName, opened, onClose, onArchi
     try {
       const record = await fetchPatientRecord(qc, patientId);
       await archive.mutateAsync({ record, reason: reason.trim() || undefined });
-      notifications.show({ color: 'green', title: 'Patient archived', message: `${patientName} is hidden from the list.` });
+      notifications.show({
+        color: 'green',
+        title: 'Patient archived',
+        message: `${patientName} is hidden from the list.`,
+      });
       setReason('');
       onClose();
       onArchived?.();
@@ -41,10 +51,17 @@ export function ArchiveDialog({ patientId, patientName, opened, onClose, onArchi
 
   const error = archive.error;
   return (
-    <Modal opened={opened} onClose={close} title="Archive patient" size="md" fullScreen={fullScreen}>
+    <Modal
+      opened={opened}
+      onClose={close}
+      title="Archive patient"
+      size="md"
+      fullScreen={fullScreen}
+    >
       <Stack gap="md">
         <Text size="sm">
-          <strong>{patientName}</strong> will be hidden from the patient list. You can restore the record at any time.
+          <strong>{patientName}</strong> will be hidden from the patient list. You can restore the
+          record at any time.
         </Text>
         <Textarea
           label="Reason (optional)"

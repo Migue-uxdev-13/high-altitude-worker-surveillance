@@ -1,4 +1,14 @@
-import { Anchor, Box, Breadcrumbs, Button, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import {
+  Anchor,
+  Box,
+  Breadcrumbs,
+  Button,
+  Loader,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -39,7 +49,11 @@ function NewPatient() {
           try {
             const result = await create.mutateAsync(values);
             if (result.created) {
-              notifications.show({ color: 'green', title: 'Patient created', message: displayName(result.record.resource) });
+              notifications.show({
+                color: 'green',
+                title: 'Patient created',
+                message: displayName(result.record.resource),
+              });
               navigate(`/patients/${result.record.resource.id}`);
             } else {
               setExistingId(result.existingId);
@@ -80,7 +94,11 @@ function EditPatient() {
 
   useEffect(() => {
     if (patient.data && isArchived(patient.data.resource)) {
-      notifications.show({ color: 'gray', title: 'Archived patient', message: 'Restore the patient to edit.' });
+      notifications.show({
+        color: 'gray',
+        title: 'Archived patient',
+        message: 'Restore the patient to edit.',
+      });
     }
   }, [patient.data]);
 
@@ -88,7 +106,10 @@ function EditPatient() {
   if (patient.isError) {
     const notFound = patient.error instanceof FhirError && patient.error.kind === 'not-found';
     return (
-      <StatusAlert tone={notFound ? 'neutral' : 'unfit'} title={notFound ? 'Patient not found' : 'Could not load the patient'}>
+      <StatusAlert
+        tone={notFound ? 'neutral' : 'unfit'}
+        title={notFound ? 'Patient not found' : 'Could not load the patient'}
+      >
         <Anchor component={Link} to="/patients" size="sm">
           Back to patients
         </Anchor>
@@ -100,7 +121,8 @@ function EditPatient() {
   if (isArchived(record.resource)) return <Navigate to={`/patients/${id}`} replace />;
 
   const name = displayName(record.resource);
-  const genderNeedsChoice = record.resource.gender !== 'male' && record.resource.gender !== 'female';
+  const genderNeedsChoice =
+    record.resource.gender !== 'male' && record.resource.gender !== 'female';
 
   const reload = async () => {
     await qc.invalidateQueries({ queryKey: patientKeys.detail(id) });
@@ -140,7 +162,8 @@ function EditPatient() {
           <>
             {genderNeedsChoice && (
               <StatusAlert tone="review" title="Gender needs a value">
-                This record has gender “{record.resource.gender ?? 'unknown'}”. Select Male or Female to continue.
+                This record has gender “{record.resource.gender ?? 'unknown'}”. Select Male or
+                Female to continue.
               </StatusAlert>
             )}
             {conflict && (
@@ -166,7 +189,12 @@ function EditPatient() {
               label="FHIR id"
               value={id}
               readOnly
-              styles={{ input: { background: 'var(--haws-surface-muted)', fontFamily: 'var(--mantine-font-family-monospace)' } }}
+              styles={{
+                input: {
+                  background: 'var(--haws-surface-muted)',
+                  fontFamily: 'var(--mantine-font-family-monospace)',
+                },
+              }}
             />
             <Text size="xs" c="dimmed" mt="xs">
               Identifiers and data this app does not manage are preserved.

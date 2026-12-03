@@ -7,7 +7,7 @@ import type { FhirClient } from './client';
  * as one `_summary=count` plus one `_count=1&_offset=k` search per position, all in parallel.
  */
 
-type Params = Record<string, string>;
+type Params = Record<string, string | string[]>;
 
 export type OffsetSearchOptions = {
   /** Stable sort, so positions do not overlap (e.g. `family`, `-date`, `_id`). */
@@ -29,7 +29,10 @@ export type OffsetSearchOptions = {
 
 export type OffsetSearchResult<T extends Resource> = { resources: T[]; total: number };
 
-export function positionsFor(total: number, opts: { max?: number; offsets?: readonly number[] }): number[] {
+export function positionsFor(
+  total: number,
+  opts: { max?: number; offsets?: readonly number[] },
+): number[] {
   if (opts.offsets) return opts.offsets.filter((k) => Number.isInteger(k) && k >= 0 && k < total);
   const n = Math.min(total, Math.max(0, opts.max ?? 0));
   return Array.from({ length: n }, (_, k) => k);
@@ -45,7 +48,11 @@ export async function searchByOffset<T extends Resource>(
   const total = (await client.search<T>(type, { ...filter, _summary: 'count' }, read)).total ?? 0;
   const rows = await Promise.all(
     positionsFor(total, opts).map((offset) =>
-      client.search<T>(type, { ...filter, _sort: opts.sort, _count: '1', _offset: String(offset) }, read),
+      client.search<T>(
+        type,
+        { ...filter, _sort: opts.sort, _count: '1', _offset: String(offset) },
+        read,
+      ),
     ),
   );
   // A row can vanish between the count and the fetch (deleted meanwhile): skip it.

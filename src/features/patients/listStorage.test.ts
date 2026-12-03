@@ -38,7 +38,10 @@ describe('parseStoredList', () => {
     ['no savedAt', JSON.stringify({ list: page(['1']) })],
     ['older than 24 h', JSON.stringify({ savedAt: NOW - MAX_AGE_MS - 1, list: page(['1']) })],
     ['from the future', JSON.stringify({ savedAt: NOW + 1000, list: page(['1']) })],
-    ['nothing usable', JSON.stringify({ savedAt: NOW, list: { resources: [{ resourceType: 'Observation' }] } })],
+    [
+      'nothing usable',
+      JSON.stringify({ savedAt: NOW, list: { resources: [{ resourceType: 'Observation' }] } }),
+    ],
   ])('ignores an entry that is %s', (_label, text) => {
     expect(parseStoredList(text, NOW)).toBeUndefined();
   });
@@ -58,7 +61,11 @@ describe('saveStoredList / loadStoredList', () => {
   it('saves the list without paging links and merges with the stored count', () => {
     const storage = memoryStorage();
     saveStoredList({ activeCount: 10 }, storage, NOW);
-    saveStoredList({ list: page(['1', '2'], { nextUrl: '/api/fhir?_getpages=x', prevUrl: '/p' }) }, storage, NOW + 1);
+    saveStoredList(
+      { list: page(['1', '2'], { nextUrl: '/api/fhir?_getpages=x', prevUrl: '/p' }) },
+      storage,
+      NOW + 1,
+    );
     const stored = loadStoredList(storage, NOW + 2);
     expect(stored?.activeCount).toBe(10);
     expect(stored?.list).toEqual({ resources: [p('1'), p('2')], included: [], total: 2 });
@@ -87,6 +94,11 @@ describe('isDefaultListKey', () => {
     [['patients', 'list', { term: 'ana', showArchived: false, page: 0 }], false],
     [['patients', 'list', { term: '', showArchived: true, page: 0 }], false],
     [['patients', 'list', { term: '', showArchived: false, page: 1 }], false],
+    [['patients', 'list', { term: '', showArchived: false, page: 0, gender: 'male' }], false],
+    [
+      ['patients', 'list', { term: '', showArchived: false, page: 0, surveillance: 'enrolled' }],
+      false,
+    ],
     [['patients', 'active-count'], false],
     [['patient', '1'], false],
   ])('%j → %s', (key, expected) => {
@@ -99,9 +111,15 @@ describe('persistPatientList', () => {
     const storage = memoryStorage();
     const qc = new QueryClient();
     const stop = persistPatientList(qc, storage);
-    qc.setQueryData(['patients', 'list', { term: 'ana', showArchived: false, page: 0 }], page(['9']));
+    qc.setQueryData(
+      ['patients', 'list', { term: 'ana', showArchived: false, page: 0 }],
+      page(['9']),
+    );
     expect(storage.data.has(STORAGE_KEY)).toBe(false);
-    qc.setQueryData(['patients', 'list', { term: '', showArchived: false, page: 0 }], page(['1', '2']));
+    qc.setQueryData(
+      ['patients', 'list', { term: '', showArchived: false, page: 0 }],
+      page(['1', '2']),
+    );
     qc.setQueryData(['patients', 'active-count'], 2);
     const stored = loadStoredList(storage);
     expect(stored?.list?.resources.map((r) => r.id)).toEqual(['1', '2']);
