@@ -1,16 +1,16 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { Bundle, Patient } from 'fhir/r4';
 import { isArchived } from '@/domain/patient';
+import { hasAnyFilter, type PatientListFilters } from '@/domain/patientFilters';
 import type { PatientFormValues } from '@/domain/patientForm';
 import { fhirClient, type SearchPage } from '@/fhir/client';
 import { FhirError } from '@/fhir/errors';
 import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
-import { isDefaultListKey, loadStoredList } from './listStorage';
+import { loadStoredList } from './listStorage';
 import { chartKeys } from '@/features/chart/api';
 import { forgetRecentPatient } from '@/features/home/recentPatients';
 import { evaluationKeys } from '@/features/evaluations/api';
-import { searchByOffset } from '@/fhir/offsetSearch';
-import { ACTIVE_COUNT_PARAMS, buildPatientFilterParams, PATIENT_SORT, pageOffsets } from '@/fhir/patientSearch';
+import { ACTIVE_COUNT_PARAMS } from '@/fhir/patientSearch';
 import {
   buildArchiveTransaction,
   buildDeleteTransaction,
@@ -28,7 +28,7 @@ import { normalizeRut } from '@/domain/rut';
 
 export type PatientRecord = { resource: Patient & { id: string }; etag?: string };
 /** `page` is 0-based; rows are fetched by offset, not through server paging links (PLAN D23). */
-export type ListParams = { term: string; showArchived: boolean; page: number };
+export type ListParams = PatientListFilters & { page: number };
 
 export const patientKeys = {
   all: ['patients'] as const,
@@ -41,40 +41,11 @@ export const patientKeys = {
 // Patient reads answer in ~0.14 s unless the server stalls them: duplicate after 2 s (hedge.ts).
 const FAST = { hedgeAfterMs: FAST_READ_HEDGE_MS };
 
-/**
- * One page of the list: the count, then one single-row search per position, in parallel. The
- * server charges ~1 s per returned resource, so 20 one-row searches (~0.2 s each, concurrent) beat
- * one 20-row search (~15 s). Rows that vanished between the count and the fetch are skipped.
- */
-async function fetchList(p: ListParams, signal: AbortSignal): Promise<SearchPage<Patient>> {
-  const filter = buildPatientFilterParams({ term: p.term, showArchived: p.showArchived });
-  const { resources, total } = await searchByOffset<Patient>(fhirClient, 'Patient', filter, {
-    sort: PATIENT_SORT,
-    // Upper bound for the page; searchByOffset drops positions past the total.
-    offsets: pageOffsets(Number.MAX_SAFE_INTEGER, p.page),
-    signal,
-    ...FAST,
-  });
-  return { resources, included: [], total };
-}
-
-export function usePatientsList(p: ListParams) {
-  const key = patientKeys.list(p);
-  return useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) => fetchList(p, signal),
-    placeholderData: keepPreviousData,
-    // Default list: show the copy saved in the browser at once; updatedAt 0 makes it stale, so it
-    // is refreshed in the background right away (listStorage.ts, D23).
-    initialData: () => (isDefaultListKey(key) ? loadStoredList()?.list : undefined),
-    initialDataUpdatedAt: 0,
-  });
-}
-
 export function useActivePatientCount() {
   return useQuery({
     queryKey: patientKeys.activeCount(),
-    queryFn: async ({ signal }) => (await fhirClient.search<Patient>('Patient', ACTIVE_COUNT_PARAMS, { signal, ...FAST })).total,
+    queryFn: async ({ signal }) =>
+      (await fhirClient.search<Patient>('Patient', ACTIVE_COUNT_PARAMS, { signal, ...FAST })).total,
     initialData: () => loadStoredList()?.activeCount,
     initialDataUpdatedAt: 0,
   });
@@ -87,7 +58,11 @@ async function readPatient(id: string, signal?: AbortSignal): Promise<PatientRec
 
 /** Reads a patient with its ETag, reusing the cache when fresh (needed before archive/restore from the list). */
 export function fetchPatientRecord(qc: QueryClient, id: string): Promise<PatientRecord> {
-  return qc.fetchQuery({ queryKey: patientKeys.detail(id), queryFn: ({ signal }) => readPatient(id, signal), staleTime: 0 });
+  return qc.fetchQuery({
+    queryKey: patientKeys.detail(id),
+    queryFn: ({ signal }) => readPatient(id, signal),
+    staleTime: 0,
+  });
 }
 
 export function usePatient(id: string | undefined) {
@@ -95,15 +70,22 @@ export function usePatient(id: string | undefined) {
     queryKey: patientKeys.detail(id ?? ''),
     queryFn: ({ signal }) => readPatient(id as string, signal),
     enabled: !!id,
-    retry: (count, error) => !(error instanceof FhirError && error.kind === 'not-found') && count < 1,
+    retry: (count, error) =>
+      !(error instanceof FhirError && error.kind === 'not-found') && count < 1,
   });
 }
 
 // ---- cache helpers (research R10) ----
 
 /** Replaces, inserts or removes a patient in every cached list page, without waiting for a refetch. */
-export function upsertPatientInLists(qc: QueryClient, patient: Patient & { id: string }, opts: { isNew?: boolean } = {}) {
-  for (const [key, page] of qc.getQueriesData<SearchPage<Patient>>({ queryKey: patientKeys.lists() })) {
+export function upsertPatientInLists(
+  qc: QueryClient,
+  patient: Patient & { id: string },
+  opts: { isNew?: boolean } = {},
+) {
+  for (const [key, page] of qc.getQueriesData<SearchPage<Patient>>({
+    queryKey: patientKeys.lists(),
+  })) {
     if (!page) continue;
     const params = key[2] as ListParams | undefined;
     const hideArchived = !params?.showArchived;
@@ -114,7 +96,7 @@ export function upsertPatientInLists(qc: QueryClient, patient: Patient & { id: s
         hideArchived && isArchived(patient)
           ? resources.filter((r) => r.id !== patient.id)
           : resources.map((r) => (r.id === patient.id ? patient : r));
-    } else if (opts.isNew && params && !params.term && params.page === 0) {
+    } else if (opts.isNew && params && !hasAnyFilter(params) && params.page === 0) {
       resources = [patient, ...resources];
     } else {
       continue;
@@ -125,8 +107,11 @@ export function upsertPatientInLists(qc: QueryClient, patient: Patient & { id: s
 }
 
 export function removePatientFromLists(qc: QueryClient, id: string) {
-  for (const [key, page] of qc.getQueriesData<SearchPage<Patient>>({ queryKey: patientKeys.lists() })) {
-    if (page) qc.setQueryData(key, { ...page, resources: page.resources.filter((r) => r.id !== id) });
+  for (const [key, page] of qc.getQueriesData<SearchPage<Patient>>({
+    queryKey: patientKeys.lists(),
+  })) {
+    if (page)
+      qc.setQueryData(key, { ...page, resources: page.resources.filter((r) => r.id !== id) });
   }
   void qc.invalidateQueries({ queryKey: patientKeys.all, refetchType: 'none' });
 }
@@ -138,7 +123,8 @@ function storeRecord(qc: QueryClient, record: PatientRecord, opts: { isNew?: boo
 
 // ---- mutations ----
 
-export type CreateResult = { created: true; record: PatientRecord } | { created: false; existingId?: string };
+export type CreateResult =
+  { created: true; record: PatientRecord } | { created: false; existingId?: string };
 
 export function useCreatePatient() {
   const qc = useQueryClient();
@@ -164,10 +150,19 @@ export function useCreatePatient() {
 export function useUpdatePatient() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ record, values }: { record: PatientRecord; values: PatientFormValues }) => {
+    mutationFn: async ({
+      record,
+      values,
+    }: {
+      record: PatientRecord;
+      values: PatientFormValues;
+    }) => {
       const updated = applyPatientForm(record.resource, values) as Patient & { id: string };
       const res = await fhirClient.update(updated, { ifMatch: record.etag });
-      return { resource: res.resource as Patient & { id: string }, etag: res.etag } satisfies PatientRecord;
+      return {
+        resource: res.resource as Patient & { id: string },
+        etag: res.etag,
+      } satisfies PatientRecord;
     },
     onSuccess: (record) => storeRecord(qc, record),
   });
@@ -184,7 +179,12 @@ export function useArchivePatient() {
     mutationFn: ({ record, reason }: { record: PatientRecord; reason?: string }) =>
       runAndReread(
         record.resource.id,
-        buildArchiveTransaction({ patient: record.resource, etag: record.etag, reason: reason || undefined, now: new Date() }),
+        buildArchiveTransaction({
+          patient: record.resource,
+          etag: record.etag,
+          reason: reason || undefined,
+          now: new Date(),
+        }),
       ),
     onSuccess: (record) => {
       storeRecord(qc, record);
@@ -197,7 +197,10 @@ export function useRestorePatient() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ record }: { record: PatientRecord }) =>
-      runAndReread(record.resource.id, buildRestoreTransaction({ patient: record.resource, etag: record.etag, now: new Date() })),
+      runAndReread(
+        record.resource.id,
+        buildRestoreTransaction({ patient: record.resource, etag: record.etag, now: new Date() }),
+      ),
     onSuccess: (record) => {
       storeRecord(qc, record);
       void qc.invalidateQueries({ queryKey: patientKeys.activeCount() });

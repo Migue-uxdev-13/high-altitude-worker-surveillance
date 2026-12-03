@@ -73,10 +73,10 @@ export function useAssignmentHistory(patientId: string, enabled = true) {
   });
 }
 
-export function useOrganizations() {
-  return useQuery({
+export function organizationsQuery() {
+  return {
     queryKey: occupationalKeys.organizations(),
-    queryFn: async ({ signal }) =>
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
       (
         await searchByOffset<Organization>(fhirClient, 'Organization', organizationsFilter(), {
           sort: 'name',
@@ -86,13 +86,17 @@ export function useOrganizations() {
         })
       ).resources,
     staleTime: STATIC,
-  });
+  };
 }
 
-export function useWorksites() {
-  return useQuery({
+export function useOrganizations() {
+  return useQuery(organizationsQuery());
+}
+
+export function worksitesQuery() {
+  return {
     queryKey: occupationalKeys.worksites(),
-    queryFn: async ({ signal }) =>
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
       (
         await searchByOffset<Location>(fhirClient, 'Location', worksitesFilter(), {
           sort: WORKSITES_SORT,
@@ -102,7 +106,11 @@ export function useWorksites() {
         })
       ).resources,
     staleTime: STATIC,
-  });
+  };
+}
+
+export function useWorksites() {
+  return useQuery(worksitesQuery());
 }
 
 export function useWorksite(id: string | undefined) {

@@ -213,10 +213,10 @@ function entries(reports: DiagnosticReport[]): DecisionEntry[] {
 const newestFirst = (a: DecisionEntry, b: DecisionEntry) =>
   b.date.localeCompare(a.date) || (b.resource.issued ?? '').localeCompare(a.resource.issued ?? '');
 
-export function useDecisions(patientId: string, enabled = true) {
-  return useQuery({
+export function decisionsQuery(patientId: string) {
+  return {
     queryKey: surveillanceKeys.decisions(patientId),
-    queryFn: async ({ signal }) =>
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
       entries(
         (
           await fhirClient.search<DiagnosticReport>(
@@ -226,8 +226,11 @@ export function useDecisions(patientId: string, enabled = true) {
           )
         ).resources,
       ).sort(newestFirst),
-    enabled,
-  });
+  };
+}
+
+export function useDecisions(patientId: string, enabled = true) {
+  return useQuery({ ...decisionsQuery(patientId), enabled });
 }
 
 export function useRecordDecision(patientId: string) {

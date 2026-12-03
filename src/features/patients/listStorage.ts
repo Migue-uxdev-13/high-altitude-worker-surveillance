@@ -1,4 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
+import { hasAnyFilter, type PatientListFilters } from '@/domain/patientFilters';
 import type { Patient } from 'fhir/r4';
 import type { SearchPage } from '@/fhir/client';
 
@@ -43,9 +44,11 @@ export function parseStoredList(text: string | null, now: number): StoredPatient
   if (!text) return undefined;
   try {
     const data = JSON.parse(text) as Partial<StoredPatientList>;
-    if (typeof data.savedAt !== 'number' || now - data.savedAt > MAX_AGE_MS || data.savedAt > now) return undefined;
+    if (typeof data.savedAt !== 'number' || now - data.savedAt > MAX_AGE_MS || data.savedAt > now)
+      return undefined;
     const list = isPage(data.list) ? data.list : undefined;
-    const activeCount = typeof data.activeCount === 'number' && data.activeCount >= 0 ? data.activeCount : undefined;
+    const activeCount =
+      typeof data.activeCount === 'number' && data.activeCount >= 0 ? data.activeCount : undefined;
     if (!list && activeCount === undefined) return undefined;
     return { savedAt: data.savedAt, list, activeCount };
   } catch {
@@ -58,7 +61,10 @@ export function withoutLinks(page: SearchPage<Patient>): SearchPage<Patient> {
   return { resources: page.resources, included: [], total: page.total };
 }
 
-export function loadStoredList(storage = browserStorage(), now = Date.now()): StoredPatientList | undefined {
+export function loadStoredList(
+  storage = browserStorage(),
+  now = Date.now(),
+): StoredPatientList | undefined {
   try {
     return parseStoredList(storage?.getItem(STORAGE_KEY) ?? null, now);
   } catch {
@@ -85,14 +91,20 @@ export function saveStoredList(
   }
 }
 
-/** True for the query key of the default list: no term, archived hidden, first page. */
+/** True for the query key of the default list: no term, no filter, default order, first page. */
 export function isDefaultListKey(key: QueryKey): boolean {
   if (key[0] !== 'patients' || key[1] !== 'list') return false;
-  const params = key[2] as { term?: string; showArchived?: boolean; page?: number } | undefined;
-  return !!params && !params.term && !params.showArchived && !params.page;
+  const params = key[2] as (Partial<PatientListFilters> & { page?: number }) | undefined;
+  return (
+    !!params &&
+    !hasAnyFilter({ term: '', showArchived: false, ...params }) &&
+    !params.page &&
+    !params.sort
+  );
 }
 
-export const isActiveCountKey = (key: QueryKey) => key[0] === 'patients' && key[1] === 'active-count';
+export const isActiveCountKey = (key: QueryKey) =>
+  key[0] === 'patients' && key[1] === 'active-count';
 
 /**
  * Saves the default list and the active count whenever their cached data changes, whether from a
@@ -102,7 +114,9 @@ export function persistPatientList(qc: QueryClient, storage = browserStorage()):
   return qc.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.action.type !== 'success') return;
     const { queryKey, state } = event.query;
-    if (isDefaultListKey(queryKey) && isPage(state.data)) saveStoredList({ list: state.data }, storage);
-    else if (isActiveCountKey(queryKey) && typeof state.data === 'number') saveStoredList({ activeCount: state.data }, storage);
+    if (isDefaultListKey(queryKey) && isPage(state.data))
+      saveStoredList({ list: state.data }, storage);
+    else if (isActiveCountKey(queryKey) && typeof state.data === 'number')
+      saveStoredList({ activeCount: state.data }, storage);
   });
 }

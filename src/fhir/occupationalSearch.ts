@@ -50,6 +50,11 @@ export function enrolledAtWorksiteFilter(locationId: string, today: string): Par
   return { code: OCCUPATION_CODE, focus: `Location/${locationId}`, date: `gt${today}` };
 }
 
+/** Every current assignment (all patients), for searchByOffset: the patient list's filters. */
+export function currentAssignmentsFilter(today: string): Params {
+  return { code: OCCUPATION_CODE, date: `gt${today}` };
+}
+
 export function enrolledCountParams(locationId: string, today: string): Params {
   return { ...enrolledAtWorksiteFilter(locationId, today), _summary: 'count' };
 }
