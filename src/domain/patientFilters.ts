@@ -4,7 +4,6 @@ import type { DecisionRecord } from './fitnessDecision';
 import { decisionView } from './fitnessDecision';
 import type { Observation } from 'fhir/r4';
 import { assignmentView, type AssignmentContext, type AssignmentView } from './occupational';
-import { normalizeRut } from './rut';
 
 /**
  * Search, filters and order of the patient list. Patient fields (name or RUT, gender, archived) are
@@ -63,13 +62,45 @@ export const FITNESS_FILTERS: Record<FitnessFilter, string> = {
 
 export const EMPTY_FILTERS: PatientListFilters = { term: '', showArchived: false };
 
-/** A normalized RUT when the term reads as one (digits with a check digit), otherwise undefined. */
-export function rutFromTerm(term: string): string | undefined {
+/**
+ * The typed start of a RUT, compacted (no dots, spaces or hyphen; uppercase K), when the term reads
+ * as one: it starts with a digit and holds only digits, dots, spaces, a hyphen and a final K.
+ * "17.92" → "1792"; "17.920.181-k" → "17920181K". Names never start with a digit.
+ */
+export function rutPrefix(term: string): string | undefined {
   const t = term.trim();
-  if (!/^[\d.\s]+-?\s*[\dkK]$/.test(t)) return undefined;
-  const rut = normalizeRut(t);
-  // Short numbers are more likely a partial RUT than a name: require 7+ body digits.
-  return rut && rut.split('-')[0]!.length >= 7 ? rut : undefined;
+  if (!/^\d[\d.\s-]*[kK]?$/.test(t)) return undefined;
+  return t.replace(/[.\s-]/g, '').toUpperCase();
+}
+
+/** Ids of the patients whose RUT starts with the prefix (the server has no prefix search on tokens). */
+export function patientIdsByRutPrefix(
+  patients: { id?: string; rut?: string }[],
+  prefix: string,
+): string[] {
+  return patients
+    .filter(
+      (p) =>
+        p.id &&
+        p.rut &&
+        p.rut
+          .replace(/[.\s-]/g, '')
+          .toUpperCase()
+          .startsWith(prefix),
+    )
+    .map((p) => p.id as string);
+}
+
+export type IdConstraint = { mode: 'in' | 'not-in'; values: string[] };
+
+/** Joins the RUT matches with the assignment constraint into one `_id` list. */
+export function combineIds(rutIds: string[], constraint: IdConstraint | undefined): IdConstraint {
+  if (!constraint) return { mode: 'in', values: rutIds };
+  const set = new Set(constraint.values);
+  return {
+    mode: 'in',
+    values: rutIds.filter((id) => (constraint.mode === 'in' ? set.has(id) : !set.has(id))),
+  };
 }
 
 /** Filters that need the current assignments (and, for fitness, the decisions). */
@@ -91,7 +122,13 @@ export function idConstraint(f: PatientListFilters): 'in' | 'not-in' | undefined
   return f.surveillance === 'not-enrolled' ? 'not-in' : undefined;
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+/** Lowercase without accents (NFD, then drop the diacritic marks). */
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
 
 /** The current assignment matches worksite, employer, job title (any part), exposure and altitude. */
 export function matchesAssignment(v: AssignmentView, f: PatientListFilters): boolean {

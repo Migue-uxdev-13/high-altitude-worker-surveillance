@@ -30,7 +30,7 @@
 | `009-trends-acclimatization` | ✅ | Sección *Trends* en *Surveillance* (cerrada; Hb con cortes por sexo, PA 139/89, IMC 30/35, SpO₂; Recharts en diferido) y pestaña *Acclimatization* (tabla por subida con ventana de 7 días, alerta "Descend or treat", ícono en la pestaña, *New acclimatization control* con tipo sugerido). `npm run spike:trends` |
 | `010-full-seed` | 🔄 en PR | `npm run seed` único (reemplaza `seed:worksites` y `seed:surveillance`): faenas + Cima Blanca 5.600 m, 7 trabajadores del brief §8 (Camila verde, Rodrigo rojo Hb, Valentina Lake Louise 7, Matías amarillo PA 145/92, Fernanda rojo IMC 36, Jorge amarillo examen vencido, Ignacio rojo faena extrema) y Framingham de ejemplo para los activos adultos. Framingham necesario a toda edad. `--reset` en seco; `--reset --yes` no se ha corrido (decisión del responsable) |
 | PR 011 (sin spec) | ✅ PR #22 | Formulario propio *New acclimatization control* (`/patients/:id/acclimatization/new?type=`): control, fecha, profesional, PA, SpO₂ y Lake Louise, con la alerta "Descend or treat" en vivo; exige al menos un valor; nota de Lake Louise opcional a las 24 y 48 h en exposición esporádica. Guarda con la misma transacción de evaluación y deja los valores en la caché de la pestaña. El asistente *New evaluation* ya no ofrece los tipos `acclimatization-*` |
-| PR 012 (sin spec) | 🔄 en PR | Lista de pacientes (D28): búsqueda por nombre o RUT, orden por Name, Age y Gender en los encabezados, *Advanced search* con todos los filtros (vigilancia, sexo, aptitud, archivados; faena, empresa, cargo, exposición y extrema altitud de la asignación vigente) en la URL, columnas *Age* y *Fitness* (última decisión y vigencia). Filtros de asignación → `_id` / `_id:not` |
+| PR 012 (sin spec) | 🔄 en PR | Lista de pacientes (D28): búsqueda por nombre o RUT (también parcial), orden por Name, Age y Gender en los encabezados, *Advanced search* con todos los filtros (vigilancia, sexo, aptitud, archivados; faena, empresa, cargo, exposición y extrema altitud de la asignación vigente) en la URL, columnas *Age* y *Fitness* (última decisión y vigencia). Filtros de asignación → `_id` / `_id:not` |
 
 ## 2. Siguiente paso
 
@@ -79,6 +79,7 @@
 | Tendencias y aclimatación (spike 009): `_summary=count` de 4 temas en paralelo 0,12–0,35 s; una serie de 14–20 puntos por posición < 1 s; 9 lecturas de un resultado por encuentro (3 controles) 0,39 s | Filas de *Trends* con cuenta + cachés; serie solo al abrir la fila; valores de un control solo de su encuentro (spec 009 R2–R5) |
 | `_id=a,b` y `_id:not=a,b` (coma) responden ~0,2 s y se combinan con `gender`, `birthdate` y `_sort`; repetir `_id:not=a&_id:not=b` devuelve 0 (2026-12-02) | Filtros de la lista: el conjunto de inscritos se envía en un solo parámetro con coma (D28) |
 | Ordenar por `gender` solo (empates) da filas repetidas al leer por `_offset` (19 únicas de 22); `gender,family`, `family,_id` y `-birthdate,_id` son estables y no omiten pacientes (2026-12-02) | Orden de columnas con desempate (D28) |
+| `_summary=count` con `_elements` → HAPI-0304 (no se pueden combinar); `identifier={sistema}|` lista todos los pacientes con ese sistema | Índice de RUT para la búsqueda parcial sin `_elements` (D28) |
 
 Evidencia: `docs/spikes/001-delete-and-latency.md` y `specs/002-patient-management/research.md` (R5, R5b, R6).
 

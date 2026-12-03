@@ -18,10 +18,9 @@ describe('buildPatientFilterParams', () => {
     expect(p.name).toBe('ana');
     expect(p).not.toHaveProperty('name:contains');
   });
-  it('searches the RUN identifier when the term reads as a RUT', () => {
-    const p = buildPatientFilterParams({ term: '12.345.678-5' });
-    expect(p.identifier).toBe('http://regcivil.cl/Validacion/RUN|12345678-5');
-    expect(p).not.toHaveProperty('name');
+  it('leaves a RUT term to the id constraint (no name search)', () => {
+    for (const term of ['12.345.678-5', '17.92'])
+      expect(buildPatientFilterParams({ term })).toEqual({ 'active:not': 'false' });
   });
   it('adds gender and the id constraint as one comma-separated parameter', () => {
     expect(
