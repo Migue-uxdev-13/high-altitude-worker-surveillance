@@ -96,6 +96,14 @@ describe('isDefaultListKey', () => {
     [['patients', 'list', { term: '', showArchived: false, page: 1 }], false],
     [['patients', 'list', { term: '', showArchived: false, page: 0, gender: 'male' }], false],
     [
+      [
+        'patients',
+        'list',
+        { term: '', showArchived: false, page: 0, sort: { column: 'age', dir: 'asc' } },
+      ],
+      false,
+    ],
+    [
       ['patients', 'list', { term: '', showArchived: false, page: 0, surveillance: 'enrolled' }],
       false,
     ],

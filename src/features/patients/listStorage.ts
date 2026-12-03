@@ -91,11 +91,16 @@ export function saveStoredList(
   }
 }
 
-/** True for the query key of the default list: no term, no filter, archived hidden, first page. */
+/** True for the query key of the default list: no term, no filter, default order, first page. */
 export function isDefaultListKey(key: QueryKey): boolean {
   if (key[0] !== 'patients' || key[1] !== 'list') return false;
   const params = key[2] as (Partial<PatientListFilters> & { page?: number }) | undefined;
-  return !!params && !hasAnyFilter({ term: '', showArchived: false, ...params }) && !params.page;
+  return (
+    !!params &&
+    !hasAnyFilter({ term: '', showArchived: false, ...params }) &&
+    !params.page &&
+    !params.sort
+  );
 }
 
 export const isActiveCountKey = (key: QueryKey) =>

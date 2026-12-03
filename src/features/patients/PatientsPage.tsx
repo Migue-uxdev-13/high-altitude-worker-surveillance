@@ -20,12 +20,14 @@ import { StatusAlert } from '@/components/status';
 import { displayName } from '@/domain/patient';
 import { fetchPatientRecord, useActivePatientCount, useRestorePatient } from './api';
 import { usePatientsList } from './listQuery';
-import { AdvancedSearch, FilterBar } from './PatientFilters';
+import { AdvancedSearch } from './PatientFilters';
 import {
+  activeFilterCount,
   EMPTY_FILTERS,
   filtersFromParams,
   filtersToParams,
   hasAnyFilter,
+  nextSort,
   type PatientListFilters,
 } from '@/domain/patientFilters';
 import { ArchiveDialog } from './ArchiveDialog';
@@ -47,13 +49,13 @@ export function PatientsPage() {
     if (debouncedTerm !== filters.term) setFilters({ term: debouncedTerm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedTerm]);
-  const [advancedOpen, setAdvancedOpen] = useState(
-    () => !!(filters.worksite || filters.employer || filters.jobTitle),
-  );
+  const advancedCount = activeFilterCount(filters);
+  const [advancedOpen, setAdvancedOpen] = useState(() => advancedCount > 0);
   const filtered = hasAnyFilter(filters);
   const clearAll = () => {
     setTerm('');
-    setParams(filtersToParams(EMPTY_FILTERS), { replace: true });
+    // Clears search and filters; the column order stays.
+    setParams(filtersToParams({ ...EMPTY_FILTERS, sort: filters.sort }), { replace: true });
   };
   const showArchived = filters.showArchived;
   // Paging belongs to one search: a new term or filter starts again at the first page.
@@ -138,7 +140,7 @@ export function PatientsPage() {
           aria-controls="advanced-search"
           onClick={() => setAdvancedOpen((o) => !o)}
         >
-          Advanced search
+          {advancedCount ? `Advanced search (${advancedCount})` : 'Advanced search'}
         </Button>
         {filtered && (
           <Button variant="subtle" onClick={clearAll}>
@@ -149,7 +151,6 @@ export function PatientsPage() {
       {advancedOpen && (
         <AdvancedSearch id="advanced-search" filters={filters} onChange={setFilters} />
       )}
-      <FilterBar filters={filters} onChange={setFilters} />
 
       <div style={{ minHeight: 4 }} aria-live="polite">
         {list.isFetching && page && (
@@ -214,7 +215,13 @@ export function PatientsPage() {
       {page && page.resources.length > 0 && (
         <>
           <SurveillanceErrorAlert patientIds={page.resources.map((p) => p.id as string)} />
-          <PatientsTable patients={page.resources} onArchive={setToArchive} onRestore={onRestore} />
+          <PatientsTable
+            patients={page.resources}
+            sort={filters.sort}
+            onSort={(column) => setFilters({ sort: nextSort(filters.sort, column) })}
+            onArchive={setToArchive}
+            onRestore={onRestore}
+          />
           <Group justify="space-between" wrap="wrap">
             <Text size="sm" c="dimmed" className="haws-num">
               Showing {from}–{to}

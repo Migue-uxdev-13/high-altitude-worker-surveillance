@@ -1,4 +1,3 @@
-import dayjs from 'dayjs';
 import type { ExposureType, FitnessDecisionCode } from '@/fhir/profiles';
 import { EXPOSURE_TYPES, FITNESS_DECISIONS } from '@/fhir/profiles';
 import type { DecisionRecord } from './fitnessDecision';
@@ -8,7 +7,7 @@ import { assignmentView, type AssignmentContext, type AssignmentView } from './o
 import { normalizeRut } from './rut';
 
 /**
- * Search and filters of the patient list. Patient fields (name or RUT, gender, age, archived) are
+ * Search, filters and order of the patient list. Patient fields (name or RUT, gender, archived) are
  * server search parameters; the rest (worksite, employer, job title, exposure, extreme altitude,
  * fitness decision) match the patient's current assignment and last decision, and become a list of
  * patient ids (`_id` or `_id:not`) so the list is still paged by the server (D23).
@@ -22,8 +21,6 @@ export interface PatientListFilters {
   term: string;
   showArchived: boolean;
   gender?: GenderFilter;
-  ageMin?: number;
-  ageMax?: number;
   surveillance?: SurveillanceFilter;
   worksite?: string;
   employer?: string;
@@ -31,6 +28,31 @@ export interface PatientListFilters {
   exposure?: ExposureType;
   extreme?: boolean;
   fitness?: FitnessFilter;
+  /** Column order; undefined is name A–Z. Not a filter. */
+  sort?: ListSort;
+}
+
+export type SortColumn = 'name' | 'age' | 'gender';
+export type ListSort = { column: SortColumn; dir: 'asc' | 'desc' };
+
+/**
+ * Server sort of each column, with a tie-breaker: rows are read one by one with `_offset`, and a
+ * sort with ties (e.g. `gender` alone) repeats and skips rows (measured 2026-12-02). Age ascending
+ * is the youngest first, so the newest birth date first.
+ */
+export function sortParam(sort: ListSort | undefined): string {
+  const s = sort ?? { column: 'name', dir: 'asc' };
+  const desc = s.dir === 'desc';
+  if (s.column === 'age') return desc ? 'birthdate,_id' : '-birthdate,_id';
+  if (s.column === 'gender') return desc ? '-gender,family' : 'gender,family';
+  return desc ? '-family,_id' : 'family,_id';
+}
+
+/** Next order after clicking a column header: ascending first, then toggles. */
+export function nextSort(current: ListSort | undefined, column: SortColumn): ListSort {
+  const c = current ?? { column: 'name', dir: 'asc' };
+  if (c.column !== column) return { column, dir: 'asc' };
+  return { column, dir: c.dir === 'asc' ? 'desc' : 'asc' };
 }
 
 export const FITNESS_FILTERS: Record<FitnessFilter, string> = {
@@ -38,8 +60,6 @@ export const FITNESS_FILTERS: Record<FitnessFilter, string> = {
   expired: 'Fit, expired',
   none: 'No decision',
 };
-
-export const AGE_MAX = 120;
 
 export const EMPTY_FILTERS: PatientListFilters = { term: '', showArchived: false };
 
@@ -50,21 +70,6 @@ export function rutFromTerm(term: string): string | undefined {
   const rut = normalizeRut(t);
   // Short numbers are more likely a partial RUT than a name: require 7+ body digits.
   return rut && rut.split('-')[0]!.length >= 7 ? rut : undefined;
-}
-
-/** Birth date bounds for an age range at `today` (completed years). */
-export function birthDateBounds(
-  ageMin: number | undefined,
-  ageMax: number | undefined,
-  today: Date,
-): string[] {
-  const t = dayjs(today);
-  const bounds: string[] = [];
-  // Age ≥ min ⇔ born on or before today − min years.
-  if (ageMin !== undefined) bounds.push(`le${t.subtract(ageMin, 'year').format('YYYY-MM-DD')}`);
-  // Age ≤ max ⇔ born after today − (max + 1) years.
-  if (ageMax !== undefined) bounds.push(`gt${t.subtract(ageMax + 1, 'year').format('YYYY-MM-DD')}`);
-  return bounds;
 }
 
 /** Filters that need the current assignments (and, for fitness, the decisions). */
@@ -110,7 +115,6 @@ export function fitnessState(last: DecisionRecord | undefined, today: string): F
 export function activeFilterCount(f: PatientListFilters): number {
   return [
     f.gender,
-    f.ageMin !== undefined || f.ageMax !== undefined ? 'age' : undefined,
     f.surveillance,
     f.worksite,
     f.employer,
@@ -153,11 +157,15 @@ export function matchingPatientIds(
 
 // ---- URL (filters survive opening a chart and coming back) ----
 
-const int = (s: string | null) => {
-  if (s === null || s.trim() === '') return undefined;
-  const n = Number(s);
-  return Number.isInteger(n) && n >= 0 && n <= AGE_MAX ? n : undefined;
-};
+const SORT_COLUMNS: readonly string[] = ['name', 'age', 'gender'];
+function sortFrom(s: string | null): ListSort | undefined {
+  if (!s) return undefined;
+  const desc = s.startsWith('-');
+  const column = desc ? s.slice(1) : s;
+  if (!SORT_COLUMNS.includes(column)) return undefined;
+  const sort: ListSort = { column: column as SortColumn, dir: desc ? 'desc' : 'asc' };
+  return sort.column === 'name' && sort.dir === 'asc' ? undefined : sort;
+}
 const oneOf = <T extends string>(s: string | null, values: readonly string[]) =>
   s && values.includes(s) ? (s as T) : undefined;
 
@@ -166,8 +174,6 @@ export function filtersFromParams(p: URLSearchParams): PatientListFilters {
     term: p.get('q') ?? '',
     showArchived: p.get('archived') === '1',
     gender: oneOf<GenderFilter>(p.get('gender'), ['male', 'female']),
-    ageMin: int(p.get('ageMin')),
-    ageMax: int(p.get('ageMax')),
     surveillance: oneOf<SurveillanceFilter>(p.get('surveillance'), ['enrolled', 'not-enrolled']),
     worksite: p.get('worksite') || undefined,
     employer: p.get('employer') || undefined,
@@ -175,6 +181,7 @@ export function filtersFromParams(p: URLSearchParams): PatientListFilters {
     exposure: oneOf<ExposureType>(p.get('exposure'), Object.keys(EXPOSURE_TYPES)),
     extreme: p.get('extreme') === '1' || undefined,
     fitness: oneOf<FitnessFilter>(p.get('fitness'), Object.keys(FITNESS_FILTERS)),
+    sort: sortFrom(p.get('sort')),
   };
 }
 
@@ -186,8 +193,6 @@ export function filtersToParams(f: PatientListFilters): URLSearchParams {
   put('q', f.term);
   put('archived', f.showArchived && '1');
   put('gender', f.gender);
-  put('ageMin', f.ageMin);
-  put('ageMax', f.ageMax);
   put('surveillance', f.surveillance);
   put('worksite', f.worksite);
   put('employer', f.employer);
@@ -195,5 +200,7 @@ export function filtersToParams(f: PatientListFilters): URLSearchParams {
   put('exposure', f.exposure);
   put('extreme', f.extreme && '1');
   put('fitness', f.fitness);
+  const sort = f.sort && sortFrom(`${f.sort.dir === 'desc' ? '-' : ''}${f.sort.column}`);
+  put('sort', sort && `${sort.dir === 'desc' ? '-' : ''}${sort.column}`);
   return p;
 }

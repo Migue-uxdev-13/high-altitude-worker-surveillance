@@ -10,20 +10,16 @@ import { RUN_SYSTEM } from './profiles';
  * parallel (measured 0.3–0.9 s for 11 patients).
  *
  * `name` matches the start of any name part, case-insensitively. The server disables `:contains`
- * (HAPI-1258) and drops patients with `_sort=family,given`.
+ * (HAPI-1258) and drops patients with `_sort=family,given`. Column sorts: sortParam
+ * (src/domain/patientFilters.ts).
  */
 
 export const PAGE_SIZE = 20;
-
-/** Single-key sort: `family,given` drops patients on this server. */
-export const PATIENT_SORT = 'family';
 
 export type PatientFilter = {
   term?: string;
   showArchived?: boolean;
   gender?: 'male' | 'female';
-  /** Birth date bounds such as `le1986-12-02` (see birthDateBounds). */
-  birthDate?: string[];
   /** Only these patients (`_id`), or all but these (`_id:not`); comma-separated, one parameter. */
   ids?: { mode: 'in' | 'not-in'; values: readonly string[] };
 };
@@ -44,7 +40,6 @@ export function buildPatientFilterParams(o: PatientFilter): PatientParams {
     else params.name = term;
   }
   if (o.gender) params.gender = o.gender;
-  if (o.birthDate?.length) params.birthdate = [...o.birthDate];
   // `_id:not=a,b` excludes all of them; repeating the parameter does not (measured).
   if (o.ids?.values.length)
     params[o.ids.mode === 'in' ? '_id' : '_id:not'] = o.ids.values.join(',');

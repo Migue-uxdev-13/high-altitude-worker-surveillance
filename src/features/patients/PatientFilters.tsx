@@ -1,11 +1,11 @@
 import {
   Chip,
   Group,
-  NumberInput,
   Paper,
   SegmentedControl,
   Select,
   SimpleGrid,
+  Stack,
   Switch,
   Text,
   TextInput,
@@ -13,7 +13,6 @@ import {
 import { useDebouncedValue } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 import {
-  AGE_MAX,
   FITNESS_FILTERS,
   type FitnessFilter,
   type GenderFilter,
@@ -24,8 +23,8 @@ import { EXPOSURE_TYPES, type ExposureType } from '@/fhir/profiles';
 import { useOrganizations, useWorksites } from '@/features/occupational/api';
 
 /**
- * Advanced search (current assignment: worksite, employer, job title) and the filter bar of the
- * patient list. Changes are applied to the URL by the page; typed fields wait 400 ms.
+ * Advanced search of the patient list: patient filters and the current assignment (worksite,
+ * employer, job title, exposure, extreme altitude). Changes go to the URL; typed fields wait 400 ms.
  */
 
 type Props = {
@@ -66,37 +65,106 @@ export function AdvancedSearch({ id, filters, onChange }: Props & { id: string }
   }));
   return (
     <Paper id={id} withBorder p="md" radius="md">
-      <Text size="xs" c="var(--haws-text-muted)" mb="xs">
-        Matches the current assignment of enrolled patients.
-      </Text>
-      <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <Select
-          label="Worksite"
-          placeholder={worksites.isPending ? 'Loading…' : 'Any worksite'}
-          data={worksiteOptions}
-          value={filters.worksite ?? null}
-          onChange={(v) => onChange({ worksite: v ?? undefined })}
-          clearable
-          searchable
-          nothingFoundMessage="No worksites"
-        />
-        <Select
-          label="Employer"
-          placeholder={organizations.isPending ? 'Loading…' : 'Any employer'}
-          data={employerOptions}
-          value={filters.employer ?? null}
-          onChange={(v) => onChange({ employer: v ?? undefined })}
-          clearable
-          searchable
-          nothingFoundMessage="No employers"
-        />
-        <TextInput
-          label="Job title"
-          placeholder="Any part of the job title"
-          value={job}
-          onChange={(e) => setJob(e.currentTarget.value)}
-        />
-      </SimpleGrid>
+      <Stack gap="md">
+        <div>
+          <Text size="sm" fw={600} mb="xs">
+            Patient
+          </Text>
+          <Group gap="md" align="flex-end" wrap="wrap">
+            <div>
+              <Text size="sm" fw={500} mb={2} id="f-surveillance">
+                Surveillance
+              </Text>
+              <SegmentedControl
+                aria-labelledby="f-surveillance"
+                data={SURVEILLANCE_OPTIONS}
+                value={filters.surveillance ?? 'all'}
+                onChange={(v) =>
+                  onChange({ surveillance: v === 'all' ? undefined : (v as SurveillanceFilter) })
+                }
+              />
+            </div>
+            <Select
+              label="Gender"
+              placeholder="Any gender"
+              data={GENDER_OPTIONS}
+              value={filters.gender ?? null}
+              onChange={(v) => onChange({ gender: (v as GenderFilter | null) ?? undefined })}
+              clearable
+              w={150}
+            />
+            <Select
+              label="Fitness"
+              placeholder="Any decision"
+              data={FITNESS_OPTIONS}
+              value={filters.fitness ?? null}
+              onChange={(v) => onChange({ fitness: (v as FitnessFilter | null) ?? undefined })}
+              clearable
+              w={210}
+            />
+            <Switch
+              label="Show archived"
+              checked={filters.showArchived}
+              onChange={(e) => onChange({ showArchived: e.currentTarget.checked })}
+              mb={8}
+            />
+          </Group>
+        </div>
+        <div>
+          <Text size="sm" fw={600}>
+            Current assignment
+          </Text>
+          <Text size="xs" c="var(--haws-text-muted)" mb="xs">
+            Matches only enrolled patients.
+          </Text>
+          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+            <Select
+              label="Worksite"
+              placeholder={worksites.isPending ? 'Loading…' : 'Any worksite'}
+              data={worksiteOptions}
+              value={filters.worksite ?? null}
+              onChange={(v) => onChange({ worksite: v ?? undefined })}
+              clearable
+              searchable
+              nothingFoundMessage="No worksites"
+            />
+            <Select
+              label="Employer"
+              placeholder={organizations.isPending ? 'Loading…' : 'Any employer'}
+              data={employerOptions}
+              value={filters.employer ?? null}
+              onChange={(v) => onChange({ employer: v ?? undefined })}
+              clearable
+              searchable
+              nothingFoundMessage="No employers"
+            />
+            <TextInput
+              label="Job title"
+              placeholder="Any part of the job title"
+              value={job}
+              onChange={(e) => setJob(e.currentTarget.value)}
+            />
+          </SimpleGrid>
+          <Group gap="md" align="flex-end" wrap="wrap" mt="sm">
+            <Select
+              label="Exposure"
+              placeholder="Any exposure"
+              data={EXPOSURE_OPTIONS}
+              value={filters.exposure ?? null}
+              onChange={(v) => onChange({ exposure: (v as ExposureType | null) ?? undefined })}
+              clearable
+              w={210}
+            />
+            <Chip
+              checked={!!filters.extreme}
+              onChange={(c) => onChange({ extreme: c || undefined })}
+              mb={4}
+            >
+              Extreme altitude ≥ 5,500 m
+            </Chip>
+          </Group>
+        </div>
+      </Stack>
     </Paper>
   );
 }
@@ -115,103 +183,3 @@ const FITNESS_OPTIONS = Object.entries(FITNESS_FILTERS).map(([value, label]) => 
   value,
   label,
 }));
-
-const toAge = (v: string | number) =>
-  v === '' || v === undefined ? undefined : Math.max(0, Math.min(AGE_MAX, Math.floor(Number(v))));
-
-export function FilterBar({ filters, onChange }: Props) {
-  const [ageMin, setAgeMin] = useDebouncedField<string | number>(filters.ageMin ?? '', (v) =>
-    onChange({ ageMin: toAge(v) }),
-  );
-  const [ageMax, setAgeMax] = useDebouncedField<string | number>(filters.ageMax ?? '', (v) =>
-    onChange({ ageMax: toAge(v) }),
-  );
-  return (
-    <Group gap="sm" wrap="wrap" align="flex-end" role="group" aria-label="Filters">
-      <div>
-        <Text size="xs" fw={500} mb={4} id="f-surveillance">
-          Surveillance
-        </Text>
-        <SegmentedControl
-          size="xs"
-          aria-labelledby="f-surveillance"
-          data={SURVEILLANCE_OPTIONS}
-          value={filters.surveillance ?? 'all'}
-          onChange={(v) =>
-            onChange({ surveillance: v === 'all' ? undefined : (v as SurveillanceFilter) })
-          }
-        />
-      </div>
-      <Select
-        size="xs"
-        label="Gender"
-        placeholder="Any"
-        data={GENDER_OPTIONS}
-        value={filters.gender ?? null}
-        onChange={(v) => onChange({ gender: (v as GenderFilter | null) ?? undefined })}
-        clearable
-        w={110}
-      />
-      <Group gap={4} align="flex-end" wrap="nowrap">
-        <NumberInput
-          size="xs"
-          label="Age from"
-          placeholder="Min"
-          min={0}
-          max={AGE_MAX}
-          allowDecimal={false}
-          allowNegative={false}
-          value={ageMin}
-          onChange={setAgeMin}
-          w={80}
-        />
-        <NumberInput
-          size="xs"
-          label="to"
-          placeholder="Max"
-          min={0}
-          max={AGE_MAX}
-          allowDecimal={false}
-          allowNegative={false}
-          value={ageMax}
-          onChange={setAgeMax}
-          w={80}
-        />
-      </Group>
-      <Select
-        size="xs"
-        label="Exposure"
-        placeholder="Any"
-        data={EXPOSURE_OPTIONS}
-        value={filters.exposure ?? null}
-        onChange={(v) => onChange({ exposure: (v as ExposureType | null) ?? undefined })}
-        clearable
-        w={170}
-      />
-      <Select
-        size="xs"
-        label="Fitness"
-        placeholder="Any"
-        data={FITNESS_OPTIONS}
-        value={filters.fitness ?? null}
-        onChange={(v) => onChange({ fitness: (v as FitnessFilter | null) ?? undefined })}
-        clearable
-        w={190}
-      />
-      <Chip
-        size="sm"
-        checked={!!filters.extreme}
-        onChange={(c) => onChange({ extreme: c || undefined })}
-        mb={2}
-      >
-        Extreme altitude ≥ 5,500 m
-      </Chip>
-      <Switch
-        label="Show archived"
-        checked={filters.showArchived}
-        onChange={(e) => onChange({ showArchived: e.currentTarget.checked })}
-        mb={6}
-      />
-    </Group>
-  );
-}

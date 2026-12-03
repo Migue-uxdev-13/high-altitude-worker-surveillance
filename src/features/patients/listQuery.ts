@@ -6,10 +6,10 @@ import {
 } from '@tanstack/react-query';
 import type { Observation, Patient } from 'fhir/r4';
 import {
-  birthDateBounds,
   fitnessState,
   idConstraint,
   matchingPatientIds,
+  sortParam,
   type PatientListFilters,
 } from '@/domain/patientFilters';
 import { fhirClient } from '@/fhir/client';
@@ -17,7 +17,7 @@ import type { SearchPage } from '@/fhir/client';
 import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
 import { ASSIGNMENT_SORT, currentAssignmentsFilter, localToday } from '@/fhir/occupationalSearch';
 import { searchByOffset } from '@/fhir/offsetSearch';
-import { buildPatientFilterParams, pageOffsets, PATIENT_SORT } from '@/fhir/patientSearch';
+import { buildPatientFilterParams, pageOffsets } from '@/fhir/patientSearch';
 import { organizationsQuery, worksitesQuery } from '@/features/occupational/api';
 import { decisionsQuery } from '@/features/surveillance/api';
 import { patientKeys, type ListParams } from './api';
@@ -86,11 +86,10 @@ async function fetchList(
     term: p.term,
     showArchived: p.showArchived,
     gender: p.gender,
-    birthDate: birthDateBounds(p.ageMin, p.ageMax, new Date()),
     ids,
   });
   const { resources, total } = await searchByOffset<Patient>(fhirClient, 'Patient', filter, {
-    sort: PATIENT_SORT,
+    sort: sortParam(p.sort),
     // Upper bound for the page; searchByOffset drops positions past the total.
     offsets: pageOffsets(Number.MAX_SAFE_INTEGER, p.page),
     signal,

@@ -4,7 +4,6 @@ import { ALTITUDE_SURVEILLANCE_SYSTEM, ODH_EMPLOYER_EXT } from '@/fhir/profiles'
 import type { DecisionRecord } from './fitnessDecision';
 import {
   activeFilterCount,
-  birthDateBounds,
   EMPTY_FILTERS,
   filtersFromParams,
   filtersToParams,
@@ -13,7 +12,9 @@ import {
   idConstraint,
   matchingPatientIds,
   needsEnrolledSet,
+  nextSort,
   rutFromTerm,
+  sortParam,
   type PatientListFilters,
 } from './patientFilters';
 
@@ -35,15 +36,23 @@ describe('rutFromTerm', () => {
   });
 });
 
-describe('birthDateBounds', () => {
-  const today = new Date(2026, 11, 2);
-  it('converts an age range into birth date bounds (completed years)', () => {
-    expect(birthDateBounds(40, 55, today)).toEqual(['le1986-12-02', 'gt1970-12-02']);
+describe('sort', () => {
+  it('maps each column to a server sort with a tie-breaker', () => {
+    expect(sortParam(undefined)).toBe('family,_id');
+    expect(sortParam({ column: 'name', dir: 'desc' })).toBe('-family,_id');
+    expect(sortParam({ column: 'age', dir: 'asc' })).toBe('-birthdate,_id');
+    expect(sortParam({ column: 'age', dir: 'desc' })).toBe('birthdate,_id');
+    expect(sortParam({ column: 'gender', dir: 'asc' })).toBe('gender,family');
+    expect(sortParam({ column: 'gender', dir: 'desc' })).toBe('-gender,family');
   });
-  it('allows open ranges', () => {
-    expect(birthDateBounds(18, undefined, today)).toEqual(['le2008-12-02']);
-    expect(birthDateBounds(undefined, 30, today)).toEqual(['gt1995-12-02']);
-    expect(birthDateBounds(undefined, undefined, today)).toEqual([]);
+  it('sorts a new column ascending and toggles the active one', () => {
+    expect(nextSort(undefined, 'name')).toEqual({ column: 'name', dir: 'desc' });
+    expect(nextSort(undefined, 'age')).toEqual({ column: 'age', dir: 'asc' });
+    expect(nextSort({ column: 'age', dir: 'asc' }, 'age')).toEqual({ column: 'age', dir: 'desc' });
+    expect(nextSort({ column: 'age', dir: 'desc' }, 'age')).toEqual({ column: 'age', dir: 'asc' });
+  });
+  it('is not a filter', () => {
+    expect(hasAnyFilter(f({ sort: { column: 'age', dir: 'desc' } }))).toBe(false);
   });
 });
 
@@ -162,7 +171,7 @@ describe('counts and URL', () => {
   it('counts filters besides the term', () => {
     expect(activeFilterCount(f({ term: 'ana' }))).toBe(0);
     expect(hasAnyFilter(f({ term: 'ana' }))).toBe(true);
-    expect(activeFilterCount(f({ gender: 'male', ageMin: 30, ageMax: 40, extreme: true }))).toBe(3);
+    expect(activeFilterCount(f({ gender: 'male', exposure: 'chronic', extreme: true }))).toBe(3);
     expect(hasAnyFilter(f())).toBe(false);
   });
   it('round-trips through the URL and drops invalid values', () => {
@@ -170,8 +179,6 @@ describe('counts and URL', () => {
       term: 'rojas',
       showArchived: true,
       gender: 'female',
-      ageMin: 18,
-      ageMax: 60,
       surveillance: 'enrolled',
       worksite: 'loc-1',
       employer: 'org-c',
@@ -179,12 +186,15 @@ describe('counts and URL', () => {
       exposure: 'chronic',
       extreme: true,
       fitness: 'expired',
+      sort: { column: 'age', dir: 'desc' },
     });
     expect(filtersFromParams(filtersToParams(all))).toEqual(all);
     expect(filtersToParams(f()).toString()).toBe('');
     const bad = filtersFromParams(
-      new URLSearchParams('gender=x&ageMin=-1&ageMax=abc&fitness=maybe&surveillance=sometimes'),
+      new URLSearchParams('gender=x&sort=height&fitness=maybe&surveillance=sometimes'),
     );
     expect(bad).toEqual(f({}));
+    // The default order is not written to the URL.
+    expect(filtersToParams(f({ sort: { column: 'name', dir: 'asc' } })).toString()).toBe('');
   });
 });

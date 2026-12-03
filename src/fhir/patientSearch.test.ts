@@ -23,17 +23,15 @@ describe('buildPatientFilterParams', () => {
     expect(p.identifier).toBe('http://regcivil.cl/Validacion/RUN|12345678-5');
     expect(p).not.toHaveProperty('name');
   });
-  it('adds gender, birth date bounds and the id constraint as one comma-separated parameter', () => {
+  it('adds gender and the id constraint as one comma-separated parameter', () => {
     expect(
       buildPatientFilterParams({
         gender: 'female',
-        birthDate: ['le1986-12-02', 'gt1960-12-02'],
         ids: { mode: 'in', values: ['a', 'b'] },
       }),
     ).toEqual({
       'active:not': 'false',
       gender: 'female',
-      birthdate: ['le1986-12-02', 'gt1960-12-02'],
       _id: 'a,b',
     });
     expect(buildPatientFilterParams({ ids: { mode: 'not-in', values: ['a', 'b'] } })).toEqual({
