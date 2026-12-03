@@ -1,12 +1,15 @@
 import type { Resource } from 'fhir/r4';
 import { describe, expect, it, vi } from 'vitest';
 import type { SearchPage } from './client';
-import { findPatientDependents, PATIENT_COMPARTMENT_TYPES } from './patientDependents';
+import { elementsFor, findPatientDependents, PATIENT_COMPARTMENT_TYPES } from './patientDependents';
 
 function fakeClient(data: Record<string, number>, pageSize = 25) {
   const pages = (type: string, offset: number): SearchPage<Resource> => {
     const total = data[type] ?? 0;
-    const ids = Array.from({ length: Math.max(0, Math.min(pageSize, total - offset)) }, (_, i) => `${type}-${offset + i}`);
+    const ids = Array.from(
+      { length: Math.max(0, Math.min(pageSize, total - offset)) },
+      (_, i) => `${type}-${offset + i}`,
+    );
     return {
       resources: ids.map((id) => ({ resourceType: type, id }) as Resource),
       included: [],
@@ -14,7 +17,7 @@ function fakeClient(data: Record<string, number>, pageSize = 25) {
     };
   };
   const search = vi.fn(async (type: string, params?: Record<string, string | string[]>) => {
-    expect(params).toMatchObject({ patient: 'p1', _elements: 'id', _count: '25' });
+    expect(params).toMatchObject({ patient: 'p1', _elements: elementsFor(type), _count: '25' });
     return pages(type, 0);
   });
   const nextPage = vi.fn(async (page: SearchPage<Resource>) => {
@@ -35,7 +38,11 @@ describe('findPatientDependents', () => {
     expect(bundle.entry).toHaveLength(63);
     expect(bundle.entry?.every((e) => e.search?.mode === 'include')).toBe(true);
     expect(bundle.link).toEqual([]);
-    expect(progress).toHaveBeenLastCalledWith({ typesDone: PATIENT_COMPARTMENT_TYPES.length, typesTotal: PATIENT_COMPARTMENT_TYPES.length, found: 63 });
+    expect(progress).toHaveBeenLastCalledWith({
+      typesDone: PATIENT_COMPARTMENT_TYPES.length,
+      typesTotal: PATIENT_COMPARTMENT_TYPES.length,
+      found: 63,
+    });
   });
 
   it('stops at the limit and marks the bundle so planDeletion reports tooMany', async () => {

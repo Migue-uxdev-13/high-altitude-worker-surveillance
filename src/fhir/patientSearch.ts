@@ -1,5 +1,4 @@
-import { rutFromTerm } from '@/domain/patientFilters';
-import { RUN_SYSTEM } from './profiles';
+import { rutPrefix } from '@/domain/patientFilters';
 
 /**
  * Search parameters for the patient list (contracts/fhir-interactions.md, research R6, PLAN D23).
@@ -27,18 +26,15 @@ export type PatientFilter = {
 export type PatientParams = Record<string, string | string[]>;
 
 /**
- * Filters shared by the count and the row searches. A term that reads as a RUT searches the
- * identifier; any other term, the name.
+ * Filters shared by the count and the row searches. A term that reads as a RUT is resolved into
+ * patient ids by the caller; any other term searches the name.
  */
 export function buildPatientFilterParams(o: PatientFilter): PatientParams {
   const params: PatientParams = {};
   if (!o.showArchived) params['active:not'] = 'false';
   const term = o.term?.trim();
-  if (term) {
-    const rut = rutFromTerm(term);
-    if (rut) params.identifier = `${RUN_SYSTEM}|${rut}`;
-    else params.name = term;
-  }
+  // A RUT (or its start) is matched by id in listQuery, since tokens have no prefix search.
+  if (term && !rutPrefix(term)) params.name = term;
   if (o.gender) params.gender = o.gender;
   // `_id:not=a,b` excludes all of them; repeating the parameter does not (measured).
   if (o.ids?.values.length)

@@ -62,3 +62,19 @@ describe('planSeedReset (FR-013, data-model §5)', () => {
     expect(resetLine({ kind: 'absent' }, false)).toBe('not found');
   });
 });
+
+describe('planSeedReset with linked records', () => {
+  it('deletes a calculated BMI before its weight and height', () => {
+    const p = planSeedReset(
+      patient('seed'),
+      [
+        { type: 'Observation', id: 'w' },
+        { type: 'Observation', id: 'h' },
+        { type: 'Observation', id: 'bmi', refs: ['Observation/w', 'Observation/h'] },
+      ],
+      0,
+    );
+    expect(p.kind === 'delete' && p.plan.phases).toEqual([[{ type: 'Observation', id: 'bmi' }]]);
+    expect(resetLine(p, false)).toBe('would delete 4 records');
+  });
+});

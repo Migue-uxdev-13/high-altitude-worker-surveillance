@@ -13,7 +13,9 @@ import {
   matchingPatientIds,
   needsEnrolledSet,
   nextSort,
-  rutFromTerm,
+  rutPrefix,
+  patientIdsByRutPrefix,
+  combineIds,
   sortParam,
   type PatientListFilters,
 } from './patientFilters';
@@ -23,16 +25,40 @@ const f = (patch: Partial<PatientListFilters> = {}): PatientListFilters => ({
   ...patch,
 });
 
-describe('rutFromTerm', () => {
-  it('reads RUTs with or without dots, hyphen and spaces', () => {
-    expect(rutFromTerm('12.345.678-5')).toBe('12345678-5');
-    expect(rutFromTerm(' 123456785 ')).toBe('12345678-5');
-    expect(rutFromTerm('9.876.543-k')).toBe('9876543-K');
+describe('RUT search', () => {
+  it('reads the typed start of a RUT, whole or partial', () => {
+    expect(rutPrefix('17.92')).toBe('1792');
+    expect(rutPrefix(' 17.920.181-k ')).toBe('17920181K');
+    expect(rutPrefix('17920181')).toBe('17920181');
+    expect(rutPrefix('9')).toBe('9');
   });
-  it('treats names and short numbers as a name search', () => {
-    expect(rutFromTerm('Rojas')).toBeUndefined();
-    expect(rutFromTerm('12345')).toBeUndefined();
-    expect(rutFromTerm('ana-3')).toBeUndefined();
+  it('treats names as a name search', () => {
+    expect(rutPrefix('Rojas')).toBeUndefined();
+    expect(rutPrefix('ana-3')).toBeUndefined();
+    expect(rutPrefix('')).toBeUndefined();
+  });
+  it('matches patients whose RUT starts with the prefix', () => {
+    const patients = [
+      { id: 'a', rut: '17920181-K' },
+      { id: 'b', rut: '17345678-5' },
+      { id: 'c', rut: '9876543-3' },
+      { id: 'd' },
+    ];
+    expect(patientIdsByRutPrefix(patients, '1792')).toEqual(['a']);
+    expect(patientIdsByRutPrefix(patients, '17')).toEqual(['a', 'b']);
+    expect(patientIdsByRutPrefix(patients, '17920181K')).toEqual(['a']);
+    expect(patientIdsByRutPrefix(patients, '5')).toEqual([]);
+  });
+  it('combines RUT matches with the assignment constraint', () => {
+    expect(combineIds(['a', 'b'], undefined)).toEqual({ mode: 'in', values: ['a', 'b'] });
+    expect(combineIds(['a', 'b'], { mode: 'in', values: ['b', 'c'] })).toEqual({
+      mode: 'in',
+      values: ['b'],
+    });
+    expect(combineIds(['a', 'b'], { mode: 'not-in', values: ['b'] })).toEqual({
+      mode: 'in',
+      values: ['a'],
+    });
   });
 });
 

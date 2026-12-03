@@ -58,7 +58,11 @@ export function buildArchiveTransaction(o: {
   ]);
 }
 
-export function buildRestoreTransaction(o: { patient: PatientWithId; etag?: string; now: Date }): Bundle {
+export function buildRestoreTransaction(o: {
+  patient: PatientWithId;
+  etag?: string;
+  now: Date;
+}): Bundle {
   const p = structuredClone(o.patient);
   p.active = true;
   setExtensions(p, withoutArchiveExtension(p));
@@ -87,37 +91,114 @@ export type DeletionPlan = {
   patientId: string;
   dependents: { type: string; id: string }[];
   tooMany: boolean;
+  /**
+   * Records that point to other records of the patient (Observation.derivedFrom / hasMember,
+   * DiagnosticReport.result), deleted in earlier transactions, one per phase. HAPI fails with
+   * HAPI-0389 (OptimisticLockException on HFJ_RES_LINK) when one transaction deletes both ends of
+   * such a link. Absent when there are none.
+   */
+  phases?: { type: string; id: string }[][];
 };
+
+export type Dependent = { type: string; id: string; refs?: string[] };
+
+const keyOf = (d: { type: string; id: string }) => `${d.type}/${d.id}`;
+
+/** "Observation/123" from a relative or absolute reference. */
+function relative(ref: string | undefined): string | undefined {
+  const parts = ref?.split('/').filter(Boolean) ?? [];
+  return parts.length >= 2 ? parts.slice(-2).join('/') : undefined;
+}
+
+/** References from a record to other records that matter for deletion order. */
+export function linkRefs(r: {
+  derivedFrom?: { reference?: string }[];
+  hasMember?: { reference?: string }[];
+  result?: { reference?: string }[];
+}): string[] {
+  return [...(r.derivedFrom ?? []), ...(r.hasMember ?? []), ...(r.result ?? [])]
+    .map((x) => relative(x.reference))
+    .filter((x): x is string => !!x);
+}
+
+/**
+ * Deletion order: each phase holds the records that point to others still pending and that no
+ * pending record points to; the rest go in the final transaction with the patient. A cycle (not
+ * produced by this app) stops the phases and leaves its records for the final transaction.
+ */
+export function deletionPhases(deps: Dependent[]): { type: string; id: string }[][] {
+  let remaining = deps;
+  const phases: { type: string; id: string }[][] = [];
+  for (;;) {
+    const keys = new Set(remaining.map(keyOf));
+    const linking = remaining.filter((d) => d.refs?.some((r) => r !== keyOf(d) && keys.has(r)));
+    if (!linking.length) break;
+    const targets = new Set(linking.flatMap((d) => d.refs ?? []).filter((r) => keys.has(r)));
+    const phase = linking.filter((d) => !targets.has(keyOf(d)));
+    if (!phase.length) break;
+    phases.push(phase.map(({ type, id }) => ({ type, id })));
+    const done = new Set(phase.map(keyOf));
+    remaining = remaining.filter((d) => !done.has(keyOf(d)));
+  }
+  return phases;
+}
 
 export function planDeletion(patient: PatientWithId, revinclude: Bundle): DeletionPlan {
   if (!isArchived(patient)) throw new Error('Only archived patients can be deleted');
   const includes = (revinclude.entry ?? []).filter((e) => e.search?.mode === 'include');
   const dependents: { type: string; id: string }[] = [];
+  const linked: Dependent[] = [];
   for (const e of includes) {
     const r = e.resource;
     if (!r?.id) continue;
     if (r.resourceType === 'AuditEvent') continue;
     if (r.resourceType === 'Patient' && r.id === patient.id) continue;
     dependents.push({ type: r.resourceType, id: r.id });
+    linked.push({
+      type: r.resourceType,
+      id: r.id,
+      refs: linkRefs(r as Parameters<typeof linkRefs>[0]),
+    });
   }
   const hasNext = (revinclude.link ?? []).some((l) => l.relation === 'next');
+  const phases = deletionPhases(linked);
   return {
     patientId: patient.id,
     dependents,
     tooMany: hasNext || includes.length >= MAX_DEPENDENTS,
+    ...(phases.length ? { phases } : {}),
   };
 }
 
-export function buildDeleteTransaction(o: { plan: DeletionPlan; reason: DeleteReason; now: Date }): Bundle {
+/** Earlier transactions of a deletion: one per phase, only DELETEs (run before the final one). */
+export function buildDeletePhaseTransactions(plan: DeletionPlan): Bundle[] {
+  if (plan.tooMany) throw new Error('Too many linked records to delete safely');
+  return (plan.phases ?? []).map((phase) =>
+    transaction(phase.map((d) => ({ request: { method: 'DELETE', url: keyOf(d) } }))),
+  );
+}
+
+/** Final transaction: the records left after the phases, the patient and the AuditEvent. */
+export function buildDeleteTransaction(o: {
+  plan: DeletionPlan;
+  reason: DeleteReason;
+  now: Date;
+}): Bundle {
   if (o.plan.tooMany) throw new Error('Too many linked records to delete safely');
   const reason = deleteReasonText(o.reason);
+  const earlier = new Set((o.plan.phases ?? []).flat().map(keyOf));
   return transaction([
-    ...o.plan.dependents.map(
-      (d): BundleEntry => ({ request: { method: 'DELETE', url: `${d.type}/${d.id}` } }),
-    ),
+    ...o.plan.dependents
+      .filter((d) => !earlier.has(keyOf(d)))
+      .map((d): BundleEntry => ({ request: { method: 'DELETE', url: `${d.type}/${d.id}` } })),
     { request: { method: 'DELETE', url: `Patient/${o.plan.patientId}` } },
     {
-      resource: buildAuditEvent({ action: 'delete', patientId: o.plan.patientId, reason, now: o.now }),
+      resource: buildAuditEvent({
+        action: 'delete',
+        patientId: o.plan.patientId,
+        reason,
+        now: o.now,
+      }),
       request: { method: 'POST', url: 'AuditEvent' },
     },
   ]);

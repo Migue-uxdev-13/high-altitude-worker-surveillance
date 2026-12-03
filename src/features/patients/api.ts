@@ -13,6 +13,7 @@ import { evaluationKeys } from '@/features/evaluations/api';
 import { ACTIVE_COUNT_PARAMS } from '@/fhir/patientSearch';
 import {
   buildArchiveTransaction,
+  buildDeletePhaseTransactions,
   buildDeleteTransaction,
   buildRestoreTransaction,
   MAX_DEPENDENTS,
@@ -215,6 +216,16 @@ export class TooManyLinkedRecordsError extends Error {
   }
 }
 
+/** A later deletion step failed after records that point to others were already removed. */
+export class PartialDeletionError extends Error {
+  constructor(cause: unknown) {
+    super(
+      `Calculated records that point to other records were removed, but the patient and the rest of the records were not deleted (${cause instanceof Error ? cause.message : 'unexpected error'}). Try again.`,
+    );
+    this.name = 'PartialDeletionError';
+  }
+}
+
 export function useDeletePatient() {
   const qc = useQueryClient();
   return useMutation({
@@ -235,7 +246,22 @@ export function useDeletePatient() {
       const plan = planDeletion(record.resource, bundle);
       if (plan.tooMany) throw new TooManyLinkedRecordsError();
       onPhase?.('deleting');
-      await fhirClient.transaction(buildDeleteTransaction({ plan, reason, now: new Date() }));
+      // Records that point to other records go first (HAPI-0389); then the rest with the patient
+      const earlier = buildDeletePhaseTransactions(plan);
+      for (const [i, phase] of earlier.entries()) {
+        try {
+          await fhirClient.transaction(phase);
+        } catch (err) {
+          if (i === 0) throw err;
+          throw new PartialDeletionError(err);
+        }
+      }
+      try {
+        await fhirClient.transaction(buildDeleteTransaction({ plan, reason, now: new Date() }));
+      } catch (err) {
+        if (!earlier.length) throw err;
+        throw new PartialDeletionError(err);
+      }
       return { id: record.resource.id, deleted: plan.dependents.length };
     },
     onSuccess: ({ id }) => {

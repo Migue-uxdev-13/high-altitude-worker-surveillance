@@ -7,7 +7,12 @@ import { StatusAlert } from '@/components/status';
 import { displayName } from '@/domain/patient';
 import type { DeleteReason } from '@/fhir/patientTransactions';
 import type { DependentsProgress } from '@/fhir/patientDependents';
-import { TooManyLinkedRecordsError, useDeletePatient, type PatientRecord } from './api';
+import {
+  PartialDeletionError,
+  TooManyLinkedRecordsError,
+  useDeletePatient,
+  type PatientRecord,
+} from './api';
 
 const REASONS: { value: DeleteReason['code']; label: string }[] = [
   { value: 'duplicate-record', label: 'Duplicate record' },
@@ -32,7 +37,8 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
   const [progress, setProgress] = useState<DependentsProgress | null>(null);
 
   const nameMatches = typed.trim() === name;
-  const detailOk = code !== 'other' || (detail.trim().length > 0 && detail.trim().length <= MAX_DETAIL);
+  const detailOk =
+    code !== 'other' || (detail.trim().length > 0 && detail.trim().length <= MAX_DETAIL);
   const canConfirm = nameMatches && code !== null && detailOk && !remove.isPending;
 
   const close = () => {
@@ -55,7 +61,11 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
           if (p) setProgress(p);
         },
       });
-      notifications.show({ color: 'green', title: 'Patient deleted', message: 'The patient and every linked record were removed.' });
+      notifications.show({
+        color: 'green',
+        title: 'Patient deleted',
+        message: 'The patient and every linked record were removed.',
+      });
       navigate('/patients', { replace: true });
     } catch {
       setPhase(null);
@@ -64,11 +74,17 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
 
   const error = remove.error;
   return (
-    <Modal opened={opened} onClose={close} title="Delete patient permanently" size="lg" fullScreen={fullScreen}>
+    <Modal
+      opened={opened}
+      onClose={close}
+      title="Delete patient permanently"
+      size="lg"
+      fullScreen={fullScreen}
+    >
       <Stack gap="md">
         <StatusAlert tone="unfit" title="This cannot be undone">
-          This deletes this patient and every record linked to this patient. An audit record remains, without clinical
-          data or the patient&apos;s name.
+          This deletes this patient and every record linked to this patient. An audit record
+          remains, without clinical data or the patient&apos;s name.
         </StatusAlert>
         <TextInput
           label="Type the patient's full name to confirm"
@@ -99,11 +115,21 @@ export function DeleteDialog({ record, opened, onClose }: Props) {
           />
         )}
         <StatusAlert tone="neutral" title="Historical versions">
-          The FHIR server keeps historical versions of deleted records (it does not support $expunge).
+          The FHIR server keeps historical versions of deleted records (it does not support
+          $expunge).
         </StatusAlert>
         {error && (
-          <StatusAlert tone="unfit" title="Nothing was deleted">
-            {error instanceof TooManyLinkedRecordsError ? error.message : `The deletion failed: ${error.message}`}
+          <StatusAlert
+            tone="unfit"
+            title={
+              error instanceof PartialDeletionError
+                ? 'The patient was not deleted'
+                : 'Nothing was deleted'
+            }
+          >
+            {error instanceof TooManyLinkedRecordsError || error instanceof PartialDeletionError
+              ? error.message
+              : `The deletion failed: ${error.message}`}
           </StatusAlert>
         )}
         <Group justify="flex-end">

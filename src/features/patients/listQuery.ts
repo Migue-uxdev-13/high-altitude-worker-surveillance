@@ -8,11 +8,17 @@ import type { Observation, Patient } from 'fhir/r4';
 import {
   fitnessState,
   idConstraint,
+  combineIds,
   matchingPatientIds,
+  patientIdsByRutPrefix,
+  rutPrefix,
+  type IdConstraint,
   sortParam,
   type PatientListFilters,
 } from '@/domain/patientFilters';
+import { patientRut } from '@/domain/patient';
 import { fhirClient } from '@/fhir/client';
+import { RUN_SYSTEM } from '@/fhir/profiles';
 import type { SearchPage } from '@/fhir/client';
 import { FAST_READ_HEDGE_MS } from '@/fhir/hedge';
 import { ASSIGNMENT_SORT, currentAssignmentsFilter, localToday } from '@/fhir/occupationalSearch';
@@ -32,6 +38,8 @@ import { isDefaultListKey, loadStoredList } from './listStorage';
 const FAST = { hedgeAfterMs: FAST_READ_HEDGE_MS };
 /** Upper bound of current assignments read for the filters (one parallel read each). */
 const ENROLLED_MAX = 200;
+/** Upper bound of patients with a RUT read for the RUT search. */
+const RUT_MAX = 500;
 
 export const enrolledIndexKey = () => [...patientKeys.all, 'enrolled-index'] as const;
 
@@ -52,10 +60,47 @@ function enrolledIndexQuery() {
 }
 
 /** Patient ids for the assignment and fitness filters, or undefined when none is in use. */
+export const rutIndexKey = () => [...patientKeys.all, 'rut-index'] as const;
+
+/** Id and RUT of every patient with a RUT (11 today; one parallel read each, D23). */
+function rutIndexQuery() {
+  return {
+    queryKey: rutIndexKey(),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+      (
+        await searchByOffset<Patient>(
+          fhirClient,
+          'Patient',
+          { identifier: `${RUN_SYSTEM}|` },
+          { sort: '_id', max: RUT_MAX, signal, ...FAST },
+        )
+      ).resources.map((p) => ({ id: p.id, rut: patientRut(p) })),
+    staleTime: 60 * 1000,
+  };
+}
+
+/**
+ * Patient ids for the filters, or undefined when none needs them. A RUT term (whole or partial)
+ * matches by prefix over the RUT index, since the server has no prefix search on identifiers.
+ */
 async function resolveIds(
   qc: QueryClient,
   f: PatientListFilters,
-): Promise<{ mode: 'in' | 'not-in'; values: string[] } | undefined> {
+): Promise<IdConstraint | undefined> {
+  const prefix = rutPrefix(f.term);
+  const [assignment, index] = await Promise.all([
+    assignmentIds(qc, f),
+    prefix ? qc.fetchQuery(rutIndexQuery()) : undefined,
+  ]);
+  if (!prefix || !index) return assignment;
+  return combineIds(patientIdsByRutPrefix(index, prefix), assignment);
+}
+
+/** Ids from the current assignment and fitness filters, or undefined when none is in use. */
+async function assignmentIds(
+  qc: QueryClient,
+  f: PatientListFilters,
+): Promise<IdConstraint | undefined> {
   const mode = idConstraint(f);
   if (!mode) return undefined;
   const [assignments, organizations, locations] = await Promise.all([

@@ -11,22 +11,83 @@ import type { FhirClient, SearchPage } from './client';
 
 /** FHIR R4 resource types with a `patient` search parameter on this server, except AuditEvent. */
 export const PATIENT_COMPARTMENT_TYPES = [
-  'Observation', 'Procedure', 'DiagnosticReport', 'Encounter', 'Condition', 'Claim',
-  'ExplanationOfBenefit', 'MedicationRequest', 'Immunization', 'DocumentReference',
-  'SupplyDelivery', 'CarePlan', 'CareTeam', 'Device', 'ImagingStudy', 'Provenance',
-  'MedicationAdministration', 'AllergyIntolerance', 'Goal', 'Media', 'MedicationStatement',
-  'MedicationDispense', 'Account', 'Appointment', 'AppointmentResponse', 'Basic', 'BodyStructure',
-  'ChargeItem', 'ClaimResponse', 'ClinicalImpression', 'Communication', 'CommunicationRequest',
-  'Composition', 'Consent', 'Contract', 'Coverage', 'CoverageEligibilityRequest',
-  'CoverageEligibilityResponse', 'DetectedIssue', 'DeviceRequest', 'DeviceUseStatement',
-  'DocumentManifest', 'EnrollmentRequest', 'EpisodeOfCare', 'FamilyMemberHistory', 'Flag',
-  'GuidanceResponse', 'ImmunizationEvaluation', 'ImmunizationRecommendation', 'Invoice', 'List',
-  'MeasureReport', 'MolecularSequence', 'NutritionOrder', 'Person', 'QuestionnaireResponse',
-  'RelatedPerson', 'RequestGroup', 'ResearchSubject', 'RiskAssessment', 'ServiceRequest',
-  'Specimen', 'Task', 'VisionPrescription',
+  'Observation',
+  'Procedure',
+  'DiagnosticReport',
+  'Encounter',
+  'Condition',
+  'Claim',
+  'ExplanationOfBenefit',
+  'MedicationRequest',
+  'Immunization',
+  'DocumentReference',
+  'SupplyDelivery',
+  'CarePlan',
+  'CareTeam',
+  'Device',
+  'ImagingStudy',
+  'Provenance',
+  'MedicationAdministration',
+  'AllergyIntolerance',
+  'Goal',
+  'Media',
+  'MedicationStatement',
+  'MedicationDispense',
+  'Account',
+  'Appointment',
+  'AppointmentResponse',
+  'Basic',
+  'BodyStructure',
+  'ChargeItem',
+  'ClaimResponse',
+  'ClinicalImpression',
+  'Communication',
+  'CommunicationRequest',
+  'Composition',
+  'Consent',
+  'Contract',
+  'Coverage',
+  'CoverageEligibilityRequest',
+  'CoverageEligibilityResponse',
+  'DetectedIssue',
+  'DeviceRequest',
+  'DeviceUseStatement',
+  'DocumentManifest',
+  'EnrollmentRequest',
+  'EpisodeOfCare',
+  'FamilyMemberHistory',
+  'Flag',
+  'GuidanceResponse',
+  'ImmunizationEvaluation',
+  'ImmunizationRecommendation',
+  'Invoice',
+  'List',
+  'MeasureReport',
+  'MolecularSequence',
+  'NutritionOrder',
+  'Person',
+  'QuestionnaireResponse',
+  'RelatedPerson',
+  'RequestGroup',
+  'ResearchSubject',
+  'RiskAssessment',
+  'ServiceRequest',
+  'Specimen',
+  'Task',
+  'VisionPrescription',
 ] as const;
 
 export const DEPENDENT_PAGE_SIZE = 25;
+
+/**
+ * Elements read per type: the id, plus the references between records of the patient that decide
+ * the deletion order (planDeletion, HAPI-0389 with links deleted in one transaction).
+ */
+export function elementsFor(type: string): string {
+  if (type === 'Observation') return 'id,derivedFrom,hasMember';
+  if (type === 'DiagnosticReport') return 'id,result';
+  return 'id';
+}
 const CONCURRENCY = 6;
 
 export type DependentsProgress = { typesDone: number; typesTotal: number; found: number };
@@ -45,13 +106,18 @@ export async function findPatientDependents(
   let typesDone = 0;
   let overLimit = false;
   const queue = [...PATIENT_COMPARTMENT_TYPES];
-  const report = () => opts.onProgress?.({ typesDone, typesTotal: PATIENT_COMPARTMENT_TYPES.length, found: found.length });
+  const report = () =>
+    opts.onProgress?.({
+      typesDone,
+      typesTotal: PATIENT_COMPARTMENT_TYPES.length,
+      found: found.length,
+    });
 
   const worker = async () => {
     for (let type = queue.shift(); type && !overLimit; type = queue.shift()) {
       let page: SearchPage<Resource> | null = await client.search<Resource>(
         type,
-        { patient: patientId, _elements: 'id', _count: String(DEPENDENT_PAGE_SIZE) },
+        { patient: patientId, _elements: elementsFor(type), _count: String(DEPENDENT_PAGE_SIZE) },
         { signal: opts.signal },
       );
       while (page) {
